@@ -1,0 +1,1549 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Focused Wise Ventures | Innovate. Strategize. Thrive.</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        navy: {
+                            950: '#070D19',
+                            900: '#0B1325',
+                            800: '#111C35',
+                            700: '#1B2A4A',
+                        },
+                        teal: {
+                            400: '#2DD4BF',
+                            500: '#14B8A6',
+                            600: '#0D9488',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="manifest" href="manifest.json">
+    <script>
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('sw.js');
+      }
+    </script>
+    <style>
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        html { scroll-behavior: smooth; }
+    </style>
+</head>
+<body id="top" class="bg-navy-900 text-gray-100 min-h-screen flex flex-col font-sans">
+
+    <!-- Top Utility Announcement Bar -->
+    <div class="bg-navy-950 border-b border-navy-800 text-xs text-gray-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex flex-col sm:flex-row items-center justify-between gap-2 text-center sm:text-left">
+            <div class="flex items-center space-x-1.5 text-teal-400 font-medium">
+                <span>⚡</span>
+                <span>Fast & Reliable MoMo Cash-in/Out & Express Delivery Available</span>
+            </div>
+            <div class="font-semibold text-white">
+                Call/WhatsApp: <a href="https://wa.me/97333481914" target="_blank" class="text-teal-400 hover:underline">+973 33481914</a>
+            </div>
+            <div class="hidden md:flex items-center space-x-1 text-gray-400">
+                <svg class="w-3.5 h-3.5 text-teal-400" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clip-rule="evenodd"/></svg>
+                <span>Store Locations: Gbetsiley / Accra Branch</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Navigation Header -->
+    <header class="bg-navy-900/95 backdrop-blur-md border-b border-navy-800 sticky top-0 z-40 shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
+            <a href="#top" class="flex items-center space-x-3 shrink-0">
+                <img src="https://i.ibb.co/zVkpGmLM/LOGO2.jpg" alt="Focused Wise Ventures Logo" class="w-11 h-11 rounded-xl object-cover shadow-lg border border-teal-400/40">
+                <div>
+                    <h1 class="text-base sm:text-lg font-extrabold tracking-wide text-white uppercase leading-tight">
+                        FOCUSED WISE <span class="text-teal-400">VENTURES</span>
+                    </h1>
+                    <p class="text-[10px] tracking-[0.2em] text-teal-400/90 font-semibold uppercase">INNOVATE. STRATEGIZE. THRIVE.</p>
+                </div>
+            </a>
+
+            <nav class="hidden xl:flex items-center space-x-5 text-sm font-medium text-gray-300">
+                <a href="#top" onclick="filterCatalog('all')" class="flex items-center space-x-1.5 text-teal-400 hover:text-teal-300 transition"><span>🏠</span><span>Home</span></a>
+                <a href="#momo-section" class="flex items-center space-x-1.5 hover:text-teal-400 transition"><span>📱</span><span>MoMo & Pay</span></a>
+                <a href="#store-catalog" onclick="filterCatalog('frozen')" class="flex items-center space-x-1.5 hover:text-teal-400 transition"><span>❄️</span><span>Frozen Foods</span></a>
+                <a href="#store-catalog" onclick="filterCatalog('apparel')" class="flex items-center space-x-1.5 hover:text-teal-400 transition"><span>👕</span><span>Apparel</span></a>
+                <a href="#store-catalog" onclick="filterCatalog('general')" class="flex items-center space-x-1.5 hover:text-teal-400 transition"><span>💼</span><span>General Services</span></a>
+            </nav>
+
+            <div class="flex items-center space-x-3 flex-grow sm:flex-grow-0 justify-end">
+                <div class="relative hidden sm:block w-48 md:w-60">
+                    <input type="text" id="catalog-search" onkeyup="renderCatalog()" placeholder="Search foods, apparel..." class="w-full bg-navy-800 border border-navy-700 rounded-full pl-9 pr-4 py-2 text-xs text-white placeholder-gray-400 focus:outline-none focus:border-teal-500 transition">
+                    <svg class="w-4 h-4 text-gray-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                </div>
+                <button onclick="scrollToCart()" aria-label="Jump to Shopping Cart" class="lg:hidden relative bg-navy-800 hover:bg-navy-700 border border-navy-700 text-white p-2.5 rounded-xl shadow-lg flex items-center space-x-2 transition">
+                    <svg class="w-5 h-5 text-teal-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+                    <span id="cart-badge-mobile" class="absolute -top-2 -right-2 bg-teal-500 text-navy-950 text-xs font-extrabold w-5 h-5 rounded-full flex items-center justify-center shadow">0</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- Hero Banner -->
+        <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-navy-950 via-navy-800 to-teal-900/80 border border-teal-500/20 p-8 sm:p-12 lg:p-14 mb-10 shadow-2xl">
+            <svg class="hidden md:block absolute right-8 bottom-0 w-72 h-72 text-teal-400/10 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
+            </svg>
+            <div class="relative z-10 max-w-2xl">
+                <span class="inline-block text-[11px] uppercase tracking-widest text-teal-400 font-bold bg-teal-950/90 px-3.5 py-1.5 rounded-full border border-teal-500/30 mb-5">YOUR ALL-IN-ONE MULTI-SERVICE ENTERPRISE</span>
+                <h2 class="text-3xl sm:text-5xl font-extrabold text-white tracking-tight leading-tight">Innovative Services.<br><span class="text-teal-400">Strategize & Thrive.</span></h2>
+                <p class="text-sm sm:text-base text-gray-300 mt-4 leading-relaxed">Welcome to <strong class="text-white">Focused Wise Ventures</strong>. From instant Mobile Money financial transactions to premium vacuum-sealed frozen meats, custom fashion apparel, and digital printing solutions.</p>
+                <div class="flex flex-wrap items-center gap-4 mt-8">
+                    <a href="#store-catalog" onclick="filterCatalog('frozen')" class="inline-flex items-center space-x-2 bg-teal-500 hover:bg-teal-400 text-navy-950 font-bold px-6 py-3.5 rounded-xl shadow-lg transition"><span>🛒</span><span>Shop Frozen Meat</span></a>
+                    <a href="#momo-section" class="inline-flex items-center space-x-2 bg-navy-900/80 hover:bg-navy-800 text-white font-semibold px-6 py-3.5 rounded-xl border border-navy-600 transition"><span>🧮</span><span>MoMo Rates & Pay</span></a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Search Bar -->
+        <div class="sm:hidden mb-6">
+            <input type="text" id="catalog-search-mobile" onkeyup="syncSearch(this.value)" placeholder="Search frozen foods, apparel, services..." class="w-full bg-navy-800 border border-navy-700 rounded-xl px-4 py-3 text-sm text-white placeholder-gray-400 focus:outline-none focus:border-teal-500">
+        </div>
+
+        <!-- Category Tabs -->
+        <div id="store-catalog" class="scroll-mt-24 flex items-center justify-between flex-wrap gap-4 mb-6">
+            <div class="flex items-center space-x-2 overflow-x-auto no-scrollbar pb-1">
+                <button onclick="filterCatalog('all')" id="tab-all" class="cat-tab px-5 py-2.5 rounded-xl font-semibold text-sm whitespace-nowrap bg-teal-500 text-navy-950 shadow-md transition">All Products</button>
+                <button onclick="filterCatalog('frozen')" id="tab-frozen" class="cat-tab px-5 py-2.5 rounded-xl font-medium text-sm whitespace-nowrap bg-navy-800 text-gray-300 hover:bg-navy-700 border border-navy-700 transition">❄️ Frozen Foods</button>
+                <button onclick="filterCatalog('apparel')" id="tab-apparel" class="cat-tab px-5 py-2.5 rounded-xl font-medium text-sm whitespace-nowrap bg-navy-800 text-gray-300 hover:bg-navy-700 border border-navy-700 transition">👕 Apparel & Wear</button>
+                <button onclick="filterCatalog('general')" id="tab-general" class="cat-tab px-5 py-2.5 rounded-xl font-medium text-sm whitespace-nowrap bg-navy-800 text-gray-300 hover:bg-navy-700 border border-navy-700 transition">💼 General & Tech</button>
+            </div>
+            <div class="flex items-center space-x-3">
+                <span class="text-[11px] bg-teal-950 text-teal-400 px-2.5 py-1 rounded-full border border-teal-500/20">● Live Stock Sync</span>
+                <p id="catalog-count" class="text-xs text-gray-400 font-medium"></p>
+            </div>
+        </div>
+
+        <!-- Catalog & Permanent Cart Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start mb-16">
+            <div class="lg:col-span-8">
+                <div id="product-grid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6"></div>
+            </div>
+
+            <!-- Cart Section -->
+            <div id="shopping-cart-section" class="scroll-mt-24 lg:col-span-4 lg:sticky lg:top-28">
+                <div class="bg-navy-800 border border-navy-700 rounded-3xl shadow-2xl flex flex-col overflow-hidden">
+                    <div class="p-5 bg-navy-900 border-b border-navy-700 flex items-center justify-between">
+                        <div class="flex items-center space-x-2">
+                            <svg class="w-6 h-6 text-teal-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
+                            <h3 class="text-lg font-bold text-white">Your Shopping Cart</h3>
+                        </div>
+                        <span id="cart-badge" class="bg-teal-500 text-navy-950 text-xs font-extrabold px-2.5 py-1 rounded-full">0 items</span>
+                    </div>
+
+                    <div id="cart-items-container" class="max-h-60 overflow-y-auto p-5 space-y-4 divide-y divide-navy-700/50"></div>
+
+                    <div class="p-5 bg-navy-900 border-t border-navy-700 space-y-3">
+                        <div>
+                            <label class="block text-xs font-semibold uppercase tracking-wider text-gray-300 mb-1">Select Delivery Location / Hub</label>
+                            <select id="delivery-location" onchange="updateCartTotals()" class="w-full bg-navy-800 border border-navy-600 rounded-xl px-3.5 py-2 text-white text-sm focus:outline-none focus:border-teal-500">
+                                <option value="0">Store Pickup / Gbetsiley Direct (GH₵ 0.00)</option>
+                                <option value="15">Ashaiman Environs (GH₵ 15.00)</option>
+                                <option value="25">Tema Central & Community Areas (GH₵ 25.00)</option>
+                                <option value="35">Spintex / East Legon (GH₵ 35.00)</option>
+                                <option value="50">Greater Accra Environs (GH₵ 50.00)</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold uppercase tracking-wider text-gray-300 mb-1">When to Receive Order?</label>
+                            <select id="delivery-availability" class="w-full bg-navy-800 border border-navy-600 rounded-xl px-3.5 py-2 text-white text-sm focus:outline-none focus:border-teal-500">
+                                <option value="As soon as possible (Express)">⚡ As soon as possible (Express)</option>
+                                <option value="Morning Delivery (8:00 AM - 12:00 PM)">🌅 Morning (8:00 AM - 12:00 PM)</option>
+                                <option value="Afternoon Delivery (1:00 PM - 5:00 PM)">☀️ Afternoon (1:00 PM - 5:00 PM)</option>
+                                <option value="Evening Delivery (5:00 PM - 8:00 PM)">🌙 Evening (5:00 PM - 8:00 PM)</option>
+                                <option value="Scheduled for Tomorrow">📅 Scheduled for Tomorrow</option>
+                            </select>
+                        </div>
+
+                        <div class="space-y-1 text-sm pt-1 border-t border-navy-800">
+                            <div class="flex justify-between text-gray-300"><span>Subtotal</span><span id="cart-subtotal" class="font-semibold text-white">GH₵ 0.00</span></div>
+                            <div class="flex justify-between text-gray-300"><span>Delivery Fee</span><span id="cart-delivery-fee" class="font-semibold text-white">GH₵ 0.00</span></div>
+                            <div class="flex justify-between text-base font-extrabold text-white pt-1 border-t border-navy-700"><span>Grand Total</span><span id="cart-grand-total" class="text-teal-400">GH₵ 0.00</span></div>
+                        </div>
+
+                        <div class="space-y-2 pt-1">
+                            <input type="text" id="customer-name" placeholder="Your Full Name" class="w-full bg-navy-800 border border-navy-600 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-teal-500">
+                            <input type="tel" id="customer-phone" placeholder="Phone / WhatsApp Number (e.g. 024...)" class="w-full bg-navy-800 border border-navy-600 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-teal-500">
+                            <div class="flex gap-2">
+                                <input type="text" id="customer-address" placeholder="Delivery Address / Landmark" class="w-full bg-navy-800 border border-navy-600 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-teal-500">
+                                <button type="button" onclick="getGPSLocation()" title="Use GPS" class="bg-teal-600 hover:bg-teal-500 text-white px-3 rounded-xl font-bold flex items-center justify-center shrink-0">📍</button>
+                            </div>
+                            <p id="gps-status" class="text-[11px] text-teal-400 pl-1"></p>
+                        </div>
+
+                        <button onclick="openReceiptModal()" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3 px-4 rounded-xl shadow-lg flex items-center justify-center space-x-2 transition">
+                            <span>📄 Review Itemized Receipt</span>
+                        </button>
+
+                        <!-- Call & Follow-Up Support Buttons inside Shopping Cart -->
+                        <div class="grid grid-cols-2 gap-2 pt-1">
+                            <a href="tel:+97333481914" class="bg-navy-800 hover:bg-navy-700 border border-navy-700 text-white font-bold py-2.5 px-2 rounded-xl text-xs flex items-center justify-center space-x-1.5 transition">
+                                <span>📞 Call Support</span>
+                            </a>
+                            <a href="https://wa.me/97333481914?text=Hello%20Focused%2C%20I%20would%20like%20to%20send%20a%20follow-up%20message%20regarding%20my%20order." target="_blank" class="bg-navy-800 hover:bg-navy-700 border border-teal-500/30 text-teal-400 font-bold py-2.5 px-2 rounded-xl text-xs flex items-center justify-center space-x-1.5 transition">
+                                <span>💬 Send Follow-Up</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- MoMo Calculator -->
+        <div id="momo-section" class="scroll-mt-24 bg-navy-800 border border-navy-700 rounded-3xl p-6 sm:p-10 mb-16 shadow-xl">
+            <div class="max-w-2xl mx-auto">
+                <div class="text-center mb-6">
+                    <span class="text-xs uppercase tracking-widest text-teal-400 font-semibold bg-teal-950/60 px-3 py-1 rounded-full border border-teal-500/20">Financial Services</span>
+                    <h3 class="text-xl sm:text-2xl font-bold text-white mt-3">Mobile Money & Cash-Out Fee Calculator</h3>
+                </div>
+                <div class="space-y-4 bg-navy-900 p-5 sm:p-6 rounded-2xl border border-navy-700">
+                    <input type="number" id="momo-amount" placeholder="Enter amount e.g. 500" class="w-full bg-navy-800 border border-navy-600 rounded-xl px-4 py-3 text-white text-lg font-bold focus:outline-none focus:border-teal-500" oninput="calculateMoMo()">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <select id="momo-type" class="w-full bg-navy-800 border border-navy-600 rounded-xl px-4 py-3 text-white text-sm" onchange="calculateMoMo()">
+                            <option value="transfer">Money Transfer</option>
+                            <option value="cashout">Cash Out (Withdrawal)</option>
+                            <option value="merchant">Merchant Payment</option>
+                        </select>
+                        <select id="momo-network" class="w-full bg-navy-800 border border-navy-600 rounded-xl px-4 py-3 text-white text-sm" onchange="calculateMoMo()">
+                            <option value="mtn">MTN MoMo</option>
+                            <option value="telecel">Telecel Cash</option>
+                            <option value="at">AT Cash (AirtelTigo)</option>
+                        </select>
+                    </div>
+                    <div class="mt-4 p-4 rounded-xl bg-navy-800 border border-teal-500/30 flex justify-between items-center">
+                        <div><p class="text-xs text-gray-400 uppercase">Estimated Fee</p><p id="momo-fee-result" class="text-xl font-extrabold text-teal-400">GH₵ 0.00</p></div>
+                        <div class="text-right"><p class="text-xs text-gray-400 uppercase">Total Payable</p><p id="momo-total-result" class="text-xl font-extrabold text-white">GH₵ 0.00</p></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Receipt Modal -->
+    <div id="receipt-modal" class="fixed inset-0 z-50 overflow-y-auto hidden">
+        <div class="fixed inset-0 bg-black/85 backdrop-blur-sm" onclick="closeReceiptModal()"></div>
+        <div class="flex items-center justify-center min-h-screen p-4 relative z-10">
+            <div class="bg-navy-950 border border-amber-500/40 rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl relative text-gray-100">
+                <div class="text-center pb-5 border-b border-navy-800 relative">
+                    <button onclick="closeReceiptModal()" class="absolute right-0 top-0 text-gray-400 hover:text-white p-2 rounded-lg bg-navy-900">✕</button>
+                    <span class="inline-block bg-amber-500/20 text-amber-400 text-xs font-extrabold px-3.5 py-1 rounded-full border border-amber-500/30 mb-2 uppercase tracking-wider">📄 Review Itemized Receipt</span>
+                    <h3 class="text-xl font-extrabold uppercase text-white">FOCUSED WISE VENTURES</h3>
+                    <p class="text-xs text-teal-400 mt-1">Order Draft <span id="receipt-draft-id" class="font-mono font-bold"></span></p>
+                </div>
+                <div class="py-4 space-y-2 text-xs border-b border-navy-800">
+                    <div class="flex justify-between"><span class="text-gray-400">Customer:</span><span id="receipt-customer-name" class="font-bold text-white"></span></div>
+                    <div class="flex justify-between"><span class="text-gray-400">Phone:</span><span id="receipt-customer-phone" class="font-bold text-white"></span></div>
+                    <div class="flex justify-between"><span class="text-gray-400">Delivery Zone:</span><span id="receipt-zone" class="font-medium text-teal-400 text-right"></span></div>
+                    <div class="flex justify-between"><span class="text-gray-400">Address / GPS:</span><span id="receipt-address" class="font-medium text-white max-w-[220px] truncate"></span></div>
+                    <div class="flex justify-between"><span class="text-gray-400">Availability:</span><span id="receipt-availability" class="font-medium text-amber-400 text-right"></span></div>
+                </div>
+                <div class="py-4 border-b border-navy-800"><div id="receipt-items-list" class="space-y-2.5 max-h-44 overflow-y-auto pr-1"></div></div>
+                <div class="py-4 space-y-2 text-sm border-b border-navy-800">
+                    <div class="flex justify-between text-gray-300"><span>Subtotal</span><span id="receipt-subtotal" class="font-semibold text-white"></span></div>
+                    <div class="flex justify-between text-gray-300"><span>Delivery Fee</span><span id="receipt-delivery-fee" class="font-semibold text-white"></span></div>
+                    <div class="flex justify-between text-lg font-extrabold text-white pt-2 border-t border-navy-800"><span>TOTAL</span><span id="receipt-grand-total" class="text-amber-400 font-mono"></span></div>
+                </div>
+                <div class="grid grid-cols-2 gap-3 pt-4">
+                    <button onclick="closeReceiptModal()" class="bg-rose-950/40 border border-rose-500/30 text-rose-300 font-bold py-3 rounded-xl text-xs">Cancel / Edit</button>
+                    <button onclick="confirmOrderWhatsApp()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3 rounded-xl text-xs shadow-lg">✓ Confirm & Send Order</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Floating Quick WhatsApp Inquiry Button -->
+    <a href="https://wa.me/97333481914?text=Hello%20Focused%2C%20I%20would%20like%20to%20make%20an%20inquiry" target="_blank" title="Chat with us on WhatsApp" class="fixed bottom-6 right-5 z-30 bg-emerald-600 hover:bg-emerald-500 text-white p-3.5 rounded-full shadow-2xl border border-emerald-400/30 flex items-center justify-center transition transform hover:scale-105">
+        <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"/></svg>
+    </a>
+
+    <!-- Admin Modal -->
+    <div id="admin-modal" class="fixed inset-0 z-50 overflow-y-auto hidden">
+        <div class="fixed inset-0 bg-black/80 backdrop-blur-sm" onclick="toggleAdminModal()"></div>
+        <div class="flex items-center justify-center min-h-screen p-4 relative z-10">
+            <div class="bg-navy-800 border border-navy-700 rounded-2xl max-w-5xl w-full p-6 sm:p-8 shadow-2xl relative">
+                <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-navy-700 mb-6">
+                    <div>
+                        <h3 class="text-xl font-bold text-white">Live Cloud Store, Fleet & HR Payroll Manager</h3>
+                        <p class="text-xs text-teal-400">Inventory, Door-to-Door Riders, Staff Onboarding & Monthly Payroll Sync</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <a href="pos.html" target="_blank" class="text-xs bg-teal-500 text-navy-950 font-extrabold px-3 py-1.5 rounded-lg shadow">🧾 Open POS Terminal ↗</a>
+                        <button id="install-app-btn" onclick="installPWAApp()" class="hidden text-xs bg-amber-500 hover:bg-amber-400 text-navy-950 font-extrabold px-3 py-1.5 rounded-lg shadow transition">📱 Install App</button>
+                        <a href="https://i.ibb.co/zVkpGmLM/LOGO2.jpg" download="FWV_Logo.jpg" target="_blank" class="text-xs bg-navy-900 text-teal-400 border border-teal-500/30 font-bold px-3 py-1.5 rounded-lg">📥 Logo</a>
+                        <button id="admin-lock-btn" onclick="lockAdmin()" class="hidden text-xs bg-rose-500/20 text-rose-300 px-3 py-1.5 rounded-lg">Lock</button>
+                        <button onclick="toggleAdminModal()" class="text-gray-400 hover:text-white p-2 rounded-lg bg-navy-900">✕</button>
+                    </div>
+                </div>
+
+                <div id="admin-auth-container" class="space-y-4">
+                    <input type="password" id="admin-passcode" onkeyup="if(event.key==='Enter') verifyAdmin()" placeholder="Enter passcode" class="w-full bg-navy-900 border border-navy-600 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-teal-500">
+                    <button onclick="verifyAdmin()" class="w-full bg-teal-600 hover:bg-teal-500 text-white font-bold py-3 rounded-xl shadow-lg">Unlock Admin Dashboard</button>
+                </div>
+
+                <div id="admin-panel-content" class="hidden space-y-5">
+                    <!-- Admin Navigation Tabs -->
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-navy-700 pb-3">
+                        <div class="flex flex-wrap gap-2">
+                            <button onclick="switchAdminTab('inventory')" id="adm-tab-inventory" class="px-3.5 py-2 rounded-lg text-xs font-bold bg-teal-500 text-navy-950 shadow">📦 Store Inventory</button>
+                            <button onclick="switchAdminTab('dispatch')" id="adm-tab-dispatch" class="px-3.5 py-2 rounded-lg text-xs font-bold bg-navy-900 text-gray-300 border border-navy-700 hover:border-teal-500/50">🏍️ Daily Rider Dispatch</button>
+                            <button onclick="switchAdminTab('staff')" id="adm-tab-staff" class="px-3.5 py-2 rounded-lg text-xs font-bold bg-navy-900 text-gray-300 border border-navy-700 hover:border-teal-500/50">👥 Staff Onboarding & Awards</button>
+                            <button onclick="switchAdminTab('payroll')" id="adm-tab-payroll" class="px-3.5 py-2 rounded-lg text-xs font-bold bg-navy-900 text-gray-300 border border-navy-700 hover:border-teal-500/50">💵 Monthly Payroll & Bonuses</button>
+                        </div>
+                        <span id="admin-save-status" class="text-xs text-teal-400 font-semibold"></span>
+                    </div>
+
+                    <!-- TAB 1: STORE INVENTORY -->
+                    <div id="adm-view-inventory" class="space-y-6">
+                        <div class="bg-navy-900 p-4 rounded-xl border border-navy-700">
+                            <h4 class="text-sm font-bold text-teal-400 uppercase mb-3">Add New Product & Stock</h4>
+                            <div class="space-y-3">
+                                <input type="text" id="new-prod-name" placeholder="Product Name" class="w-full bg-navy-800 border border-navy-600 rounded-lg px-3 py-2 text-sm text-white">
+                                <div class="grid grid-cols-3 gap-2">
+                                    <select id="new-prod-cat" class="bg-navy-800 border border-navy-600 rounded-lg px-2 py-2 text-xs text-white">
+                                        <option value="frozen">Frozen</option><option value="apparel">Apparel</option><option value="general">General</option>
+                                    </select>
+                                    <input type="number" id="new-prod-price" placeholder="Price (GH₵)" class="bg-navy-800 border border-navy-600 rounded-lg px-2 py-2 text-xs text-white">
+                                    <input type="number" id="new-prod-stock" placeholder="Qty / Stock" class="bg-navy-800 border border-navy-600 rounded-lg px-2 py-2 text-xs text-white">
+                                </div>
+                                <div class="grid grid-cols-2 gap-2">
+                                    <input type="text" id="new-prod-unit" placeholder="Unit (kg / pack / pc)" class="bg-navy-800 border border-navy-600 rounded-lg px-2 py-2 text-xs text-white">
+                                    <input type="text" id="new-prod-img" placeholder="ImgBB URL (optional)" class="bg-navy-800 border border-navy-600 rounded-lg px-2 py-2 text-xs text-white">
+                                </div>
+                                <button id="add-prod-btn" onclick="addNewProduct()" class="w-full bg-teal-600 hover:bg-teal-500 text-white font-bold py-2.5 rounded-lg text-xs">Add Product</button>
+                            </div>
+                        </div>
+                        <div>
+                            <h4 class="text-sm font-bold text-gray-300 uppercase mb-2">Manage Inventory, Names & Prices</h4>
+                            <div id="admin-product-list" class="space-y-3 max-h-80 overflow-y-auto pr-1"></div>
+                        </div>
+                    </div>
+
+                    <!-- TAB 2: DAILY RIDER DISPATCH & RECONCILIATION -->
+                    <div id="adm-view-dispatch" class="hidden space-y-6">
+                        <div class="bg-navy-900 p-4 rounded-xl border border-navy-700 space-y-3">
+                            <div class="flex items-center justify-between">
+                                <h4 class="text-sm font-bold text-teal-400 uppercase">Dispatch Goods to Rider (Deducts Store Stock)</h4>
+                                <span id="dispatch-preview-val" class="text-xs font-extrabold text-amber-400">Value: GH₵ 0.00</span>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                                <div>
+                                    <label class="text-[10px] text-gray-400 uppercase block mb-1">Select Sales Rider</label>
+                                    <select id="disp-rider-select" class="w-full bg-navy-800 border border-navy-600 rounded-lg px-3 py-2 text-xs text-white"></select>
+                                </div>
+                                <div>
+                                    <label class="text-[10px] text-gray-400 uppercase block mb-1">Select Product</label>
+                                    <select id="disp-prod-select" onchange="updateDispatchPreview()" class="w-full bg-navy-800 border border-navy-600 rounded-lg px-3 py-2 text-xs text-white"></select>
+                                </div>
+                                <div>
+                                    <label class="text-[10px] text-gray-400 uppercase block mb-1">Quantity Taken Out</label>
+                                    <input type="number" id="disp-qty" min="1" oninput="updateDispatchPreview()" placeholder="e.g. 10" class="w-full bg-navy-800 border border-navy-600 rounded-lg px-3 py-2 text-xs text-white">
+                                </div>
+                            </div>
+                            <button onclick="dispatchGoodsToRider()" class="w-full bg-teal-600 hover:bg-teal-500 text-white font-bold py-2.5 rounded-lg text-xs shadow">🏍️ Assign Stock & Start Daily Route</button>
+                        </div>
+
+                        <div>
+                            <div class="flex items-center justify-between mb-2">
+                                <h4 class="text-sm font-bold text-gray-300 uppercase">Active & Recent Rider Dispatches</h4>
+                                <span class="text-[11px] text-gray-400">Close out shifts to record annual sales & shortages</span>
+                            </div>
+                            <div id="admin-dispatch-list" class="space-y-3 max-h-80 overflow-y-auto pr-1"></div>
+                        </div>
+                    </div>
+
+                    <!-- TAB 3: UNIFIED STAFF ONBOARDING & YEAR-END RIDER AWARDS -->
+                    <div id="adm-view-staff" class="hidden space-y-6">
+                        <div class="bg-navy-900 p-4 rounded-xl border border-navy-700 space-y-3">
+                            <h4 class="text-sm font-bold text-teal-400 uppercase">Onboard New Employee (Shop Staff / Sales Rider)</h4>
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                                <div>
+                                    <label class="text-[10px] text-gray-400 uppercase block mb-1">Full Name *</label>
+                                    <input type="text" id="emp-name" placeholder="e.g. Kwame Mensah" class="w-full bg-navy-800 border border-navy-600 rounded-lg px-3 py-2 text-xs text-white">
+                                </div>
+                                <div>
+                                    <label class="text-[10px] text-gray-400 uppercase block mb-1">Role / Position *</label>
+                                    <select id="emp-role" onchange="toggleBikeField()" class="w-full bg-navy-800 border border-navy-600 rounded-lg px-3 py-2 text-xs text-white">
+                                        <option value="Sales Rider">🏍️ Sales Rider (Door-to-Door)</option>
+                                        <option value="Shop Attendant / Cashier">🏪 Shop Attendant / Cashier</option>
+                                        <option value="Store Supervisor">📋 Store Supervisor</option>
+                                        <option value="General Staff">💼 General Staff</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="text-[10px] text-gray-400 uppercase block mb-1">Phone / MoMo Number *</label>
+                                    <input type="tel" id="emp-phone" placeholder="e.g. 024XXXXXXX" class="w-full bg-navy-800 border border-navy-600 rounded-lg px-3 py-2 text-xs text-white">
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
+                                <div>
+                                    <label class="text-[10px] text-gray-400 uppercase block mb-1">Monthly Base Salary (GH₵) *</label>
+                                    <input type="number" id="emp-salary" placeholder="e.g. 1200" class="w-full bg-navy-800 border border-navy-600 rounded-lg px-3 py-2 text-xs text-white">
+                                </div>
+                                <div>
+                                    <label class="text-[10px] text-gray-400 uppercase block mb-1">Monthly Allowance (GH₵)</label>
+                                    <input type="number" id="emp-allowance" placeholder="Transport/Data e.g. 150" class="w-full bg-navy-800 border border-navy-600 rounded-lg px-3 py-2 text-xs text-white">
+                                </div>
+                                <div id="emp-bike-wrapper">
+                                    <label class="text-[10px] text-gray-400 uppercase block mb-1">Company Bike ID / Plate</label>
+                                    <input type="text" id="emp-bike" placeholder="e.g. M-26-4410" class="w-full bg-navy-800 border border-navy-600 rounded-lg px-3 py-2 text-xs text-white">
+                                </div>
+                                <div>
+                                    <label class="text-[10px] text-gray-400 uppercase block mb-1">Start Date</label>
+                                    <input type="date" id="emp-start-date" class="w-full bg-navy-800 border border-navy-600 rounded-lg px-3 py-2 text-xs text-white">
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                                <div>
+                                    <label class="text-[10px] text-gray-400 uppercase block mb-1">Ghana Card / ID Number</label>
+                                    <input type="text" id="emp-ghana-card" placeholder="GHA-XXXXXXXXX-X" class="w-full bg-navy-800 border border-navy-600 rounded-lg px-3 py-2 text-xs text-white">
+                                </div>
+                                <div>
+                                    <label class="text-[10px] text-gray-400 uppercase block mb-1">Guarantor Name & Contact</label>
+                                    <input type="text" id="emp-guarantor" placeholder="Name - 054XXXXXXX" class="w-full bg-navy-800 border border-navy-600 rounded-lg px-3 py-2 text-xs text-white">
+                                </div>
+                            </div>
+
+                            <button onclick="onboardNewEmployee()" class="w-full bg-teal-600 hover:bg-teal-500 text-white font-bold py-2.5 rounded-lg text-xs shadow">+ Onboard Employee to Company Roster</button>
+                        </div>
+
+                        <!-- Active Employee Directory -->
+                        <div>
+                            <div class="flex items-center justify-between mb-2">
+                                <h4 class="text-sm font-bold text-gray-300 uppercase">Active Company Staff Directory</h4>
+                                <span id="staff-count-badge" class="text-xs text-teal-400 font-semibold">0 Employees</span>
+                            </div>
+                            <div id="employee-directory-list" class="space-y-2.5 max-h-56 overflow-y-auto pr-1"></div>
+                        </div>
+
+                        <!-- Annual Rider Sales Evaluation & Year-End Award Leaderboard -->
+                        <div class="bg-navy-950 border border-amber-500/30 p-4 rounded-xl space-y-3">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <div>
+                                    <h4 class="text-sm font-bold text-amber-400 uppercase">🏆 Annual Rider Sales Evaluation & Year-End Award</h4>
+                                    <p class="text-[11px] text-gray-400">Ranked by net yearly sales remitted. Adjust award % to calculate year-end bonuses.</p>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <select id="eval-year-select" onchange="renderStaffAndLeaderboard()" class="bg-navy-800 border border-navy-600 rounded-lg px-2.5 py-1.5 text-xs text-white font-bold"></select>
+                                    <div class="flex items-center bg-navy-800 border border-navy-600 rounded-lg px-2 py-1">
+                                        <span class="text-[10px] text-gray-400 mr-1">Award %:</span>
+                                        <input type="number" id="award-bonus-pct" value="2.5" step="0.5" min="0" max="50" oninput="renderStaffAndLeaderboard()" class="w-12 bg-transparent text-xs text-amber-400 font-extrabold focus:outline-none text-right">
+                                    </div>
+                                </div>
+                            </div>
+                            <div id="annual-leaderboard-list" class="space-y-2.5 max-h-64 overflow-y-auto pr-1"></div>
+                        </div>
+                    </div>
+
+                    <!-- TAB 4: MONTHLY PAYROLL & BONUSES -->
+                    <div id="adm-view-payroll" class="hidden space-y-5">
+                        <div class="bg-navy-900 p-4 rounded-xl border border-navy-700 flex flex-wrap items-center justify-between gap-3">
+                            <div>
+                                <h4 class="text-sm font-bold text-teal-400 uppercase">Monthly Payroll Run & Bonus Sheet</h4>
+                                <p class="text-[11px] text-gray-400">Formula: Base Salary + Monthly Allowance + Bonus − Advances/Shortages</p>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <label class="text-xs text-gray-300 font-semibold">Pay Month:</label>
+                                <input type="month" id="payroll-month-picker" onchange="renderPayrollSheet()" class="bg-navy-800 border border-navy-600 rounded-lg px-3 py-1.5 text-xs text-white font-bold">
+                            </div>
+                        </div>
+
+                        <!-- Payroll Summary KPI Cards -->
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+                            <div class="bg-navy-900 p-3 rounded-xl border border-navy-700">
+                                <span class="text-gray-400 block">Total Base + Allowances</span>
+                                <strong id="pay-kpi-gross" class="text-white text-base font-extrabold">GH₵ 0.00</strong>
+                            </div>
+                            <div class="bg-navy-900 p-3 rounded-xl border border-navy-700">
+                                <span class="text-gray-400 block">Total Bonuses Awarded</span>
+                                <strong id="pay-kpi-bonus" class="text-amber-400 text-base font-extrabold">GH₵ 0.00</strong>
+                            </div>
+                            <div class="bg-navy-900 p-3 rounded-xl border border-navy-700">
+                                <span class="text-gray-400 block">Advances / Shortages</span>
+                                <strong id="pay-kpi-deduct" class="text-rose-400 text-base font-extrabold">GH₵ 0.00</strong>
+                            </div>
+                            <div class="bg-navy-950 p-3 rounded-xl border border-teal-500/40">
+                                <span class="text-teal-400 block font-semibold">Total Net Payroll Payable</span>
+                                <strong id="pay-kpi-net" class="text-emerald-400 text-base font-extrabold">GH₵ 0.00</strong>
+                            </div>
+                        </div>
+
+                        <div id="payroll-staff-list" class="space-y-3 max-h-96 overflow-y-auto pr-1"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="bg-navy-950 border-t border-navy-800 py-8 mt-auto">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
+            <div><p class="font-bold text-white">Focused Wise Ventures</p><p class="text-xs text-gray-400 mt-1">General Trading, Frozen Proteins, Apparel & Mobile Money Services.</p></div>
+            <div class="flex items-center space-x-4">
+                <button onclick="toggleAdminModal()" class="text-xs bg-navy-800 px-3.5 py-2 rounded-lg border border-navy-700 text-teal-400">Admin Dashboard</button>
+                <p class="text-xs text-gray-400">© 2026 All Rights Reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        let deferredPrompt;
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            const installBtn = document.getElementById('install-app-btn');
+            if (installBtn) installBtn.classList.remove('hidden');
+        });
+
+        function installPWAApp() {
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                deferredPrompt.userChoice.then((choiceResult) => {
+                    if (choiceResult.outcome === 'accepted') {
+                        document.getElementById('install-app-btn').classList.add('hidden');
+                    }
+                    deferredPrompt = null;
+                });
+            } else {
+                alert('To install, use your browser menu and select "Install App" or "Add to Home screen".');
+            }
+        }
+
+        const JSONBIN_BIN_ID = '6af6a0fbffd5d16053bdde2c';
+        const JSONBIN_API_KEY = '$2a$10$EQueRDn8UeTLOAxC80QQXO0jpKomw6CVVJNKNvtXamS13ZQqaClpe';
+
+        const fallbackProducts = [
+            { id: 'p1', name: 'Fresh Cut Goat Meat', category: 'frozen', price: 65, stockQty: 50, unit: 'per kg', image: '' },
+            { id: 'p2', name: 'Fresh Frozen Tilapia', category: 'frozen', price: 45, stockQty: 40, unit: 'per kg', image: '' },
+            { id: 'p3', name: 'Premium Chicken Wings', category: 'frozen', price: 40, stockQty: 4, unit: 'per kg', image: '' },
+            { id: 'p4', name: 'Sausage Pack (Large)', category: 'frozen', price: 55, stockQty: 25, unit: 'pack', image: '' },
+            { id: 'p5', name: 'Grasscutter (Cleaned)', category: 'frozen', price: 120, stockQty: 0, unit: 'piece', image: '' },
+            { id: 'p6', name: 'Bespoke White Agbada', category: 'apparel', price: 280, stockQty: 10, unit: 'set', image: '' },
+            { id: 'p7', name: 'Nike Snapback Cap', category: 'apparel', price: 60, stockQty: 15, unit: 'piece', image: '' },
+            { id: 'p8', name: 'Genuine Leather Wallet', category: 'apparel', price: 90, stockQty: 3, unit: 'piece', image: '' },
+            { id: 'p9', name: 'MoMo Cash Agent Service', category: 'general', price: 5, stockQty: 999, unit: 'service', image: '' },
+            { id: 'p10', name: 'Document Printing & Lamination', category: 'general', price: 3, stockQty: 500, unit: 'page', image: '' }
+        ];
+
+        function normalizeProducts(list) {
+            return list.map(p => ({
+                ...p,
+                price: Number(p.price) || 0,
+                stockQty: p.stockQty !== undefined ? Number(p.stockQty) : (p.stock === 'out-of-stock' ? 0 : p.stock === 'low-stock' ? 3 : 20)
+            }));
+        }
+
+        let products = normalizeProducts(fallbackProducts);
+        let employees = [];      // Unified staff list (includes Sales Riders + Shop Attendants)
+        let riderLogs = [];      // Daily dispatch & return reconciliation logs
+        let payrollRecords = {}; // Keyed by "YYYY-MM_empId"
+        let cart = [];
+        let currentFilter = 'all';
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const cached = localStorage.getItem('fwv_products');
+            if (cached) {
+                try {
+                    let p = JSON.parse(cached);
+                    if (Array.isArray(p) && p.length > 0) products = normalizeProducts(p);
+                } catch(e) {}
+            }
+            const cachedEmployees = localStorage.getItem('fwv_employees');
+            if (cachedEmployees) {
+                try {
+                    let emp = JSON.parse(cachedEmployees);
+                    if (Array.isArray(emp)) employees = emp;
+                } catch(e) {}
+            }
+            // Migrate any legacy fwv_riders if fwv_employees is empty
+            if (employees.length === 0) {
+                const legacyRiders = localStorage.getItem('fwv_riders');
+                if (legacyRiders) {
+                    try {
+                        let lr = JSON.parse(legacyRiders);
+                        if (Array.isArray(lr) && lr.length > 0) {
+                            employees = lr.map(r => ({
+                                id: r.id,
+                                name: r.name,
+                                role: 'Sales Rider',
+                                phone: r.phone || '',
+                                bikeId: r.bikeId || '',
+                                monthlySalary: Number(r.monthlySalary) || 0,
+                                monthlyAllowance: 0,
+                                ghanaCard: '',
+                                guarantor: '',
+                                startDate: r.joinedDate || new Date().toISOString().split('T')[0],
+                                status: 'active'
+                            }));
+                        }
+                    } catch(e) {}
+                }
+            }
+
+            const cachedLogs = localStorage.getItem('fwv_rider_logs');
+            if (cachedLogs) {
+                try {
+                    let l = JSON.parse(cachedLogs);
+                    if (Array.isArray(l)) riderLogs = l;
+                } catch(e) {}
+            }
+            const cachedPayroll = localStorage.getItem('fwv_payroll');
+            if (cachedPayroll) {
+                try {
+                    let pr = JSON.parse(cachedPayroll);
+                    if (pr && typeof pr === 'object') payrollRecords = pr;
+                } catch(e) {}
+            }
+            const savedCart = localStorage.getItem('fwv_cart');
+            if (savedCart) {
+                try {
+                    let c = JSON.parse(savedCart);
+                    if (Array.isArray(c)) cart = c;
+                } catch(e) {}
+            }
+
+            // Set default month picker & start date
+            const now = new Date();
+            const monthStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+            const monthPicker = document.getElementById('payroll-month-picker');
+            if (monthPicker) monthPicker.value = monthStr;
+            const startDateInput = document.getElementById('emp-start-date');
+            if (startDateInput) startDateInput.value = now.toISOString().split('T')[0];
+
+            populateEvalYearDropdown();
+            updateCartUI();
+            calculateMoMo();
+            renderCatalog();
+            fetchCloudProducts();
+        });
+
+        function scrollToCart() {
+            const cartEl = document.getElementById('shopping-cart-section');
+            if (cartEl) cartEl.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function syncSearch(val) {
+            const desktopSearch = document.getElementById('catalog-search');
+            if (desktopSearch) desktopSearch.value = val;
+            renderCatalog();
+        }
+
+        async function fetchCloudProducts() {
+            try {
+                const res = await fetch(`https://api.jsonbin.io/v3/b/${JSONBIN_BIN_ID}/latest`, { headers: { 'X-Master-Key': JSONBIN_API_KEY } });
+                if (res.ok) {
+                    const data = await res.json();
+                    if (data && data.record) {
+                        if (Array.isArray(data.record) && data.record.length > 0) {
+                            products = normalizeProducts(data.record);
+                        } else if (typeof data.record === 'object') {
+                            if (Array.isArray(data.record.products) && data.record.products.length > 0) {
+                                products = normalizeProducts(data.record.products);
+                            }
+                            if (Array.isArray(data.record.employees)) {
+                                employees = data.record.employees;
+                            } else if (Array.isArray(data.record.riders) && employees.length === 0) {
+                                employees = data.record.riders.map(r => ({
+                                    id: r.id,
+                                    name: r.name,
+                                    role: 'Sales Rider',
+                                    phone: r.phone || '',
+                                    bikeId: r.bikeId || '',
+                                    monthlySalary: Number(r.monthlySalary) || 0,
+                                    monthlyAllowance: 0,
+                                    ghanaCard: '',
+                                    guarantor: '',
+                                    startDate: r.joinedDate || '',
+                                    status: 'active'
+                                }));
+                            }
+                            if (Array.isArray(data.record.riderLogs)) {
+                                riderLogs = data.record.riderLogs;
+                            }
+                            if (data.record.payrollRecords && typeof data.record.payrollRecords === 'object') {
+                                payrollRecords = data.record.payrollRecords;
+                            }
+                        }
+                        localStorage.setItem('fwv_products', JSON.stringify(products));
+                        localStorage.setItem('fwv_employees', JSON.stringify(employees));
+                        localStorage.setItem('fwv_rider_logs', JSON.stringify(riderLogs));
+                        localStorage.setItem('fwv_payroll', JSON.stringify(payrollRecords));
+                        renderCatalog();
+                    }
+                }
+            } catch (e) {}
+        }
+
+        async function syncProductsToCloud() {
+            localStorage.setItem('fwv_products', JSON.stringify(products));
+            localStorage.setItem('fwv_employees', JSON.stringify(employees));
+            localStorage.setItem('fwv_rider_logs', JSON.stringify(riderLogs));
+            localStorage.setItem('fwv_payroll', JSON.stringify(payrollRecords));
+
+            const status = document.getElementById('admin-save-status');
+            if (status) status.innerText = 'Syncing cloud data...';
+            try {
+                const ridersSubset = employees.filter(e => e.role === 'Sales Rider');
+                const hasExtraData = employees.length > 0 || riderLogs.length > 0 || Object.keys(payrollRecords).length > 0;
+                const payload = !hasExtraData
+                    ? products
+                    : { products, employees, riders: ridersSubset, riderLogs, payrollRecords };
+
+                await fetch(`https://api.jsonbin.io/v3/b/${JSONBIN_BIN_ID}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json', 'X-Master-Key': JSONBIN_API_KEY },
+                    body: JSON.stringify(payload)
+                });
+                if (status) status.innerText = '✓ Cloud synced live!';
+                setTimeout(() => { if (status) status.innerText = ''; }, 3000);
+            } catch (e) { if (status) status.innerText = 'Saved locally'; }
+        }
+
+        function getStockStatus(qty) {
+            if (qty <= 0) return 'out-of-stock';
+            if (qty <= 5) return 'low-stock';
+            return 'in-stock';
+        }
+
+        function renderCatalog() {
+            const grid = document.getElementById('product-grid');
+            const query = document.getElementById('catalog-search')?.value.trim().toLowerCase() || '';
+            if (!grid) return;
+            grid.innerHTML = '';
+
+            let filtered = currentFilter === 'all' ? products : products.filter(p => p.category === currentFilter);
+            if (query) filtered = filtered.filter(p => p.name.toLowerCase().includes(query) || p.category.toLowerCase().includes(query));
+
+            document.getElementById('catalog-count').innerText = `Showing ${filtered.length} item${filtered.length === 1 ? '' : 's'}`;
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `<div class="col-span-full text-center py-12 text-gray-400 bg-navy-800/50 rounded-2xl border border-navy-800">No matching products found.</div>`;
+                return;
+            }
+
+            filtered.forEach(p => {
+                const status = getStockStatus(p.stockQty);
+                let badge = status === 'in-stock' ? `<span class="text-xs bg-emerald-500/20 text-emerald-400 px-2.5 py-1 rounded-full border border-emerald-500/30">Stock: ${p.stockQty} ${p.unit}</span>` :
+                            status === 'low-stock' ? `<span class="text-xs bg-amber-500/20 text-amber-400 px-2.5 py-1 rounded-full border border-amber-500/30">Low: ${p.stockQty} ${p.unit}</span>` :
+                            `<span class="text-xs bg-rose-500/20 text-rose-400 px-2.5 py-1 rounded-full border border-rose-500/30">Out of Stock</span>`;
+
+                const isOut = status === 'out-of-stock';
+                const card = document.createElement('div');
+                card.className = `bg-navy-800 border border-navy-700 rounded-2xl p-4 flex flex-col justify-between shadow-xl transition hover:border-teal-500/40`;
+                card.innerHTML = `
+                    <div>
+                        <div class="w-full h-36 bg-navy-900 rounded-xl mb-3 flex items-center justify-center border border-navy-700 text-teal-400 overflow-hidden">
+                            ${p.image ? `<img src="${p.image}" alt="${p.name}" class="w-full h-full object-cover">` : `<svg class="w-12 h-12 opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>`}
+                        </div>
+                        <div class="flex items-center justify-between mb-2"><span class="text-[10px] uppercase text-gray-400 font-semibold">${p.category}</span>${badge}</div>
+                        <h3 class="font-bold text-white text-sm mb-1">${p.name}</h3>
+                        <p class="text-teal-400 font-extrabold text-sm mb-3">GH₵ ${Number(p.price).toFixed(2)} <span class="text-xs text-gray-400">/ ${p.unit}</span></p>
+                    </div>
+                    <button id="add-btn-${p.id}" onclick="addToCart('${p.id}')" ${isOut ? 'disabled' : ''} class="w-full font-bold py-2 rounded-xl text-xs transition ${isOut ? 'bg-gray-700 text-gray-400 cursor-not-allowed' : 'bg-teal-500 hover:bg-teal-400 text-navy-950'}">${isOut ? 'Out of Stock' : 'Add to Cart'}</button>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function filterCatalog(cat) {
+            currentFilter = cat;
+            document.querySelectorAll('.cat-tab').forEach(t => t.className = 'cat-tab px-5 py-2.5 rounded-xl font-medium text-sm whitespace-nowrap bg-navy-800 text-gray-300 border border-navy-700');
+            document.getElementById(`tab-${cat}`).className = 'cat-tab px-5 py-2.5 rounded-xl font-semibold text-sm whitespace-nowrap bg-teal-500 text-navy-950 shadow-md';
+            renderCatalog();
+        }
+
+        function addToCart(id) {
+            const p = products.find(item => item.id === id);
+            if (!p || p.stockQty <= 0) return;
+            let existing = cart.find(item => item.id === id);
+            if (existing) {
+                if (existing.quantity + 1 > p.stockQty) { alert(`Only ${p.stockQty} ${p.unit} available in stock!`); return; }
+                existing.quantity += 1;
+            } else {
+                cart.push({ ...p, quantity: 1 });
+            }
+            updateCartUI();
+
+            const btn = document.getElementById(`add-btn-${id}`);
+            if (btn) {
+                btn.innerText = '✓ Added!';
+                btn.classList.replace('bg-teal-500', 'bg-emerald-500');
+                setTimeout(() => {
+                    btn.innerText = 'Add to Cart';
+                    btn.classList.replace('bg-emerald-500', 'bg-teal-500');
+                }, 800);
+            }
+        }
+
+        function updateQuantity(id, change) {
+            let item = cart.find(i => i.id === id);
+            let p = products.find(prod => prod.id === id);
+            if (item && p) {
+                let newQ = item.quantity + change;
+                if (newQ > p.stockQty) { alert(`Cannot exceed available stock (${p.stockQty}).`); return; }
+                if (newQ <= 0) cart = cart.filter(i => i.id !== id);
+                else item.quantity = newQ;
+            }
+            updateCartUI();
+        }
+
+        function removeFromCart(id) {
+            cart = cart.filter(i => i.id !== id);
+            updateCartUI();
+        }
+
+        function updateCartUI() {
+            localStorage.setItem('fwv_cart', JSON.stringify(cart));
+            const count = cart.reduce((s, i) => s + i.quantity, 0);
+            document.getElementById('cart-badge').innerText = `${count} item${count === 1 ? '' : 's'}`;
+            document.getElementById('cart-badge-mobile').innerText = count;
+            const container = document.getElementById('cart-items-container');
+            container.innerHTML = '';
+            if (cart.length === 0) {
+                container.innerHTML = `<div class="text-center py-6 text-gray-400 text-xs">Cart is empty.</div>`;
+                updateCartTotals();
+                return;
+            }
+            cart.forEach(item => {
+                container.innerHTML += `
+                    <div class="pt-3 first:pt-0 flex items-center justify-between gap-2 text-xs">
+                        <div>
+                            <p class="font-bold text-white">${item.name}</p>
+                            <p class="text-teal-400">GH₵ ${Number(item.price).toFixed(2)} x ${item.quantity}</p>
+                        </div>
+                        <div class="flex items-center space-x-1 shrink-0">
+                            <button onclick="updateQuantity('${item.id}', -1)" class="w-5 h-5 bg-navy-700 hover:bg-navy-600 rounded text-white font-bold">-</button>
+                            <span class="w-4 text-center font-bold">${item.quantity}</span>
+                            <button onclick="updateQuantity('${item.id}', 1)" class="w-5 h-5 bg-navy-700 hover:bg-navy-600 rounded text-white font-bold">+</button>
+                            <button onclick="removeFromCart('${item.id}')" title="Remove Item" class="text-rose-400 hover:text-rose-300 font-bold ml-1 px-1">✕</button>
+                        </div>
+                    </div>
+                `;
+            });
+            updateCartTotals();
+        }
+
+        function updateCartTotals() {
+            const subtotal = cart.reduce((s, i) => s + (Number(i.price) * i.quantity), 0);
+            const fee = parseFloat(document.getElementById('delivery-location').value);
+            document.getElementById('cart-subtotal').innerText = `GH₵ ${subtotal.toFixed(2)}`;
+            document.getElementById('cart-delivery-fee').innerText = `GH₵ ${fee.toFixed(2)}`;
+            document.getElementById('cart-grand-total').innerText = `GH₵ ${(subtotal + fee).toFixed(2)}`;
+        }
+
+        function getGPSLocation() {
+            const status = document.getElementById('gps-status');
+            const addr = document.getElementById('customer-address');
+            if (!navigator.geolocation) { status.innerText = 'Not supported'; return; }
+            status.innerText = 'Locating...';
+            navigator.geolocation.getCurrentPosition(async pos => {
+                try {
+                    const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${pos.coords.latitude}&lon=${pos.coords.longitude}`);
+                    const data = await res.json();
+                    addr.value = data.display_name || `Lat: ${pos.coords.latitude.toFixed(4)}, Lon: ${pos.coords.longitude.toFixed(4)}`;
+                    status.innerText = '✓ Found GPS!';
+                } catch(e) {
+                    addr.value = `Lat: ${pos.coords.latitude.toFixed(4)}, Lon: ${pos.coords.longitude.toFixed(4)}`;
+                    status.innerText = '✓ Captured!';
+                }
+            }, () => status.innerText = 'GPS denied.');
+        }
+
+        function openReceiptModal() {
+            if (cart.length === 0) { alert('Cart is empty.'); return; }
+            const name = document.getElementById('customer-name').value.trim();
+            const phone = document.getElementById('customer-phone').value.trim();
+            const address = document.getElementById('customer-address').value.trim();
+            if (!name || !phone || !address) { alert('Please enter your full name, phone number, and delivery address.'); return; }
+
+            const deliverySelect = document.getElementById('delivery-location');
+            const zoneText = deliverySelect.options[deliverySelect.selectedIndex].text;
+            const availabilityText = document.getElementById('delivery-availability').value;
+
+            document.getElementById('receipt-draft-id').innerText = '#FWV-' + Math.floor(10000 + Math.random()*90000);
+            document.getElementById('receipt-customer-name').innerText = name;
+            document.getElementById('receipt-customer-phone').innerText = phone;
+            document.getElementById('receipt-zone').innerText = zoneText;
+            document.getElementById('receipt-address').innerText = address;
+            document.getElementById('receipt-availability').innerText = availabilityText;
+
+            const subtotal = cart.reduce((s, i) => s + (Number(i.price) * i.quantity), 0);
+            const fee = parseFloat(deliverySelect.value);
+            document.getElementById('receipt-subtotal').innerText = `GH₵ ${subtotal.toFixed(2)}`;
+            document.getElementById('receipt-delivery-fee').innerText = `GH₵ ${fee.toFixed(2)}`;
+            document.getElementById('receipt-grand-total').innerText = `GH₵ ${(subtotal + fee).toFixed(2)}`;
+
+            const list = document.getElementById('receipt-items-list');
+            list.innerHTML = '';
+            cart.forEach((i, idx) => {
+                list.innerHTML += `<div class="flex justify-between text-xs text-gray-300"><span>#0${idx + 1} ${i.name} (${i.quantity}x)</span><span class="font-bold text-white">GH₵ ${(Number(i.price) * i.quantity).toFixed(2)}</span></div>`;
+            });
+            document.getElementById('receipt-modal').classList.remove('hidden');
+        }
+
+        function closeReceiptModal() { document.getElementById('receipt-modal').classList.add('hidden'); }
+
+        async function confirmOrderWhatsApp() {
+            const name = document.getElementById('customer-name').value.trim();
+            const phone = document.getElementById('customer-phone').value.trim();
+            const address = document.getElementById('customer-address').value.trim();
+            const deliverySelect = document.getElementById('delivery-location');
+            const fee = parseFloat(deliverySelect.value);
+            const zoneText = deliverySelect.options[deliverySelect.selectedIndex].text;
+            const availabilityText = document.getElementById('delivery-availability').value;
+            const draftId = document.getElementById('receipt-draft-id').innerText;
+            const subtotal = cart.reduce((s, i) => s + (Number(i.price) * i.quantity), 0);
+            const grandTotal = subtotal + fee;
+
+            cart.forEach(item => {
+                let prod = products.find(p => p.id === item.id);
+                if (prod) prod.stockQty = Math.max(0, prod.stockQty - item.quantity);
+            });
+            await syncProductsToCloud();
+            renderCatalog();
+
+            let msg = `Hello Focused, I would like to make an order\n\n*NEW ORDER - FOCUSED WISE VENTURES* (${draftId})\n👤 *Customer:* ${name}\n📞 *Phone:* ${phone}\n📍 *Address/GPS:* ${address}\n🚚 *Zone:* ${zoneText}\n⏰ *Availability:* ${availabilityText}\n\n📦 *Order Breakdown:*\n`;
+            cart.forEach((i, idx) => msg += `#0${idx + 1} ${i.name} (${i.quantity}x) - GH₵ ${(Number(i.price) * i.quantity).toFixed(2)}\n`);
+            msg += `\n🔹 *Subtotal:* GH₵ ${subtotal.toFixed(2)}\n🔹 *Delivery:* GH₵ ${fee.toFixed(2)}\n💰 *TOTAL PAYABLE:* GH₵ ${grandTotal.toFixed(2)}`;
+
+            window.open(`https://wa.me/97333481914?text=${encodeURIComponent(msg)}`, '_blank');
+            cart = [];
+            updateCartUI();
+            closeReceiptModal();
+        }
+
+        function calculateMoMo() {
+            const amt = parseFloat(document.getElementById('momo-amount').value) || 0;
+            const type = document.getElementById('momo-type').value;
+            let fee = amt > 0 ? (type === 'transfer' ? (amt <= 100 ? amt * 0.0075 : Math.max(1.00, amt * 0.01)) : (type === 'cashout' ? amt * 0.01 : amt * 0.005)) : 0;
+            document.getElementById('momo-fee-result').innerText = `GH₵ ${fee.toFixed(2)}`;
+            document.getElementById('momo-total-result').innerText = `GH₵ ${(amt + fee).toFixed(2)}`;
+        }
+
+        // ================= ADMIN MODAL & TABS =================
+        function toggleAdminModal() { document.getElementById('admin-modal').classList.toggle('hidden'); }
+        function verifyAdmin() {
+            if (document.getElementById('admin-passcode').value === '@Wisekofi01') {
+                document.getElementById('admin-auth-container').classList.add('hidden');
+                document.getElementById('admin-panel-content').classList.remove('hidden');
+                document.getElementById('admin-lock-btn').classList.remove('hidden');
+                document.getElementById('admin-passcode').value = '';
+                renderAdminList();
+                renderDispatchUI();
+                renderStaffAndLeaderboard();
+                renderPayrollSheet();
+            } else { alert('Incorrect passcode.'); }
+        }
+        function lockAdmin() {
+            document.getElementById('admin-auth-container').classList.remove('hidden');
+            document.getElementById('admin-panel-content').classList.add('hidden');
+            document.getElementById('admin-lock-btn').classList.add('hidden');
+        }
+
+        function switchAdminTab(tabName) {
+            ['inventory', 'dispatch', 'staff', 'payroll'].forEach(t => {
+                const btn = document.getElementById(`adm-tab-${t}`);
+                const view = document.getElementById(`adm-view-${t}`);
+                if (t === tabName) {
+                    btn.className = 'px-3.5 py-2 rounded-lg text-xs font-bold bg-teal-500 text-navy-950 shadow';
+                    view.classList.remove('hidden');
+                } else {
+                    btn.className = 'px-3.5 py-2 rounded-lg text-xs font-bold bg-navy-900 text-gray-300 border border-navy-700 hover:border-teal-500/50';
+                    view.classList.add('hidden');
+                }
+            });
+            if (tabName === 'dispatch') renderDispatchUI();
+            if (tabName === 'staff') renderStaffAndLeaderboard();
+            if (tabName === 'payroll') renderPayrollSheet();
+        }
+
+        // ================= INVENTORY MANAGEMENT =================
+        async function addNewProduct() {
+            const name = document.getElementById('new-prod-name').value.trim();
+            const category = document.getElementById('new-prod-cat').value;
+            const price = parseFloat(document.getElementById('new-prod-price').value);
+            const stockQty = parseFloat(document.getElementById('new-prod-stock').value) || 0;
+            const unit = document.getElementById('new-prod-unit').value.trim() || 'piece';
+            const image = document.getElementById('new-prod-img').value.trim();
+            if (!name || isNaN(price)) { alert('Enter valid name and price.'); return; }
+            products.push({ id: 'p_' + Date.now(), name, category, price, stockQty, unit, image });
+            await syncProductsToCloud();
+            renderCatalog();
+            renderAdminList();
+            document.getElementById('new-prod-name').value = '';
+            document.getElementById('new-prod-price').value = '';
+            document.getElementById('new-prod-stock').value = '';
+            document.getElementById('new-prod-unit').value = '';
+            document.getElementById('new-prod-img').value = '';
+            alert('Product added successfully!');
+        }
+
+        function renderAdminList() {
+            const list = document.getElementById('admin-product-list');
+            list.innerHTML = '';
+            products.forEach(p => {
+                list.innerHTML += `
+                    <div class="bg-navy-900 p-3.5 rounded-xl border border-navy-700 space-y-2 text-xs">
+                        <div class="flex justify-between font-bold text-white items-center">
+                            <span class="text-teal-400 font-mono text-[10px]">ID: ${p.id}</span>
+                            <button onclick="deleteProduct('${p.id}')" class="text-rose-400 hover:underline">Delete Item</button>
+                        </div>
+                        <div class="space-y-1">
+                            <label class="text-[9px] text-gray-400 uppercase">Product Name</label>
+                            <input type="text" id="adm-name-${p.id}" value="${p.name}" class="w-full bg-navy-800 border border-navy-600 rounded p-1.5 text-white font-medium">
+                        </div>
+                        <div class="grid grid-cols-3 gap-2">
+                            <div><label class="text-[9px] text-gray-400 uppercase">Price (GH₵)</label><input type="number" step="0.01" id="adm-p-${p.id}" value="${p.price}" class="w-full bg-navy-800 border border-navy-600 rounded p-1.5 text-teal-400 font-bold"></div>
+                            <div><label class="text-[9px] text-gray-400 uppercase">Stock Qty</label><input type="number" id="adm-q-${p.id}" value="${p.stockQty}" class="w-full bg-navy-800 border border-navy-600 rounded p-1.5 text-amber-400 font-bold"></div>
+                            <div><label class="text-[9px] text-gray-400 uppercase">Image URL</label><input type="text" id="adm-i-${p.id}" value="${p.image || ''}" class="w-full bg-navy-800 border border-navy-600 rounded p-1.5 text-white"></div>
+                        </div>
+                        <button onclick="saveAdminProduct('${p.id}')" class="w-full bg-teal-600 hover:bg-teal-500 text-white font-bold py-2 rounded-lg mt-1 transition">Save Changes</button>
+                    </div>
+                `;
+            });
+        }
+
+        async function saveAdminProduct(id) {
+            let p = products.find(item => item.id === id);
+            if (p) {
+                const newName = document.getElementById(`adm-name-${id}`).value.trim();
+                if (newName) p.name = newName;
+                p.price = parseFloat(document.getElementById(`adm-p-${id}`).value) || p.price;
+                p.stockQty = parseFloat(document.getElementById(`adm-q-${id}`).value) || 0;
+                p.image = document.getElementById(`adm-i-${id}`).value.trim();
+                await syncProductsToCloud();
+                renderCatalog();
+                renderAdminList();
+            }
+        }
+
+        async function deleteProduct(id) {
+            if (confirm('Delete product?')) {
+                products = products.filter(p => p.id !== id);
+                await syncProductsToCloud();
+                renderCatalog();
+                renderAdminList();
+            }
+        }
+
+        // ================= UNIFIED STAFF ONBOARDING & RIDER AWARDS =================
+        function toggleBikeField() {
+            const role = document.getElementById('emp-role')?.value;
+            const wrapper = document.getElementById('emp-bike-wrapper');
+            if (!wrapper) return;
+            if (role === 'Sales Rider') {
+                wrapper.classList.remove('opacity-50');
+                document.getElementById('emp-bike').disabled = false;
+            } else {
+                wrapper.classList.add('opacity-50');
+                document.getElementById('emp-bike').value = '';
+                document.getElementById('emp-bike').disabled = true;
+            }
+        }
+
+        function populateEvalYearDropdown() {
+            const sel = document.getElementById('eval-year-select');
+            if (!sel) return;
+            const currentYear = new Date().getFullYear();
+            const years = new Set([currentYear, currentYear - 1, currentYear + 1]);
+            riderLogs.forEach(l => {
+                if (l.year) years.add(Number(l.year));
+            });
+            const sorted = Array.from(years).sort((a, b) => b - a);
+            sel.innerHTML = sorted.map(y => `<option value="${y}" ${y === currentYear ? 'selected' : ''}>Year ${y}</option>`).join('');
+        }
+
+        async function onboardNewEmployee() {
+            const name = document.getElementById('emp-name').value.trim();
+            const role = document.getElementById('emp-role').value;
+            const phone = document.getElementById('emp-phone').value.trim();
+            const monthlySalary = parseFloat(document.getElementById('emp-salary').value) || 0;
+            const monthlyAllowance = parseFloat(document.getElementById('emp-allowance').value) || 0;
+            const bikeId = role === 'Sales Rider' ? (document.getElementById('emp-bike').value.trim() || 'Company Bike') : '';
+            const startDate = document.getElementById('emp-start-date').value || new Date().toISOString().split('T')[0];
+            const ghanaCard = document.getElementById('emp-ghana-card').value.trim();
+            const guarantor = document.getElementById('emp-guarantor').value.trim();
+
+            if (!name || !phone) {
+                alert('Please enter the employee full name and phone/MoMo number.');
+                return;
+            }
+
+            employees.push({
+                id: 'emp_' + Date.now(),
+                name,
+                role,
+                phone,
+                monthlySalary,
+                monthlyAllowance,
+                bikeId,
+                startDate,
+                ghanaCard,
+                guarantor,
+                status: 'active'
+            });
+
+            await syncProductsToCloud();
+
+            // Clear inputs
+            document.getElementById('emp-name').value = '';
+            document.getElementById('emp-phone').value = '';
+            document.getElementById('emp-salary').value = '';
+            document.getElementById('emp-allowance').value = '';
+            document.getElementById('emp-bike').value = '';
+            document.getElementById('emp-ghana-card').value = '';
+            document.getElementById('emp-guarantor').value = '';
+
+            renderStaffAndLeaderboard();
+            renderDispatchUI();
+            renderPayrollSheet();
+            alert(`${name} (${role}) successfully onboarded!`);
+        }
+
+        async function removeEmployee(id) {
+            if (confirm('Remove this employee from active staff? (Historical sales & payroll records remain preserved)')) {
+                employees = employees.filter(e => e.id !== id);
+                await syncProductsToCloud();
+                renderStaffAndLeaderboard();
+                renderDispatchUI();
+                renderPayrollSheet();
+            }
+        }
+
+        function renderStaffAndLeaderboard() {
+            const dirList = document.getElementById('employee-directory-list');
+            const countBadge = document.getElementById('staff-count-badge');
+            const lbContainer = document.getElementById('annual-leaderboard-list');
+            if (!dirList || !lbContainer) return;
+
+            if (countBadge) countBadge.innerText = `${employees.length} Employee${employees.length === 1 ? '' : 's'}`;
+
+            if (employees.length === 0) {
+                dirList.innerHTML = `<div class="text-center py-5 text-gray-400 text-xs bg-navy-900/50 rounded-xl border border-navy-800">No staff onboarded yet. Use the form above to add riders and shop staff.</div>`;
+            } else {
+                dirList.innerHTML = '';
+                employees.forEach(emp => {
+                    const isRider = emp.role === 'Sales Rider';
+                    dirList.innerHTML += `
+                        <div class="bg-navy-900 p-3 rounded-xl border border-navy-700 flex flex-wrap justify-between items-center gap-2 text-xs">
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <span class="font-bold text-white">${emp.name}</span>
+                                    <span class="text-[10px] px-2 py-0.5 rounded font-semibold ${isRider ? 'bg-amber-500/20 text-amber-300 border border-amber-500/30' : 'bg-teal-500/20 text-teal-300 border border-teal-500/30'}">${emp.role}</span>
+                                    ${emp.bikeId ? `<span class="text-[10px] text-gray-300 bg-navy-800 px-2 py-0.5 rounded border border-navy-700">🏍️ ${emp.bikeId}</span>` : ''}
+                                </div>
+                                <p class="text-[11px] text-gray-400 mt-1">
+                                    📞 ${emp.phone} • Base: <strong class="text-white">GH₵${Number(emp.monthlySalary).toFixed(2)}</strong> + Allow: <strong class="text-teal-400">GH₵${Number(emp.monthlyAllowance || 0).toFixed(2)}</strong>
+                                    ${emp.ghanaCard ? ` • ID: ${emp.ghanaCard}` : ''}
+                                    ${emp.guarantor ? ` • Guarantor: ${emp.guarantor}` : ''}
+                                </p>
+                            </div>
+                            <button onclick="removeEmployee('${emp.id}')" class="text-rose-400 hover:underline text-[11px]">Remove</button>
+                        </div>
+                    `;
+                });
+            }
+
+            // Render Annual Rider Leaderboard
+            const selectedYear = Number(document.getElementById('eval-year-select')?.value) || new Date().getFullYear();
+            const bonusPct = parseFloat(document.getElementById('award-bonus-pct')?.value) || 0;
+            const ridersOnly = employees.filter(e => e.role === 'Sales Rider');
+
+            if (ridersOnly.length === 0) {
+                lbContainer.innerHTML = `<div class="text-center py-5 text-gray-400 text-xs">Onboard at least one employee with the role "Sales Rider" to see annual sales evaluation and year-end awards.</div>`;
+                return;
+            }
+
+            const stats = ridersOnly.map(rider => {
+                const logs = riderLogs.filter(l => l.riderId === rider.id && Number(l.year) === selectedYear && l.status === 'reconciled');
+                const totalExpectedSales = logs.reduce((sum, l) => sum + ((l.qtyDispatched - l.qtyReturned) * l.unitPrice), 0);
+                const totalCashRemitted = logs.reduce((sum, l) => sum + Number(l.cashSubmitted || 0), 0);
+                const totalShortage = Math.max(0, totalExpectedSales - totalCashRemitted);
+                const eligibleSales = Math.max(0, totalCashRemitted - totalShortage);
+                const suggestedAward = eligibleSales * (bonusPct / 100);
+
+                return {
+                    ...rider,
+                    tripsCount: logs.length,
+                    totalCashRemitted,
+                    totalShortage,
+                    suggestedAward
+                };
+            });
+
+            stats.sort((a, b) => b.totalCashRemitted - a.totalCashRemitted);
+
+            lbContainer.innerHTML = '';
+            stats.forEach((r, idx) => {
+                const rankBadge = idx === 0 ? '🥇 1st Place' : idx === 1 ? '🥈 2nd Place' : idx === 2 ? '🥉 3rd Place' : `#${idx + 1}`;
+                lbContainer.innerHTML += `
+                    <div class="bg-navy-900 p-3.5 rounded-xl border ${idx === 0 && r.totalCashRemitted > 0 ? 'border-amber-400/60' : 'border-navy-700'} space-y-2 text-xs">
+                        <div class="flex flex-wrap justify-between items-center gap-2">
+                            <div class="flex items-center gap-2">
+                                <span class="bg-amber-500/20 text-amber-300 font-extrabold px-2 py-0.5 rounded text-[11px]">${rankBadge}</span>
+                                <span class="font-bold text-white text-sm">${r.name}</span>
+                                <span class="text-[10px] text-teal-400 bg-navy-800 px-2 py-0.5 rounded border border-navy-700">🏍️ ${r.bikeId || 'Company Bike'}</span>
+                            </div>
+                            <span class="text-[11px] text-gray-400">Payroll Base: <strong class="text-white">GH₵${Number(r.monthlySalary).toFixed(0)}/mo</strong></span>
+                        </div>
+
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2 border-t border-navy-800 text-[11px]">
+                            <div><span class="text-gray-400 block">Completed Runs</span><strong class="text-white">${r.tripsCount} shifts</strong></div>
+                            <div><span class="text-gray-400 block">${selectedYear} Sales Remitted</span><strong class="text-emerald-400 text-sm">GH₵ ${r.totalCashRemitted.toFixed(2)}</strong></div>
+                            <div><span class="text-gray-400 block">Cumulative Shortages</span><strong class="${r.totalShortage > 0 ? 'text-rose-400' : 'text-gray-300'}">GH₵ ${r.totalShortage.toFixed(2)}</strong></div>
+                            <div class="sm:text-right"><span class="text-amber-400/90 block font-semibold">Est. Year-End Award (${bonusPct}%)</span><strong class="text-amber-400 text-sm">GH₵ ${r.suggestedAward.toFixed(2)}</strong></div>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        // ================= DAILY RIDER DISPATCH & RECONCILIATION =================
+        function updateDispatchPreview() {
+            const prodId = document.getElementById('disp-prod-select')?.value;
+            const qty = parseFloat(document.getElementById('disp-qty')?.value) || 0;
+            const prod = products.find(p => p.id === prodId);
+            const totalVal = prod ? (prod.price * qty) : 0;
+            const previewEl = document.getElementById('dispatch-preview-val');
+            if (previewEl) previewEl.innerText = `Value: GH₵ ${totalVal.toFixed(2)}`;
+        }
+
+        function renderDispatchUI() {
+            const riderSel = document.getElementById('disp-rider-select');
+            const prodSel = document.getElementById('disp-prod-select');
+            const list = document.getElementById('admin-dispatch-list');
+            if (!riderSel || !prodSel || !list) return;
+
+            const ridersOnly = employees.filter(e => e.role === 'Sales Rider');
+            if (ridersOnly.length === 0) {
+                riderSel.innerHTML = `<option value="">-- Onboard a Sales Rider First --</option>`;
+            } else {
+                riderSel.innerHTML = ridersOnly.map(r => `<option value="${r.id}">${r.name} (${r.bikeId || 'Company Bike'})</option>`).join('');
+            }
+
+            prodSel.innerHTML = products.map(p => `<option value="${p.id}">${p.name} — GH₵${p.price} (Stock: ${p.stockQty})</option>`).join('');
+            updateDispatchPreview();
+
+            if (riderLogs.length === 0) {
+                list.innerHTML = `<div class="text-center py-6 text-gray-400 text-xs bg-navy-900/60 rounded-xl border border-navy-800">No rider dispatches recorded yet.</div>`;
+                return;
+            }
+
+            const sortedLogs = [...riderLogs].sort((a, b) => b.createdAt - a.createdAt);
+            list.innerHTML = '';
+
+            sortedLogs.forEach(log => {
+                const isOpen = log.status === 'dispatched';
+                const totalOutValue = log.qtyDispatched * log.unitPrice;
+                const soldQty = log.qtyDispatched - (log.qtyReturned || 0);
+                const expectedCash = soldQty * log.unitPrice;
+                const shortage = isOpen ? 0 : (expectedCash - (log.cashSubmitted || 0));
+
+                list.innerHTML += `
+                    <div class="bg-navy-900 p-3.5 rounded-xl border ${isOpen ? 'border-amber-500/40' : 'border-navy-700'} space-y-2.5 text-xs">
+                        <div class="flex flex-wrap justify-between items-center gap-2">
+                            <div>
+                                <span class="font-bold text-white">${log.riderName}</span>
+                                <span class="text-[10px] bg-navy-800 text-teal-400 px-2 py-0.5 rounded ml-1.5 border border-navy-700">🏍️ ${log.bikeId}</span>
+                                <span class="text-[10px] text-gray-400 ml-1.5">${log.date}</span>
+                            </div>
+                            <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full ${isOpen ? 'bg-amber-500/20 text-amber-400 border border-amber-500/30' : 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30'}">
+                                ${isOpen ? '⏳ Out on Route' : '✓ Shift Reconciled'}
+                            </span>
+                        </div>
+
+                        <div class="bg-navy-950/70 p-2.5 rounded-lg flex flex-wrap justify-between items-center gap-2 text-[11px]">
+                            <span>Item: <strong class="text-white">${log.productName}</strong> (${log.qtyDispatched} ${log.unit} @ GH₵${log.unitPrice.toFixed(2)})</span>
+                            <span class="text-amber-400 font-bold">Dispatched Worth: GH₵ ${totalOutValue.toFixed(2)}</span>
+                        </div>
+
+                        ${isOpen ? `
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1">
+                                <div>
+                                    <label class="text-[9px] text-gray-400 uppercase block">Unsold Qty Returned</label>
+                                    <input type="number" id="ret-qty-${log.id}" min="0" max="${log.qtyDispatched}" value="0" class="w-full bg-navy-800 border border-navy-600 rounded p-1.5 text-white font-bold">
+                                </div>
+                                <div>
+                                    <label class="text-[9px] text-gray-400 uppercase block">Cash/MoMo Submitted (GH₵)</label>
+                                    <input type="number" step="0.01" id="ret-cash-${log.id}" placeholder="Enter amount" class="w-full bg-navy-800 border border-navy-600 rounded p-1.5 text-teal-400 font-bold">
+                                </div>
+                                <div class="flex items-end">
+                                    <button onclick="reconcileRiderShift('${log.id}')" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-2 rounded-lg transition">✓ Close & Reconcile</button>
+                                </div>
+                            </div>
+                        ` : `
+                            <div class="grid grid-cols-3 gap-2 text-[11px] pt-1 border-t border-navy-800">
+                                <div><span class="text-gray-400 block">Sold / Returned</span><strong class="text-white">${soldQty} sold / ${log.qtyReturned} ret</strong></div>
+                                <div><span class="text-gray-400 block">Cash Remitted</span><strong class="text-emerald-400">GH₵ ${Number(log.cashSubmitted).toFixed(2)}</strong></div>
+                                <div class="text-right"><span class="text-gray-400 block">Variance / Shortage</span><strong class="${shortage > 0 ? 'text-rose-400' : 'text-teal-400'}">${shortage > 0 ? '-GH₵ ' + shortage.toFixed(2) : 'Balanced (GH₵ 0.00)'}</strong></div>
+                            </div>
+                        `}
+                    </div>
+                `;
+            });
+        }
+
+        async function dispatchGoodsToRider() {
+            const riderId = document.getElementById('disp-rider-select').value;
+            const prodId = document.getElementById('disp-prod-select').value;
+            const qty = parseFloat(document.getElementById('disp-qty').value);
+
+            if (!riderId) { alert('Please onboard a Sales Rider first under "Staff Onboarding & Awards".'); return; }
+            if (!prodId || isNaN(qty) || qty <= 0) { alert('Please enter a valid quantity to dispatch.'); return; }
+
+            const rider = employees.find(r => r.id === riderId);
+            const prod = products.find(p => p.id === prodId);
+
+            if (!rider || !prod) return;
+            if (qty > prod.stockQty) {
+                alert(`Insufficient store stock! Only ${prod.stockQty} ${prod.unit} of ${prod.name} available.`);
+                return;
+            }
+
+            prod.stockQty -= qty;
+
+            const now = new Date();
+            riderLogs.push({
+                id: 'log_' + Date.now(),
+                riderId: rider.id,
+                riderName: rider.name,
+                bikeId: rider.bikeId || 'Company Bike',
+                productId: prod.id,
+                productName: prod.name,
+                unit: prod.unit,
+                unitPrice: prod.price,
+                qtyDispatched: qty,
+                qtyReturned: 0,
+                cashSubmitted: 0,
+                status: 'dispatched',
+                date: now.toISOString().split('T')[0],
+                year: now.getFullYear(),
+                createdAt: Date.now()
+            });
+
+            await syncProductsToCloud();
+            renderCatalog();
+            renderAdminList();
+            renderDispatchUI();
+            document.getElementById('disp-qty').value = '';
+            updateDispatchPreview();
+        }
+
+        async function reconcileRiderShift(logId) {
+            const log = riderLogs.find(l => l.id === logId);
+            if (!log) return;
+
+            const retQty = parseFloat(document.getElementById(`ret-qty-${logId}`).value) || 0;
+            const cashIn = parseFloat(document.getElementById(`ret-cash-${logId}`).value);
+
+            if (retQty < 0 || retQty > log.qtyDispatched) {
+                alert(`Returned quantity must be between 0 and ${log.qtyDispatched}.`);
+                return;
+            }
+            if (isNaN(cashIn) || cashIn < 0) {
+                alert('Please enter the valid Cash/MoMo amount submitted by the rider.');
+                return;
+            }
+
+            if (retQty > 0) {
+                const prod = products.find(p => p.id === log.productId);
+                if (prod) prod.stockQty += retQty;
+            }
+
+            log.qtyReturned = retQty;
+            log.cashSubmitted = cashIn;
+            log.status = 'reconciled';
+            log.reconciledAt = Date.now();
+
+            await syncProductsToCloud();
+            renderCatalog();
+            renderAdminList();
+            renderDispatchUI();
+            renderStaffAndLeaderboard();
+            renderPayrollSheet();
+        }
+
+        // ================= MONTHLY PAYROLL & BONUSES =================
+        function getMonthlyRiderShortage(riderId, monthStr) {
+            return riderLogs
+                .filter(l => l.riderId === riderId && l.status === 'reconciled' && l.date && l.date.startsWith(monthStr))
+                .reduce((sum, l) => {
+                    const expected = (l.qtyDispatched - l.qtyReturned) * l.unitPrice;
+                    const diff = expected - Number(l.cashSubmitted || 0);
+                    return sum + (diff > 0 ? diff : 0);
+                }, 0);
+        }
+
+        function renderPayrollSheet() {
+            const container = document.getElementById('payroll-staff-list');
+            const monthStr = document.getElementById('payroll-month-picker')?.value;
+            if (!container || !monthStr) return;
+
+            if (employees.length === 0) {
+                container.innerHTML = `<div class="text-center py-6 text-gray-400 text-xs bg-navy-900/50 rounded-xl border border-navy-800">No staff onboarded yet. Add employees under "Staff Onboarding & Awards" to run payroll.</div>`;
+                document.getElementById('pay-kpi-gross').innerText = 'GH₵ 0.00';
+                document.getElementById('pay-kpi-bonus').innerText = 'GH₵ 0.00';
+                document.getElementById('pay-kpi-deduct').innerText = 'GH₵ 0.00';
+                document.getElementById('pay-kpi-net').innerText = 'GH₵ 0.00';
+                return;
+            }
+
+            let totalGross = 0;
+            let totalBonus = 0;
+            let totalDeduct = 0;
+            let totalNet = 0;
+
+            container.innerHTML = '';
+
+            employees.forEach(emp => {
+                const key = `${monthStr}_${emp.id}`;
+                const autoShortage = emp.role === 'Sales Rider' ? getMonthlyRiderShortage(emp.id, monthStr) : 0;
+
+                const rec = payrollRecords[key] || {
+                    baseSalary: Number(emp.monthlySalary) || 0,
+                    allowance: Number(emp.monthlyAllowance) || 0,
+                    bonus: 0,
+                    deductions: autoShortage,
+                    status: 'Pending',
+                    note: ''
+                };
+
+                const base = Number(rec.baseSalary) || 0;
+                const allow = Number(rec.allowance) || 0;
+                const bonus = Number(rec.bonus) || 0;
+                const deduct = Number(rec.deductions) || 0;
+                const netPay = Math.max(0, base + allow + bonus - deduct);
+
+                totalGross += (base + allow);
+                totalBonus += bonus;
+                totalDeduct += deduct;
+                totalNet += netPay;
+
+                const isPaid = rec.status === 'Paid';
+
+                container.innerHTML += `
+                    <div class="bg-navy-900 p-4 rounded-xl border ${isPaid ? 'border-emerald-500/40' : 'border-navy-700'} space-y-3 text-xs">
+                        <div class="flex flex-wrap justify-between items-center gap-2">
+                            <div>
+                                <span class="font-bold text-white text-sm">${emp.name}</span>
+                                <span class="text-[10px] bg-navy-800 text-teal-400 px-2 py-0.5 rounded ml-1.5 border border-navy-700">${emp.role}</span>
+                                <span class="text-[10px] text-gray-400 ml-1.5">MoMo/Tel: ${emp.phone}</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full ${isPaid ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30' : 'bg-amber-500/20 text-amber-400 border border-amber-500/30'}">
+                                    ${isPaid ? '✓ Paid' : '⏳ Pending'}
+                                </span>
+                                <button onclick="sendWhatsAppPayslip('${emp.id}', '${monthStr}')" class="bg-navy-800 hover:bg-navy-700 text-teal-400 border border-teal-500/30 px-2.5 py-1 rounded text-[10px] font-bold">📲 WhatsApp Payslip</button>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
+                            <div>
+                                <label class="text-[9px] text-gray-400 uppercase block">Base Salary (GH₵)</label>
+                                <input type="number" step="0.01" id="pay-base-${emp.id}" value="${base}" class="w-full bg-navy-800 border border-navy-600 rounded p-1.5 text-white font-bold">
+                            </div>
+                            <div>
+                                <label class="text-[9px] text-gray-400 uppercase block">Allowance (GH₵)</label>
+                                <input type="number" step="0.01" id="pay-allow-${emp.id}" value="${allow}" class="w-full bg-navy-800 border border-navy-600 rounded p-1.5 text-teal-400 font-bold">
+                            </div>
+                            <div>
+                                <label class="text-[9px] text-gray-400 uppercase block">Bonus / Award (GH₵)</label>
+                                <input type="number" step="0.01" id="pay-bonus-${emp.id}" value="${bonus}" class="w-full bg-navy-800 border border-navy-600 rounded p-1.5 text-amber-400 font-bold">
+                            </div>
+                            <div>
+                                <label class="text-[9px] text-gray-400 uppercase block" title="Auto-includes ${monthStr} rider shortages: GH₵${autoShortage.toFixed(2)}">Advance/Shortage (GH₵)</label>
+                                <input type="number" step="0.01" id="pay-deduct-${emp.id}" value="${deduct}" class="w-full bg-navy-800 border border-navy-600 rounded p-1.5 text-rose-400 font-bold">
+                            </div>
+                            <div>
+                                <label class="text-[9px] text-gray-400 uppercase block">Payment Status</label>
+                                <select id="pay-status-${emp.id}" class="w-full bg-navy-800 border border-navy-600 rounded p-1.5 text-white font-bold">
+                                    <option value="Pending" ${!isPaid ? 'selected' : ''}>Pending</option>
+                                    <option value="Paid" ${isPaid ? 'selected' : ''}>Paid</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-wrap justify-between items-center gap-2 pt-2 border-t border-navy-800">
+                            <input type="text" id="pay-note-${emp.id}" value="${rec.note || ''}" placeholder="Note (e.g. Paid via MTN MoMo / Year-end sales bonus)" class="flex-grow bg-navy-800 border border-navy-700 rounded px-2.5 py-1.5 text-[11px] text-gray-200">
+                            <div class="flex items-center gap-3">
+                                <span class="text-xs text-gray-400">Net Pay: <strong class="text-emerald-400 text-sm font-extrabold">GH₵ ${netPay.toFixed(2)}</strong></span>
+                                <button onclick="savePayrollEntry('${emp.id}', '${monthStr}')" class="bg-teal-600 hover:bg-teal-500 text-white font-bold px-3.5 py-1.5 rounded-lg transition">Save Payroll</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            document.getElementById('pay-kpi-gross').innerText = `GH₵ ${totalGross.toFixed(2)}`;
+            document.getElementById('pay-kpi-bonus').innerText = `GH₵ ${totalBonus.toFixed(2)}`;
+            document.getElementById('pay-kpi-deduct').innerText = `GH₵ ${totalDeduct.toFixed(2)}`;
+            document.getElementById('pay-kpi-net').innerText = `GH₵ ${totalNet.toFixed(2)}`;
+        }
+
+        async function savePayrollEntry(empId, monthStr) {
+            const baseSalary = parseFloat(document.getElementById(`pay-base-${empId}`).value) || 0;
+            const allowance = parseFloat(document.getElementById(`pay-allow-${empId}`).value) || 0;
+            const bonus = parseFloat(document.getElementById(`pay-bonus-${empId}`).value) || 0;
+            const deductions = parseFloat(document.getElementById(`pay-deduct-${empId}`).value) || 0;
+            const status = document.getElementById(`pay-status-${empId}`).value;
+            const note = document.getElementById(`pay-note-${empId}`).value.trim();
+
+            payrollRecords[`${monthStr}_${empId}`] = {
+                baseSalary,
+                allowance,
+                bonus,
+                deductions,
+                status,
+                note,
+                updatedAt: Date.now()
+            };
+
+            await syncProductsToCloud();
+            renderPayrollSheet();
+        }
+
+        function sendWhatsAppPayslip(empId, monthStr) {
+            const emp = employees.find(e => e.id === empId);
+            if (!emp) return;
+
+            const base = parseFloat(document.getElementById(`pay-base-${empId}`)?.value) || Number(emp.monthlySalary) || 0;
+            const allow = parseFloat(document.getElementById(`pay-allow-${empId}`)?.value) || Number(emp.monthlyAllowance) || 0;
+            const bonus = parseFloat(document.getElementById(`pay-bonus-${empId}`)?.value) || 0;
+            const deduct = parseFloat(document.getElementById(`pay-deduct-${empId}`)?.value) || 0;
+            const status = document.getElementById(`pay-status-${empId}`)?.value || 'Pending';
+            const note = document.getElementById(`pay-note-${empId}`)?.value.trim() || '';
+            const netPay = Math.max(0, base + allow + bonus - deduct);
+
+            let cleanPhone = emp.phone.replace(/\D/g, '');
+            if (cleanPhone.startsWith('0')) cleanPhone = '233' + cleanPhone.slice(1);
+
+            let slip = `*FOCUSED WISE VENTURES - PAYSLIP (${monthStr})*\n` +
+                       `👤 *Employee:* ${emp.name}\n` +
+                       `💼 *Role:* ${emp.role}${emp.bikeId ? ` (${emp.bikeId})` : ''}\n\n` +
+                       `➕ *Base Salary:* GH₵ ${base.toFixed(2)}\n` +
+                       `➕ *Monthly Allowance:* GH₵ ${allow.toFixed(2)}\n` +
+                       `🏆 *Bonus / Award:* GH₵ ${bonus.toFixed(2)}\n` +
+                       `➖ *Advances / Shortages:* GH₵ ${deduct.toFixed(2)}\n\n` +
+                       `💰 *NET PAYABLE:* GH₵ ${netPay.toFixed(2)}\n` +
+                       `📌 *Status:* ${status}` +
+                       (note ? `\n📝 *Note:* ${note}` : '');
+
+            window.open(`https://wa.me/${cleanPhone}?text=${encodeURIComponent(slip)}`, '_blank');
+        }
+    </script>
+</body>
+</html>
