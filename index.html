@@ -274,11 +274,11 @@
     <div id="admin-modal" class="fixed inset-0 z-50 overflow-y-auto hidden">
         <div class="fixed inset-0 bg-black/80 backdrop-blur-sm" onclick="toggleAdminModal()"></div>
         <div class="flex items-center justify-center min-h-screen p-4 relative z-10">
-            <div class="bg-navy-800 border border-navy-700 rounded-2xl max-w-3xl w-full p-6 sm:p-8 shadow-2xl relative">
+            <div class="bg-navy-800 border border-navy-700 rounded-2xl max-w-5xl w-full p-6 sm:p-8 shadow-2xl relative">
                 <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-navy-700 mb-6">
                     <div>
-                        <h3 class="text-xl font-bold text-white">Live Cloud Store Manager</h3>
-                        <p class="text-xs text-teal-400">Inventory and stock levels update live.</p>
+                        <h3 class="text-xl font-bold text-white">Live Cloud Store, Fleet & HR Payroll Manager</h3>
+                        <p class="text-xs text-teal-400">Inventory, Door-to-Door Riders, Staff Onboarding & Monthly Payroll Sync</p>
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
                         <a href="pos.html" target="_blank" class="text-xs bg-teal-500 text-navy-950 font-extrabold px-3 py-1.5 rounded-lg shadow">🧾 Open POS Terminal ↗</a>
@@ -294,28 +294,196 @@
                     <button onclick="verifyAdmin()" class="w-full bg-teal-600 hover:bg-teal-500 text-white font-bold py-3 rounded-xl shadow-lg">Unlock Admin Dashboard</button>
                 </div>
 
-                <div id="admin-panel-content" class="hidden space-y-6">
-                    <div class="bg-navy-900 p-4 rounded-xl border border-navy-700">
-                        <h4 class="text-sm font-bold text-teal-400 uppercase mb-3">Add New Product & Stock</h4>
-                        <div class="space-y-3">
-                            <input type="text" id="new-prod-name" placeholder="Product Name" class="w-full bg-navy-800 border border-navy-600 rounded-lg px-3 py-2 text-sm text-white">
-                            <div class="grid grid-cols-3 gap-2">
-                                <select id="new-prod-cat" class="bg-navy-800 border border-navy-600 rounded-lg px-2 py-2 text-xs text-white">
-                                    <option value="frozen">Frozen</option><option value="apparel">Apparel</option><option value="general">General</option>
-                                </select>
-                                <input type="number" id="new-prod-price" placeholder="Price (GH₵)" class="bg-navy-800 border border-navy-600 rounded-lg px-2 py-2 text-xs text-white">
-                                <input type="number" id="new-prod-stock" placeholder="Qty / Stock" class="bg-navy-800 border border-navy-600 rounded-lg px-2 py-2 text-xs text-white">
+                <div id="admin-panel-content" class="hidden space-y-5">
+                    <!-- Admin Navigation Tabs -->
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-navy-700 pb-3">
+                        <div class="flex flex-wrap gap-2">
+                            <button onclick="switchAdminTab('inventory')" id="adm-tab-inventory" class="px-3.5 py-2 rounded-lg text-xs font-bold bg-teal-500 text-navy-950 shadow">📦 Store Inventory</button>
+                            <button onclick="switchAdminTab('dispatch')" id="adm-tab-dispatch" class="px-3.5 py-2 rounded-lg text-xs font-bold bg-navy-900 text-gray-300 border border-navy-700 hover:border-teal-500/50">🏍️ Daily Rider Dispatch</button>
+                            <button onclick="switchAdminTab('staff')" id="adm-tab-staff" class="px-3.5 py-2 rounded-lg text-xs font-bold bg-navy-900 text-gray-300 border border-navy-700 hover:border-teal-500/50">👥 Staff Onboarding & Awards</button>
+                            <button onclick="switchAdminTab('payroll')" id="adm-tab-payroll" class="px-3.5 py-2 rounded-lg text-xs font-bold bg-navy-900 text-gray-300 border border-navy-700 hover:border-teal-500/50">💵 Monthly Payroll & Bonuses</button>
+                        </div>
+                        <span id="admin-save-status" class="text-xs text-teal-400 font-semibold"></span>
+                    </div>
+
+                    <!-- TAB 1: STORE INVENTORY -->
+                    <div id="adm-view-inventory" class="space-y-6">
+                        <div class="bg-navy-900 p-4 rounded-xl border border-navy-700">
+                            <h4 class="text-sm font-bold text-teal-400 uppercase mb-3">Add New Product & Stock</h4>
+                            <div class="space-y-3">
+                                <input type="text" id="new-prod-name" placeholder="Product Name" class="w-full bg-navy-800 border border-navy-600 rounded-lg px-3 py-2 text-sm text-white">
+                                <div class="grid grid-cols-3 gap-2">
+                                    <select id="new-prod-cat" class="bg-navy-800 border border-navy-600 rounded-lg px-2 py-2 text-xs text-white">
+                                        <option value="frozen">Frozen</option><option value="apparel">Apparel</option><option value="general">General</option>
+                                    </select>
+                                    <input type="number" id="new-prod-price" placeholder="Price (GH₵)" class="bg-navy-800 border border-navy-600 rounded-lg px-2 py-2 text-xs text-white">
+                                    <input type="number" id="new-prod-stock" placeholder="Qty / Stock" class="bg-navy-800 border border-navy-600 rounded-lg px-2 py-2 text-xs text-white">
+                                </div>
+                                <div class="grid grid-cols-2 gap-2">
+                                    <input type="text" id="new-prod-unit" placeholder="Unit (kg / pack / pc)" class="bg-navy-800 border border-navy-600 rounded-lg px-2 py-2 text-xs text-white">
+                                    <input type="text" id="new-prod-img" placeholder="ImgBB URL (optional)" class="bg-navy-800 border border-navy-600 rounded-lg px-2 py-2 text-xs text-white">
+                                </div>
+                                <button id="add-prod-btn" onclick="addNewProduct()" class="w-full bg-teal-600 hover:bg-teal-500 text-white font-bold py-2.5 rounded-lg text-xs">Add Product</button>
                             </div>
-                            <div class="grid grid-cols-2 gap-2">
-                                <input type="text" id="new-prod-unit" placeholder="Unit (kg / pack / pc)" class="bg-navy-800 border border-navy-600 rounded-lg px-2 py-2 text-xs text-white">
-                                <input type="text" id="new-prod-img" placeholder="ImgBB URL (optional)" class="bg-navy-800 border border-navy-600 rounded-lg px-2 py-2 text-xs text-white">
-                            </div>
-                            <button id="add-prod-btn" onclick="addNewProduct()" class="w-full bg-teal-600 hover:bg-teal-500 text-white font-bold py-2.5 rounded-lg text-xs">Add Product</button>
+                        </div>
+                        <div>
+                            <h4 class="text-sm font-bold text-gray-300 uppercase mb-2">Manage Inventory, Names & Prices</h4>
+                            <div id="admin-product-list" class="space-y-3 max-h-80 overflow-y-auto pr-1"></div>
                         </div>
                     </div>
-                    <div>
-                        <div class="flex items-center justify-between mb-2"><h4 class="text-sm font-bold text-gray-300 uppercase">Manage Inventory, Names & Prices</h4><span id="admin-save-status" class="text-xs text-teal-400 font-semibold"></span></div>
-                        <div id="admin-product-list" class="space-y-3 max-h-80 overflow-y-auto pr-1"></div>
+
+                    <!-- TAB 2: DAILY RIDER DISPATCH & RECONCILIATION -->
+                    <div id="adm-view-dispatch" class="hidden space-y-6">
+                        <div class="bg-navy-900 p-4 rounded-xl border border-navy-700 space-y-3">
+                            <div class="flex items-center justify-between">
+                                <h4 class="text-sm font-bold text-teal-400 uppercase">Dispatch Goods to Rider (Deducts Store Stock)</h4>
+                                <span id="dispatch-preview-val" class="text-xs font-extrabold text-amber-400">Value: GH₵ 0.00</span>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                                <div>
+                                    <label class="text-[10px] text-gray-400 uppercase block mb-1">Select Sales Rider</label>
+                                    <select id="disp-rider-select" class="w-full bg-navy-800 border border-navy-600 rounded-lg px-3 py-2 text-xs text-white"></select>
+                                </div>
+                                <div>
+                                    <label class="text-[10px] text-gray-400 uppercase block mb-1">Select Product</label>
+                                    <select id="disp-prod-select" onchange="updateDispatchPreview()" class="w-full bg-navy-800 border border-navy-600 rounded-lg px-3 py-2 text-xs text-white"></select>
+                                </div>
+                                <div>
+                                    <label class="text-[10px] text-gray-400 uppercase block mb-1">Quantity Taken Out</label>
+                                    <input type="number" id="disp-qty" min="1" oninput="updateDispatchPreview()" placeholder="e.g. 10" class="w-full bg-navy-800 border border-navy-600 rounded-lg px-3 py-2 text-xs text-white">
+                                </div>
+                            </div>
+                            <button onclick="dispatchGoodsToRider()" class="w-full bg-teal-600 hover:bg-teal-500 text-white font-bold py-2.5 rounded-lg text-xs shadow">🏍️ Assign Stock & Start Daily Route</button>
+                        </div>
+
+                        <div>
+                            <div class="flex items-center justify-between mb-2">
+                                <h4 class="text-sm font-bold text-gray-300 uppercase">Active & Recent Rider Dispatches</h4>
+                                <span class="text-[11px] text-gray-400">Close out shifts to record annual sales & shortages</span>
+                            </div>
+                            <div id="admin-dispatch-list" class="space-y-3 max-h-80 overflow-y-auto pr-1"></div>
+                        </div>
+                    </div>
+
+                    <!-- TAB 3: UNIFIED STAFF ONBOARDING & YEAR-END RIDER AWARDS -->
+                    <div id="adm-view-staff" class="hidden space-y-6">
+                        <div class="bg-navy-900 p-4 rounded-xl border border-navy-700 space-y-3">
+                            <h4 class="text-sm font-bold text-teal-400 uppercase">Onboard New Employee (Shop Staff / Sales Rider)</h4>
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                                <div>
+                                    <label class="text-[10px] text-gray-400 uppercase block mb-1">Full Name *</label>
+                                    <input type="text" id="emp-name" placeholder="e.g. Kwame Mensah" class="w-full bg-navy-800 border border-navy-600 rounded-lg px-3 py-2 text-xs text-white">
+                                </div>
+                                <div>
+                                    <label class="text-[10px] text-gray-400 uppercase block mb-1">Role / Position *</label>
+                                    <select id="emp-role" onchange="toggleBikeField()" class="w-full bg-navy-800 border border-navy-600 rounded-lg px-3 py-2 text-xs text-white">
+                                        <option value="Sales Rider">🏍️ Sales Rider (Door-to-Door)</option>
+                                        <option value="Shop Attendant / Cashier">🏪 Shop Attendant / Cashier</option>
+                                        <option value="Store Supervisor">📋 Store Supervisor</option>
+                                        <option value="General Staff">💼 General Staff</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="text-[10px] text-gray-400 uppercase block mb-1">Phone / MoMo Number *</label>
+                                    <input type="tel" id="emp-phone" placeholder="e.g. 024XXXXXXX" class="w-full bg-navy-800 border border-navy-600 rounded-lg px-3 py-2 text-xs text-white">
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
+                                <div>
+                                    <label class="text-[10px] text-gray-400 uppercase block mb-1">Monthly Base Salary (GH₵) *</label>
+                                    <input type="number" id="emp-salary" placeholder="e.g. 1200" class="w-full bg-navy-800 border border-navy-600 rounded-lg px-3 py-2 text-xs text-white">
+                                </div>
+                                <div>
+                                    <label class="text-[10px] text-gray-400 uppercase block mb-1">Monthly Allowance (GH₵)</label>
+                                    <input type="number" id="emp-allowance" placeholder="Transport/Data e.g. 150" class="w-full bg-navy-800 border border-navy-600 rounded-lg px-3 py-2 text-xs text-white">
+                                </div>
+                                <div id="emp-bike-wrapper">
+                                    <label class="text-[10px] text-gray-400 uppercase block mb-1">Company Bike ID / Plate</label>
+                                    <input type="text" id="emp-bike" placeholder="e.g. M-26-4410" class="w-full bg-navy-800 border border-navy-600 rounded-lg px-3 py-2 text-xs text-white">
+                                </div>
+                                <div>
+                                    <label class="text-[10px] text-gray-400 uppercase block mb-1">Start Date</label>
+                                    <input type="date" id="emp-start-date" class="w-full bg-navy-800 border border-navy-600 rounded-lg px-3 py-2 text-xs text-white">
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                                <div>
+                                    <label class="text-[10px] text-gray-400 uppercase block mb-1">Ghana Card / ID Number</label>
+                                    <input type="text" id="emp-ghana-card" placeholder="GHA-XXXXXXXXX-X" class="w-full bg-navy-800 border border-navy-600 rounded-lg px-3 py-2 text-xs text-white">
+                                </div>
+                                <div>
+                                    <label class="text-[10px] text-gray-400 uppercase block mb-1">Guarantor Name & Contact</label>
+                                    <input type="text" id="emp-guarantor" placeholder="Name - 054XXXXXXX" class="w-full bg-navy-800 border border-navy-600 rounded-lg px-3 py-2 text-xs text-white">
+                                </div>
+                            </div>
+
+                            <button onclick="onboardNewEmployee()" class="w-full bg-teal-600 hover:bg-teal-500 text-white font-bold py-2.5 rounded-lg text-xs shadow">+ Onboard Employee to Company Roster</button>
+                        </div>
+
+                        <!-- Active Employee Directory -->
+                        <div>
+                            <div class="flex items-center justify-between mb-2">
+                                <h4 class="text-sm font-bold text-gray-300 uppercase">Active Company Staff Directory</h4>
+                                <span id="staff-count-badge" class="text-xs text-teal-400 font-semibold">0 Employees</span>
+                            </div>
+                            <div id="employee-directory-list" class="space-y-2.5 max-h-56 overflow-y-auto pr-1"></div>
+                        </div>
+
+                        <!-- Annual Rider Sales Evaluation & Year-End Award Leaderboard -->
+                        <div class="bg-navy-950 border border-amber-500/30 p-4 rounded-xl space-y-3">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <div>
+                                    <h4 class="text-sm font-bold text-amber-400 uppercase">🏆 Annual Rider Sales Evaluation & Year-End Award</h4>
+                                    <p class="text-[11px] text-gray-400">Ranked by net yearly sales remitted. Adjust award % to calculate year-end bonuses.</p>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <select id="eval-year-select" onchange="renderStaffAndLeaderboard()" class="bg-navy-800 border border-navy-600 rounded-lg px-2.5 py-1.5 text-xs text-white font-bold"></select>
+                                    <div class="flex items-center bg-navy-800 border border-navy-600 rounded-lg px-2 py-1">
+                                        <span class="text-[10px] text-gray-400 mr-1">Award %:</span>
+                                        <input type="number" id="award-bonus-pct" value="2.5" step="0.5" min="0" max="50" oninput="renderStaffAndLeaderboard()" class="w-12 bg-transparent text-xs text-amber-400 font-extrabold focus:outline-none text-right">
+                                    </div>
+                                </div>
+                            </div>
+                            <div id="annual-leaderboard-list" class="space-y-2.5 max-h-64 overflow-y-auto pr-1"></div>
+                        </div>
+                    </div>
+
+                    <!-- TAB 4: MONTHLY PAYROLL & BONUSES -->
+                    <div id="adm-view-payroll" class="hidden space-y-5">
+                        <div class="bg-navy-900 p-4 rounded-xl border border-navy-700 flex flex-wrap items-center justify-between gap-3">
+                            <div>
+                                <h4 class="text-sm font-bold text-teal-400 uppercase">Monthly Payroll Run & Bonus Sheet</h4>
+                                <p class="text-[11px] text-gray-400">Formula: Base Salary + Monthly Allowance + Bonus − Advances/Shortages</p>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <label class="text-xs text-gray-300 font-semibold">Pay Month:</label>
+                                <input type="month" id="payroll-month-picker" onchange="renderPayrollSheet()" class="bg-navy-800 border border-navy-600 rounded-lg px-3 py-1.5 text-xs text-white font-bold">
+                            </div>
+                        </div>
+
+                        <!-- Payroll Summary KPI Cards -->
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+                            <div class="bg-navy-900 p-3 rounded-xl border border-navy-700">
+                                <span class="text-gray-400 block">Total Base + Allowances</span>
+                                <strong id="pay-kpi-gross" class="text-white text-base font-extrabold">GH₵ 0.00</strong>
+                            </div>
+                            <div class="bg-navy-900 p-3 rounded-xl border border-navy-700">
+                                <span class="text-gray-400 block">Total Bonuses Awarded</span>
+                                <strong id="pay-kpi-bonus" class="text-amber-400 text-base font-extrabold">GH₵ 0.00</strong>
+                            </div>
+                            <div class="bg-navy-900 p-3 rounded-xl border border-navy-700">
+                                <span class="text-gray-400 block">Advances / Shortages</span>
+                                <strong id="pay-kpi-deduct" class="text-rose-400 text-base font-extrabold">GH₵ 0.00</strong>
+                            </div>
+                            <div class="bg-navy-950 p-3 rounded-xl border border-teal-500/40">
+                                <span class="text-teal-400 block font-semibold">Total Net Payroll Payable</span>
+                                <strong id="pay-kpi-net" class="text-emerald-400 text-base font-extrabold">GH₵ 0.00</strong>
+                            </div>
+                        </div>
+
+                        <div id="payroll-staff-list" class="space-y-3 max-h-96 overflow-y-auto pr-1"></div>
                     </div>
                 </div>
             </div>
@@ -380,6 +548,9 @@
         }
 
         let products = normalizeProducts(fallbackProducts);
+        let employees = [];      // Unified staff list (includes Sales Riders + Shop Attendants)
+        let riderLogs = [];      // Daily dispatch & return reconciliation logs
+        let payrollRecords = {}; // Keyed by "YYYY-MM_empId"
         let cart = [];
         let currentFilter = 'all';
 
@@ -391,6 +562,52 @@
                     if (Array.isArray(p) && p.length > 0) products = normalizeProducts(p);
                 } catch(e) {}
             }
+            const cachedEmployees = localStorage.getItem('fwv_employees');
+            if (cachedEmployees) {
+                try {
+                    let emp = JSON.parse(cachedEmployees);
+                    if (Array.isArray(emp)) employees = emp;
+                } catch(e) {}
+            }
+            // Migrate any legacy fwv_riders if fwv_employees is empty
+            if (employees.length === 0) {
+                const legacyRiders = localStorage.getItem('fwv_riders');
+                if (legacyRiders) {
+                    try {
+                        let lr = JSON.parse(legacyRiders);
+                        if (Array.isArray(lr) && lr.length > 0) {
+                            employees = lr.map(r => ({
+                                id: r.id,
+                                name: r.name,
+                                role: 'Sales Rider',
+                                phone: r.phone || '',
+                                bikeId: r.bikeId || '',
+                                monthlySalary: Number(r.monthlySalary) || 0,
+                                monthlyAllowance: 0,
+                                ghanaCard: '',
+                                guarantor: '',
+                                startDate: r.joinedDate || new Date().toISOString().split('T')[0],
+                                status: 'active'
+                            }));
+                        }
+                    } catch(e) {}
+                }
+            }
+
+            const cachedLogs = localStorage.getItem('fwv_rider_logs');
+            if (cachedLogs) {
+                try {
+                    let l = JSON.parse(cachedLogs);
+                    if (Array.isArray(l)) riderLogs = l;
+                } catch(e) {}
+            }
+            const cachedPayroll = localStorage.getItem('fwv_payroll');
+            if (cachedPayroll) {
+                try {
+                    let pr = JSON.parse(cachedPayroll);
+                    if (pr && typeof pr === 'object') payrollRecords = pr;
+                } catch(e) {}
+            }
             const savedCart = localStorage.getItem('fwv_cart');
             if (savedCart) {
                 try {
@@ -398,6 +615,16 @@
                     if (Array.isArray(c)) cart = c;
                 } catch(e) {}
             }
+
+            // Set default month picker & start date
+            const now = new Date();
+            const monthStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+            const monthPicker = document.getElementById('payroll-month-picker');
+            if (monthPicker) monthPicker.value = monthStr;
+            const startDateInput = document.getElementById('emp-start-date');
+            if (startDateInput) startDateInput.value = now.toISOString().split('T')[0];
+
+            populateEvalYearDropdown();
             updateCartUI();
             calculateMoMo();
             renderCatalog();
@@ -420,9 +647,41 @@
                 const res = await fetch(`https://api.jsonbin.io/v3/b/${JSONBIN_BIN_ID}/latest`, { headers: { 'X-Master-Key': JSONBIN_API_KEY } });
                 if (res.ok) {
                     const data = await res.json();
-                    if (data && Array.isArray(data.record) && data.record.length > 0) {
-                        products = normalizeProducts(data.record);
+                    if (data && data.record) {
+                        if (Array.isArray(data.record) && data.record.length > 0) {
+                            products = normalizeProducts(data.record);
+                        } else if (typeof data.record === 'object') {
+                            if (Array.isArray(data.record.products) && data.record.products.length > 0) {
+                                products = normalizeProducts(data.record.products);
+                            }
+                            if (Array.isArray(data.record.employees)) {
+                                employees = data.record.employees;
+                            } else if (Array.isArray(data.record.riders) && employees.length === 0) {
+                                employees = data.record.riders.map(r => ({
+                                    id: r.id,
+                                    name: r.name,
+                                    role: 'Sales Rider',
+                                    phone: r.phone || '',
+                                    bikeId: r.bikeId || '',
+                                    monthlySalary: Number(r.monthlySalary) || 0,
+                                    monthlyAllowance: 0,
+                                    ghanaCard: '',
+                                    guarantor: '',
+                                    startDate: r.joinedDate || '',
+                                    status: 'active'
+                                }));
+                            }
+                            if (Array.isArray(data.record.riderLogs)) {
+                                riderLogs = data.record.riderLogs;
+                            }
+                            if (data.record.payrollRecords && typeof data.record.payrollRecords === 'object') {
+                                payrollRecords = data.record.payrollRecords;
+                            }
+                        }
                         localStorage.setItem('fwv_products', JSON.stringify(products));
+                        localStorage.setItem('fwv_employees', JSON.stringify(employees));
+                        localStorage.setItem('fwv_rider_logs', JSON.stringify(riderLogs));
+                        localStorage.setItem('fwv_payroll', JSON.stringify(payrollRecords));
                         renderCatalog();
                     }
                 }
@@ -431,15 +690,25 @@
 
         async function syncProductsToCloud() {
             localStorage.setItem('fwv_products', JSON.stringify(products));
+            localStorage.setItem('fwv_employees', JSON.stringify(employees));
+            localStorage.setItem('fwv_rider_logs', JSON.stringify(riderLogs));
+            localStorage.setItem('fwv_payroll', JSON.stringify(payrollRecords));
+
             const status = document.getElementById('admin-save-status');
-            if (status) status.innerText = 'Syncing stock...';
+            if (status) status.innerText = 'Syncing cloud data...';
             try {
+                const ridersSubset = employees.filter(e => e.role === 'Sales Rider');
+                const hasExtraData = employees.length > 0 || riderLogs.length > 0 || Object.keys(payrollRecords).length > 0;
+                const payload = !hasExtraData
+                    ? products
+                    : { products, employees, riders: ridersSubset, riderLogs, payrollRecords };
+
                 await fetch(`https://api.jsonbin.io/v3/b/${JSONBIN_BIN_ID}`, {
                     method: 'PUT',
                     headers: { 'Content-Type': 'application/json', 'X-Master-Key': JSONBIN_API_KEY },
-                    body: JSON.stringify(products)
+                    body: JSON.stringify(payload)
                 });
-                if (status) status.innerText = '✓ Stock updated live!';
+                if (status) status.innerText = '✓ Cloud synced live!';
                 setTimeout(() => { if (status) status.innerText = ''; }, 3000);
             } catch (e) { if (status) status.innerText = 'Saved locally'; }
         }
@@ -665,6 +934,7 @@
             document.getElementById('momo-total-result').innerText = `GH₵ ${(amt + fee).toFixed(2)}`;
         }
 
+        // ================= ADMIN MODAL & TABS =================
         function toggleAdminModal() { document.getElementById('admin-modal').classList.toggle('hidden'); }
         function verifyAdmin() {
             if (document.getElementById('admin-passcode').value === '@Wisekofi01') {
@@ -673,6 +943,9 @@
                 document.getElementById('admin-lock-btn').classList.remove('hidden');
                 document.getElementById('admin-passcode').value = '';
                 renderAdminList();
+                renderDispatchUI();
+                renderStaffAndLeaderboard();
+                renderPayrollSheet();
             } else { alert('Incorrect passcode.'); }
         }
         function lockAdmin() {
@@ -681,6 +954,24 @@
             document.getElementById('admin-lock-btn').classList.add('hidden');
         }
 
+        function switchAdminTab(tabName) {
+            ['inventory', 'dispatch', 'staff', 'payroll'].forEach(t => {
+                const btn = document.getElementById(`adm-tab-${t}`);
+                const view = document.getElementById(`adm-view-${t}`);
+                if (t === tabName) {
+                    btn.className = 'px-3.5 py-2 rounded-lg text-xs font-bold bg-teal-500 text-navy-950 shadow';
+                    view.classList.remove('hidden');
+                } else {
+                    btn.className = 'px-3.5 py-2 rounded-lg text-xs font-bold bg-navy-900 text-gray-300 border border-navy-700 hover:border-teal-500/50';
+                    view.classList.add('hidden');
+                }
+            });
+            if (tabName === 'dispatch') renderDispatchUI();
+            if (tabName === 'staff') renderStaffAndLeaderboard();
+            if (tabName === 'payroll') renderPayrollSheet();
+        }
+
+        // ================= INVENTORY MANAGEMENT =================
         async function addNewProduct() {
             const name = document.getElementById('new-prod-name').value.trim();
             const category = document.getElementById('new-prod-cat').value;
@@ -747,6 +1038,511 @@
                 renderCatalog();
                 renderAdminList();
             }
+        }
+
+        // ================= UNIFIED STAFF ONBOARDING & RIDER AWARDS =================
+        function toggleBikeField() {
+            const role = document.getElementById('emp-role')?.value;
+            const wrapper = document.getElementById('emp-bike-wrapper');
+            if (!wrapper) return;
+            if (role === 'Sales Rider') {
+                wrapper.classList.remove('opacity-50');
+                document.getElementById('emp-bike').disabled = false;
+            } else {
+                wrapper.classList.add('opacity-50');
+                document.getElementById('emp-bike').value = '';
+                document.getElementById('emp-bike').disabled = true;
+            }
+        }
+
+        function populateEvalYearDropdown() {
+            const sel = document.getElementById('eval-year-select');
+            if (!sel) return;
+            const currentYear = new Date().getFullYear();
+            const years = new Set([currentYear, currentYear - 1, currentYear + 1]);
+            riderLogs.forEach(l => {
+                if (l.year) years.add(Number(l.year));
+            });
+            const sorted = Array.from(years).sort((a, b) => b - a);
+            sel.innerHTML = sorted.map(y => `<option value="${y}" ${y === currentYear ? 'selected' : ''}>Year ${y}</option>`).join('');
+        }
+
+        async function onboardNewEmployee() {
+            const name = document.getElementById('emp-name').value.trim();
+            const role = document.getElementById('emp-role').value;
+            const phone = document.getElementById('emp-phone').value.trim();
+            const monthlySalary = parseFloat(document.getElementById('emp-salary').value) || 0;
+            const monthlyAllowance = parseFloat(document.getElementById('emp-allowance').value) || 0;
+            const bikeId = role === 'Sales Rider' ? (document.getElementById('emp-bike').value.trim() || 'Company Bike') : '';
+            const startDate = document.getElementById('emp-start-date').value || new Date().toISOString().split('T')[0];
+            const ghanaCard = document.getElementById('emp-ghana-card').value.trim();
+            const guarantor = document.getElementById('emp-guarantor').value.trim();
+
+            if (!name || !phone) {
+                alert('Please enter the employee's full name and phone/MoMo number.');
+                return;
+            }
+
+            employees.push({
+                id: 'emp_' + Date.now(),
+                name,
+                role,
+                phone,
+                monthlySalary,
+                monthlyAllowance,
+                bikeId,
+                startDate,
+                ghanaCard,
+                guarantor,
+                status: 'active'
+            });
+
+            await syncProductsToCloud();
+
+            // Clear inputs
+            document.getElementById('emp-name').value = '';
+            document.getElementById('emp-phone').value = '';
+            document.getElementById('emp-salary').value = '';
+            document.getElementById('emp-allowance').value = '';
+            document.getElementById('emp-bike').value = '';
+            document.getElementById('emp-ghana-card').value = '';
+            document.getElementById('emp-guarantor').value = '';
+
+            renderStaffAndLeaderboard();
+            renderDispatchUI();
+            renderPayrollSheet();
+            alert(`${name} (${role}) successfully onboarded!`);
+        }
+
+        async function removeEmployee(id) {
+            if (confirm('Remove this employee from active staff? (Historical sales & payroll records remain preserved)')) {
+                employees = employees.filter(e => e.id !== id);
+                await syncProductsToCloud();
+                renderStaffAndLeaderboard();
+                renderDispatchUI();
+                renderPayrollSheet();
+            }
+        }
+
+        function renderStaffAndLeaderboard() {
+            const dirList = document.getElementById('employee-directory-list');
+            const countBadge = document.getElementById('staff-count-badge');
+            const lbContainer = document.getElementById('annual-leaderboard-list');
+            if (!dirList || !lbContainer) return;
+
+            if (countBadge) countBadge.innerText = `${employees.length} Employee${employees.length === 1 ? '' : 's'}`;
+
+            if (employees.length === 0) {
+                dirList.innerHTML = `<div class="text-center py-5 text-gray-400 text-xs bg-navy-900/50 rounded-xl border border-navy-800">No staff onboarded yet. Use the form above to add riders and shop staff.</div>`;
+            } else {
+                dirList.innerHTML = '';
+                employees.forEach(emp => {
+                    const isRider = emp.role === 'Sales Rider';
+                    dirList.innerHTML += `
+                        <div class="bg-navy-900 p-3 rounded-xl border border-navy-700 flex flex-wrap justify-between items-center gap-2 text-xs">
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <span class="font-bold text-white">${emp.name}</span>
+                                    <span class="text-[10px] px-2 py-0.5 rounded font-semibold ${isRider ? 'bg-amber-500/20 text-amber-300 border border-amber-500/30' : 'bg-teal-500/20 text-teal-300 border border-teal-500/30'}">${emp.role}</span>
+                                    ${emp.bikeId ? `<span class="text-[10px] text-gray-300 bg-navy-800 px-2 py-0.5 rounded border border-navy-700">🏍️ ${emp.bikeId}</span>` : ''}
+                                </div>
+                                <p class="text-[11px] text-gray-400 mt-1">
+                                    📞 ${emp.phone} • Base: <strong class="text-white">GH₵${Number(emp.monthlySalary).toFixed(2)}</strong> + Allow: <strong class="text-teal-400">GH₵${Number(emp.monthlyAllowance || 0).toFixed(2)}</strong>
+                                    ${emp.ghanaCard ? ` • ID: ${emp.ghanaCard}` : ''}
+                                    ${emp.guarantor ? ` • Guarantor: ${emp.guarantor}` : ''}
+                                </p>
+                            </div>
+                            <button onclick="removeEmployee('${emp.id}')" class="text-rose-400 hover:underline text-[11px]">Remove</button>
+                        </div>
+                    `;
+                });
+            }
+
+            // Render Annual Rider Leaderboard
+            const selectedYear = Number(document.getElementById('eval-year-select')?.value) || new Date().getFullYear();
+            const bonusPct = parseFloat(document.getElementById('award-bonus-pct')?.value) || 0;
+            const ridersOnly = employees.filter(e => e.role === 'Sales Rider');
+
+            if (ridersOnly.length === 0) {
+                lbContainer.innerHTML = `<div class="text-center py-5 text-gray-400 text-xs">Onboard at least one employee with the role "Sales Rider" to see annual sales evaluation and year-end awards.</div>`;
+                return;
+            }
+
+            const stats = ridersOnly.map(rider => {
+                const logs = riderLogs.filter(l => l.riderId === rider.id && Number(l.year) === selectedYear && l.status === 'reconciled');
+                const totalExpectedSales = logs.reduce((sum, l) => sum + ((l.qtyDispatched - l.qtyReturned) * l.unitPrice), 0);
+                const totalCashRemitted = logs.reduce((sum, l) => sum + Number(l.cashSubmitted || 0), 0);
+                const totalShortage = Math.max(0, totalExpectedSales - totalCashRemitted);
+                const eligibleSales = Math.max(0, totalCashRemitted - totalShortage);
+                const suggestedAward = eligibleSales * (bonusPct / 100);
+
+                return {
+                    ...rider,
+                    tripsCount: logs.length,
+                    totalCashRemitted,
+                    totalShortage,
+                    suggestedAward
+                };
+            });
+
+            stats.sort((a, b) => b.totalCashRemitted - a.totalCashRemitted);
+
+            lbContainer.innerHTML = '';
+            stats.forEach((r, idx) => {
+                const rankBadge = idx === 0 ? '🥇 1st Place' : idx === 1 ? '🥈 2nd Place' : idx === 2 ? '🥉 3rd Place' : `#${idx + 1}`;
+                lbContainer.innerHTML += `
+                    <div class="bg-navy-900 p-3.5 rounded-xl border ${idx === 0 && r.totalCashRemitted > 0 ? 'border-amber-400/60' : 'border-navy-700'} space-y-2 text-xs">
+                        <div class="flex flex-wrap justify-between items-center gap-2">
+                            <div class="flex items-center gap-2">
+                                <span class="bg-amber-500/20 text-amber-300 font-extrabold px-2 py-0.5 rounded text-[11px]">${rankBadge}</span>
+                                <span class="font-bold text-white text-sm">${r.name}</span>
+                                <span class="text-[10px] text-teal-400 bg-navy-800 px-2 py-0.5 rounded border border-navy-700">🏍️ ${r.bikeId || 'Company Bike'}</span>
+                            </div>
+                            <span class="text-[11px] text-gray-400">Payroll Base: <strong class="text-white">GH₵${Number(r.monthlySalary).toFixed(0)}/mo</strong></span>
+                        </div>
+
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2 border-t border-navy-800 text-[11px]">
+                            <div><span class="text-gray-400 block">Completed Runs</span><strong class="text-white">${r.tripsCount} shifts</strong></div>
+                            <div><span class="text-gray-400 block">${selectedYear} Sales Remitted</span><strong class="text-emerald-400 text-sm">GH₵ ${r.totalCashRemitted.toFixed(2)}</strong></div>
+                            <div><span class="text-gray-400 block">Cumulative Shortages</span><strong class="${r.totalShortage > 0 ? 'text-rose-400' : 'text-gray-300'}">GH₵ ${r.totalShortage.toFixed(2)}</strong></div>
+                            <div class="sm:text-right"><span class="text-amber-400/90 block font-semibold">Est. Year-End Award (${bonusPct}%)</span><strong class="text-amber-400 text-sm">GH₵ ${r.suggestedAward.toFixed(2)}</strong></div>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        // ================= DAILY RIDER DISPATCH & RECONCILIATION =================
+        function updateDispatchPreview() {
+            const prodId = document.getElementById('disp-prod-select')?.value;
+            const qty = parseFloat(document.getElementById('disp-qty')?.value) || 0;
+            const prod = products.find(p => p.id === prodId);
+            const totalVal = prod ? (prod.price * qty) : 0;
+            const previewEl = document.getElementById('dispatch-preview-val');
+            if (previewEl) previewEl.innerText = `Value: GH₵ ${totalVal.toFixed(2)}`;
+        }
+
+        function renderDispatchUI() {
+            const riderSel = document.getElementById('disp-rider-select');
+            const prodSel = document.getElementById('disp-prod-select');
+            const list = document.getElementById('admin-dispatch-list');
+            if (!riderSel || !prodSel || !list) return;
+
+            const ridersOnly = employees.filter(e => e.role === 'Sales Rider');
+            if (ridersOnly.length === 0) {
+                riderSel.innerHTML = `<option value="">-- Onboard a Sales Rider First --</option>`;
+            } else {
+                riderSel.innerHTML = ridersOnly.map(r => `<option value="${r.id}">${r.name} (${r.bikeId || 'Company Bike'})</option>`).join('');
+            }
+
+            prodSel.innerHTML = products.map(p => `<option value="${p.id}">${p.name} — GH₵${p.price} (Stock: ${p.stockQty})</option>`).join('');
+            updateDispatchPreview();
+
+            if (riderLogs.length === 0) {
+                list.innerHTML = `<div class="text-center py-6 text-gray-400 text-xs bg-navy-900/60 rounded-xl border border-navy-800">No rider dispatches recorded yet.</div>`;
+                return;
+            }
+
+            const sortedLogs = [...riderLogs].sort((a, b) => b.createdAt - a.createdAt);
+            list.innerHTML = '';
+
+            sortedLogs.forEach(log => {
+                const isOpen = log.status === 'dispatched';
+                const totalOutValue = log.qtyDispatched * log.unitPrice;
+                const soldQty = log.qtyDispatched - (log.qtyReturned || 0);
+                const expectedCash = soldQty * log.unitPrice;
+                const shortage = isOpen ? 0 : (expectedCash - (log.cashSubmitted || 0));
+
+                list.innerHTML += `
+                    <div class="bg-navy-900 p-3.5 rounded-xl border ${isOpen ? 'border-amber-500/40' : 'border-navy-700'} space-y-2.5 text-xs">
+                        <div class="flex flex-wrap justify-between items-center gap-2">
+                            <div>
+                                <span class="font-bold text-white">${log.riderName}</span>
+                                <span class="text-[10px] bg-navy-800 text-teal-400 px-2 py-0.5 rounded ml-1.5 border border-navy-700">🏍️ ${log.bikeId}</span>
+                                <span class="text-[10px] text-gray-400 ml-1.5">${log.date}</span>
+                            </div>
+                            <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full ${isOpen ? 'bg-amber-500/20 text-amber-400 border border-amber-500/30' : 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30'}">
+                                ${isOpen ? '⏳ Out on Route' : '✓ Shift Reconciled'}
+                            </span>
+                        </div>
+
+                        <div class="bg-navy-950/70 p-2.5 rounded-lg flex flex-wrap justify-between items-center gap-2 text-[11px]">
+                            <span>Item: <strong class="text-white">${log.productName}</strong> (${log.qtyDispatched} ${log.unit} @ GH₵${log.unitPrice.toFixed(2)})</span>
+                            <span class="text-amber-400 font-bold">Dispatched Worth: GH₵ ${totalOutValue.toFixed(2)}</span>
+                        </div>
+
+                        ${isOpen ? `
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1">
+                                <div>
+                                    <label class="text-[9px] text-gray-400 uppercase block">Unsold Qty Returned</label>
+                                    <input type="number" id="ret-qty-${log.id}" min="0" max="${log.qtyDispatched}" value="0" class="w-full bg-navy-800 border border-navy-600 rounded p-1.5 text-white font-bold">
+                                </div>
+                                <div>
+                                    <label class="text-[9px] text-gray-400 uppercase block">Cash/MoMo Submitted (GH₵)</label>
+                                    <input type="number" step="0.01" id="ret-cash-${log.id}" placeholder="Enter amount" class="w-full bg-navy-800 border border-navy-600 rounded p-1.5 text-teal-400 font-bold">
+                                </div>
+                                <div class="flex items-end">
+                                    <button onclick="reconcileRiderShift('${log.id}')" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-2 rounded-lg transition">✓ Close & Reconcile</button>
+                                </div>
+                            </div>
+                        ` : `
+                            <div class="grid grid-cols-3 gap-2 text-[11px] pt-1 border-t border-navy-800">
+                                <div><span class="text-gray-400 block">Sold / Returned</span><strong class="text-white">${soldQty} sold / ${log.qtyReturned} ret</strong></div>
+                                <div><span class="text-gray-400 block">Cash Remitted</span><strong class="text-emerald-400">GH₵ ${Number(log.cashSubmitted).toFixed(2)}</strong></div>
+                                <div class="text-right"><span class="text-gray-400 block">Variance / Shortage</span><strong class="${shortage > 0 ? 'text-rose-400' : 'text-teal-400'}">${shortage > 0 ? '-GH₵ ' + shortage.toFixed(2) : 'Balanced (GH₵ 0.00)'}</strong></div>
+                            </div>
+                        `}
+                    </div>
+                `;
+            });
+        }
+
+        async function dispatchGoodsToRider() {
+            const riderId = document.getElementById('disp-rider-select').value;
+            const prodId = document.getElementById('disp-prod-select').value;
+            const qty = parseFloat(document.getElementById('disp-qty').value);
+
+            if (!riderId) { alert('Please onboard a Sales Rider first under "Staff Onboarding & Awards".'); return; }
+            if (!prodId || isNaN(qty) || qty <= 0) { alert('Please enter a valid quantity to dispatch.'); return; }
+
+            const rider = employees.find(r => r.id === riderId);
+            const prod = products.find(p => p.id === prodId);
+
+            if (!rider || !prod) return;
+            if (qty > prod.stockQty) {
+                alert(`Insufficient store stock! Only ${prod.stockQty} ${prod.unit} of ${prod.name} available.`);
+                return;
+            }
+
+            prod.stockQty -= qty;
+
+            const now = new Date();
+            riderLogs.push({
+                id: 'log_' + Date.now(),
+                riderId: rider.id,
+                riderName: rider.name,
+                bikeId: rider.bikeId || 'Company Bike',
+                productId: prod.id,
+                productName: prod.name,
+                unit: prod.unit,
+                unitPrice: prod.price,
+                qtyDispatched: qty,
+                qtyReturned: 0,
+                cashSubmitted: 0,
+                status: 'dispatched',
+                date: now.toISOString().split('T')[0],
+                year: now.getFullYear(),
+                createdAt: Date.now()
+            });
+
+            await syncProductsToCloud();
+            renderCatalog();
+            renderAdminList();
+            renderDispatchUI();
+            document.getElementById('disp-qty').value = '';
+            updateDispatchPreview();
+        }
+
+        async function reconcileRiderShift(logId) {
+            const log = riderLogs.find(l => l.id === logId);
+            if (!log) return;
+
+            const retQty = parseFloat(document.getElementById(`ret-qty-${logId}`).value) || 0;
+            const cashIn = parseFloat(document.getElementById(`ret-cash-${logId}`).value);
+
+            if (retQty < 0 || retQty > log.qtyDispatched) {
+                alert(`Returned quantity must be between 0 and ${log.qtyDispatched}.`);
+                return;
+            }
+            if (isNaN(cashIn) || cashIn < 0) {
+                alert('Please enter the valid Cash/MoMo amount submitted by the rider.');
+                return;
+            }
+
+            if (retQty > 0) {
+                const prod = products.find(p => p.id === log.productId);
+                if (prod) prod.stockQty += retQty;
+            }
+
+            log.qtyReturned = retQty;
+            log.cashSubmitted = cashIn;
+            log.status = 'reconciled';
+            log.reconciledAt = Date.now();
+
+            await syncProductsToCloud();
+            renderCatalog();
+            renderAdminList();
+            renderDispatchUI();
+            renderStaffAndLeaderboard();
+            renderPayrollSheet();
+        }
+
+        // ================= MONTHLY PAYROLL & BONUSES =================
+        function getMonthlyRiderShortage(riderId, monthStr) {
+            return riderLogs
+                .filter(l => l.riderId === riderId && l.status === 'reconciled' && l.date && l.date.startsWith(monthStr))
+                .reduce((sum, l) => {
+                    const expected = (l.qtyDispatched - l.qtyReturned) * l.unitPrice;
+                    const diff = expected - Number(l.cashSubmitted || 0);
+                    return sum + (diff > 0 ? diff : 0);
+                }, 0);
+        }
+
+        function renderPayrollSheet() {
+            const container = document.getElementById('payroll-staff-list');
+            const monthStr = document.getElementById('payroll-month-picker')?.value;
+            if (!container || !monthStr) return;
+
+            if (employees.length === 0) {
+                container.innerHTML = `<div class="text-center py-6 text-gray-400 text-xs bg-navy-900/50 rounded-xl border border-navy-800">No staff onboarded yet. Add employees under "Staff Onboarding & Awards" to run payroll.</div>`;
+                document.getElementById('pay-kpi-gross').innerText = 'GH₵ 0.00';
+                document.getElementById('pay-kpi-bonus').innerText = 'GH₵ 0.00';
+                document.getElementById('pay-kpi-deduct').innerText = 'GH₵ 0.00';
+                document.getElementById('pay-kpi-net').innerText = 'GH₵ 0.00';
+                return;
+            }
+
+            let totalGross = 0;
+            let totalBonus = 0;
+            let totalDeduct = 0;
+            let totalNet = 0;
+
+            container.innerHTML = '';
+
+            employees.forEach(emp => {
+                const key = `${monthStr}_${emp.id}`;
+                const autoShortage = emp.role === 'Sales Rider' ? getMonthlyRiderShortage(emp.id, monthStr) : 0;
+
+                const rec = payrollRecords[key] || {
+                    baseSalary: Number(emp.monthlySalary) || 0,
+                    allowance: Number(emp.monthlyAllowance) || 0,
+                    bonus: 0,
+                    deductions: autoShortage,
+                    status: 'Pending',
+                    note: ''
+                };
+
+                const base = Number(rec.baseSalary) || 0;
+                const allow = Number(rec.allowance) || 0;
+                const bonus = Number(rec.bonus) || 0;
+                const deduct = Number(rec.deductions) || 0;
+                const netPay = Math.max(0, base + allow + bonus - deduct);
+
+                totalGross += (base + allow);
+                totalBonus += bonus;
+                totalDeduct += deduct;
+                totalNet += netPay;
+
+                const isPaid = rec.status === 'Paid';
+
+                container.innerHTML += `
+                    <div class="bg-navy-900 p-4 rounded-xl border ${isPaid ? 'border-emerald-500/40' : 'border-navy-700'} space-y-3 text-xs">
+                        <div class="flex flex-wrap justify-between items-center gap-2">
+                            <div>
+                                <span class="font-bold text-white text-sm">${emp.name}</span>
+                                <span class="text-[10px] bg-navy-800 text-teal-400 px-2 py-0.5 rounded ml-1.5 border border-navy-700">${emp.role}</span>
+                                <span class="text-[10px] text-gray-400 ml-1.5">MoMo/Tel: ${emp.phone}</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full ${isPaid ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30' : 'bg-amber-500/20 text-amber-400 border border-amber-500/30'}">
+                                    ${isPaid ? '✓ Paid' : '⏳ Pending'}
+                                </span>
+                                <button onclick="sendWhatsAppPayslip('${emp.id}', '${monthStr}')" class="bg-navy-800 hover:bg-navy-700 text-teal-400 border border-teal-500/30 px-2.5 py-1 rounded text-[10px] font-bold">📲 WhatsApp Payslip</button>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
+                            <div>
+                                <label class="text-[9px] text-gray-400 uppercase block">Base Salary (GH₵)</label>
+                                <input type="number" step="0.01" id="pay-base-${emp.id}" value="${base}" class="w-full bg-navy-800 border border-navy-600 rounded p-1.5 text-white font-bold">
+                            </div>
+                            <div>
+                                <label class="text-[9px] text-gray-400 uppercase block">Allowance (GH₵)</label>
+                                <input type="number" step="0.01" id="pay-allow-${emp.id}" value="${allow}" class="w-full bg-navy-800 border border-navy-600 rounded p-1.5 text-teal-400 font-bold">
+                            </div>
+                            <div>
+                                <label class="text-[9px] text-gray-400 uppercase block">Bonus / Award (GH₵)</label>
+                                <input type="number" step="0.01" id="pay-bonus-${emp.id}" value="${bonus}" class="w-full bg-navy-800 border border-navy-600 rounded p-1.5 text-amber-400 font-bold">
+                            </div>
+                            <div>
+                                <label class="text-[9px] text-gray-400 uppercase block" title="Auto-includes ${monthStr} rider shortages: GH₵${autoShortage.toFixed(2)}">Advance/Shortage (GH₵)</label>
+                                <input type="number" step="0.01" id="pay-deduct-${emp.id}" value="${deduct}" class="w-full bg-navy-800 border border-navy-600 rounded p-1.5 text-rose-400 font-bold">
+                            </div>
+                            <div>
+                                <label class="text-[9px] text-gray-400 uppercase block">Payment Status</label>
+                                <select id="pay-status-${emp.id}" class="w-full bg-navy-800 border border-navy-600 rounded p-1.5 text-white font-bold">
+                                    <option value="Pending" ${!isPaid ? 'selected' : ''}>Pending</option>
+                                    <option value="Paid" ${isPaid ? 'selected' : ''}>Paid</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-wrap justify-between items-center gap-2 pt-2 border-t border-navy-800">
+                            <input type="text" id="pay-note-${emp.id}" value="${rec.note || ''}" placeholder="Note (e.g. Paid via MTN MoMo / Year-end sales bonus)" class="flex-grow bg-navy-800 border border-navy-700 rounded px-2.5 py-1.5 text-[11px] text-gray-200">
+                            <div class="flex items-center gap-3">
+                                <span class="text-xs text-gray-400">Net Pay: <strong class="text-emerald-400 text-sm font-extrabold">GH₵ ${netPay.toFixed(2)}</strong></span>
+                                <button onclick="savePayrollEntry('${emp.id}', '${monthStr}')" class="bg-teal-600 hover:bg-teal-500 text-white font-bold px-3.5 py-1.5 rounded-lg transition">Save Payroll</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            document.getElementById('pay-kpi-gross').innerText = `GH₵ ${totalGross.toFixed(2)}`;
+            document.getElementById('pay-kpi-bonus').innerText = `GH₵ ${totalBonus.toFixed(2)}`;
+            document.getElementById('pay-kpi-deduct').innerText = `GH₵ ${totalDeduct.toFixed(2)}`;
+            document.getElementById('pay-kpi-net').innerText = `GH₵ ${totalNet.toFixed(2)}`;
+        }
+
+        async function savePayrollEntry(empId, monthStr) {
+            const baseSalary = parseFloat(document.getElementById(`pay-base-${empId}`).value) || 0;
+            const allowance = parseFloat(document.getElementById(`pay-allow-${empId}`).value) || 0;
+            const bonus = parseFloat(document.getElementById(`pay-bonus-${empId}`).value) || 0;
+            const deductions = parseFloat(document.getElementById(`pay-deduct-${empId}`).value) || 0;
+            const status = document.getElementById(`pay-status-${empId}`).value;
+            const note = document.getElementById(`pay-note-${empId}`).value.trim();
+
+            payrollRecords[`${monthStr}_${empId}`] = {
+                baseSalary,
+                allowance,
+                bonus,
+                deductions,
+                status,
+                note,
+                updatedAt: Date.now()
+            };
+
+            await syncProductsToCloud();
+            renderPayrollSheet();
+        }
+
+        function sendWhatsAppPayslip(empId, monthStr) {
+            const emp = employees.find(e => e.id === empId);
+            if (!emp) return;
+
+            const base = parseFloat(document.getElementById(`pay-base-${empId}`)?.value) || Number(emp.monthlySalary) || 0;
+            const allow = parseFloat(document.getElementById(`pay-allow-${empId}`)?.value) || Number(emp.monthlyAllowance) || 0;
+            const bonus = parseFloat(document.getElementById(`pay-bonus-${empId}`)?.value) || 0;
+            const deduct = parseFloat(document.getElementById(`pay-deduct-${empId}`)?.value) || 0;
+            const status = document.getElementById(`pay-status-${empId}`)?.value || 'Pending';
+            const note = document.getElementById(`pay-note-${empId}`)?.value.trim() || '';
+            const netPay = Math.max(0, base + allow + bonus - deduct);
+
+            let cleanPhone = emp.phone.replace(/\D/g, '');
+            if (cleanPhone.startsWith('0')) cleanPhone = '233' + cleanPhone.slice(1);
+
+            let slip = `*FOCUSED WISE VENTURES - PAYSLIP (${monthStr})*\n` +
+                       `👤 *Employee:* ${emp.name}\n` +
+                       `💼 *Role:* ${emp.role}${emp.bikeId ? ` (${emp.bikeId})` : ''}\n\n` +
+                       `➕ *Base Salary:* GH₵ ${base.toFixed(2)}\n` +
+                       `➕ *Monthly Allowance:* GH₵ ${allow.toFixed(2)}\n` +
+                       `🏆 *Bonus / Award:* GH₵ ${bonus.toFixed(2)}\n` +
+                       `➖ *Advances / Shortages:* GH₵ ${deduct.toFixed(2)}\n\n` +
+                       `💰 *NET PAYABLE:* GH₵ ${netPay.toFixed(2)}\n` +
+                       `📌 *Status:* ${status}` +
+                       (note ? `\n📝 *Note:* ${note}` : '');
+
+            window.open(`https://wa.me/${cleanPhone}?text=${encodeURIComponent(slip)}`, '_blank');
         }
     </script>
 </body>
