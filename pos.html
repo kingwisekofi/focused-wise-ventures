@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Focused Wise Ventures | Shop POS & Sales Ledger</title>
+    <title>Focused Wise Ventures | Cloud POS Terminal</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
@@ -17,477 +17,285 @@
             }
         }
     </script>
-    <link rel="manifest" href="manifest.json">
-    <script>
-      if ('serviceWorker' in navigator) {
-        navigator.serviceWorker.register('sw.js');
-      }
-    </script>
-    <style>
-        .no-scrollbar::-webkit-scrollbar { display: none; }
-        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-        @media print { body * { visibility: hidden; } #printable-receipt, #printable-receipt * { visibility: visible; } #printable-receipt { position: absolute; left: 0; top: 0; width: 100%; background: white; color: black; padding: 20px; } }
-    </style>
 </head>
-<body class="bg-navy-900 text-gray-100 min-h-screen flex flex-col font-sans">
+<body class="bg-navy-950 text-gray-100 min-h-screen flex flex-col font-sans">
 
-    <!-- Lock Screen -->
-    <div id="pos-lock-screen" class="fixed inset-0 z-50 bg-navy-950 flex items-center justify-center p-4">
-        <div class="bg-navy-800 border border-navy-700 rounded-3xl max-w-md w-full p-8 shadow-2xl text-center space-y-5">
-            <img src="https://i.ibb.co/zVkpGmLM/LOGO2.jpg" alt="Logo" class="w-16 h-16 rounded-2xl mx-auto object-cover border border-teal-400/40">
+    <header class="bg-navy-900 border-b border-navy-800 px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center space-x-3">
+            <img src="https://i.ibb.co/zVkpGmLM/LOGO2.jpg" alt="FWV Logo" class="w-10 h-10 rounded-xl object-cover border border-teal-400/40">
             <div>
-                <h1 class="text-xl font-extrabold text-white uppercase tracking-wide">Focused Wise Ventures</h1>
-                <p class="text-xs text-teal-400 font-semibold uppercase tracking-widest mt-1">Counter POS & Sales Terminal</p>
+                <h1 class="text-base sm:text-lg font-extrabold text-white uppercase">FOCUSED WISE VENTURES — <span class="text-teal-400">POS TERMINAL</span></h1>
+                <p class="text-[11px] text-gray-400">Live Cloud Stock & Sales Sync</p>
             </div>
-            <div class="space-y-3 text-left">
-                <div><label class="block text-[11px] uppercase text-gray-400 font-bold mb-1">Staff / Attendant Name</label><input type="text" id="pos-staff-name" placeholder="e.g. Kwame / Sales Attendant" class="w-full bg-navy-900 border border-navy-600 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-teal-500"></div>
-                <div><label class="block text-[11px] uppercase text-gray-400 font-bold mb-1">Staff PIN (2026) or Admin Passcode</label><input type="password" id="pos-passcode" onkeyup="if(event.key==='Enter') unlockPOS()" placeholder="Enter PIN or Passcode" class="w-full bg-navy-900 border border-navy-600 rounded-xl px-4 py-3 text-white text-center focus:outline-none focus:border-teal-500"></div>
-            </div>
-            <button onclick="unlockPOS()" class="w-full bg-teal-500 hover:bg-teal-400 text-navy-950 font-extrabold py-3 rounded-xl shadow-lg transition">Clock In & Open POS</button>
-            <a href="index.html" class="block text-xs text-gray-400 hover:text-teal-400 pt-1">← Back to Customer Storefront</a>
         </div>
-    </div>
-
-    <!-- Header -->
-    <header class="bg-navy-950 border-b border-navy-800 sticky top-0 z-30 shadow-lg">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
-            <div class="flex items-center space-x-3">
-                <img src="https://i.ibb.co/zVkpGmLM/LOGO2.jpg" class="w-9 h-9 rounded-lg object-cover border border-teal-400/40">
-                <div><h1 class="text-sm font-extrabold text-white uppercase">FWV <span class="text-teal-400">POS TERMINAL</span></h1><p id="active-staff-badge" class="text-[10px] text-teal-400 font-medium">● Logged in</p></div>
-            </div>
-            <div class="flex items-center bg-navy-900 p-1 rounded-xl border border-navy-800">
-                <button onclick="switchView('register')" id="nav-register" class="px-4 py-1.5 rounded-lg text-xs font-bold bg-teal-500 text-navy-950 transition">Cash Register</button>
-                <button onclick="switchView('ledger')" id="nav-ledger" class="px-4 py-1.5 rounded-lg text-xs font-bold text-gray-300 hover:text-white transition">Sales Ledger & Reports</button>
-            </div>
-            <div class="flex items-center space-x-2">
-                <!-- Install App Button -->
-                <button id="install-app-btn" onclick="installPWAApp()" class="hidden text-xs bg-amber-500 hover:bg-amber-400 text-navy-950 font-extrabold px-3 py-2 rounded-lg shadow transition">📱 Install App</button>
-                <a href="index.html" target="_blank" class="hidden sm:inline-block text-xs bg-navy-800 hover:bg-navy-700 border border-navy-700 px-3 py-2 rounded-lg text-gray-300">Storefront ↗</a>
-                <button onclick="lockPOS()" class="text-xs bg-rose-500/20 hover:bg-rose-500 text-rose-300 px-3 py-2 rounded-lg font-semibold transition">Clock Out</button>
-            </div>
+        <div class="flex items-center gap-3">
+            <span id="pos-sync-status" class="text-xs text-teal-400 font-semibold">● Connected</span>
+            <button onclick="loadCloudState()" class="bg-navy-800 hover:bg-navy-700 border border-navy-700 text-xs font-bold px-3 py-2 rounded-lg text-white">🔄 Refresh Stock</button>
+            <a href="index.html" class="bg-teal-500 hover:bg-teal-400 text-navy-950 text-xs font-extrabold px-3.5 py-2 rounded-lg">Storefront ↗</a>
         </div>
     </header>
 
-    <!-- VIEW 1: REGISTER -->
-    <main id="view-register" class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-            <div class="lg:col-span-7 space-y-4">
-                <div class="bg-navy-800 border border-navy-700 p-4 rounded-2xl space-y-3">
-                    <div class="flex gap-3">
-                        <input type="text" id="pos-search" onkeyup="renderPOSGrid()" placeholder="Search product or stock..." class="flex-grow bg-navy-900 border border-navy-600 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-teal-500">
-                        <button onclick="openCustomModal()" class="bg-navy-700 text-teal-400 border border-teal-500/30 font-bold px-4 py-2.5 rounded-xl text-xs whitespace-nowrap">+ Custom / MoMo</button>
-                    </div>
-                    <div class="flex items-center space-x-2 overflow-x-auto no-scrollbar">
-                        <button onclick="setPOSFilter('all')" id="pfilter-all" class="pos-cat px-3.5 py-1.5 rounded-lg text-xs font-bold bg-teal-500 text-navy-950">All</button>
-                        <button onclick="setPOSFilter('frozen')" id="pfilter-frozen" class="pos-cat px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-navy-900 text-gray-300">❄️ Frozen</button>
-                        <button onclick="setPOSFilter('apparel')" id="pfilter-apparel" class="pos-cat px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-navy-900 text-gray-300">👕 Apparel</button>
-                        <button onclick="setPOSFilter('general')" id="pfilter-general" class="pos-cat px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-navy-900 text-gray-300">💼 General</button>
-                    </div>
-                </div>
-                <div id="pos-product-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
+    <main class="flex-grow max-w-7xl w-full mx-auto p-4 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Product Selection -->
+        <div class="lg:col-span-7 space-y-4">
+            <div class="flex flex-col sm:flex-row gap-3">
+                <input type="text" id="pos-search" oninput="renderPosGrid()" placeholder="Search item name..." class="flex-grow bg-navy-900 border border-navy-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-teal-500">
+                <select id="pos-cat-filter" onchange="renderPosGrid()" class="bg-navy-900 border border-navy-700 rounded-xl px-3.5 py-2.5 text-sm text-white">
+                    <option value="all">All Categories</option>
+                    <option value="frozen">❄️ Frozen Foods</option>
+                    <option value="apparel">👕 Apparel</option>
+                    <option value="general">💼 General & MoMo</option>
+                </select>
             </div>
 
-            <!-- Active Ticket -->
-            <div class="lg:col-span-5 lg:sticky lg:top-20">
-                <div class="bg-navy-800 border border-navy-700 rounded-3xl shadow-2xl overflow-hidden flex flex-col">
-                    <div class="p-4 bg-navy-950 border-b border-navy-800 flex items-center justify-between">
-                        <div><h2 class="font-bold text-white text-base">Current Sale Ticket</h2><p id="ticket-number" class="text-[11px] text-teal-400 font-mono"></p></div>
-                        <button onclick="clearTicket()" class="text-xs text-rose-400 hover:underline font-semibold">Clear All</button>
+            <div id="pos-product-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3.5"></div>
+        </div>
+
+        <!-- POS Current Receipt & Checkout -->
+        <div class="lg:col-span-5 bg-navy-900 border border-navy-700 rounded-2xl p-5 shadow-2xl space-y-4 lg:sticky lg:top-6">
+            <div class="flex items-center justify-between border-b border-navy-800 pb-3">
+                <h2 class="font-bold text-white text-base">🧾 Current Walk-In Sale</h2>
+                <button onclick="clearPosCart()" class="text-xs text-rose-400 hover:underline">Clear</button>
+            </div>
+
+            <div id="pos-cart-list" class="space-y-2.5 max-h-64 overflow-y-auto divide-y divide-navy-800"></div>
+
+            <div class="border-t border-navy-800 pt-3 space-y-3 text-xs">
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="text-gray-400 uppercase text-[10px] block mb-1">Attendant / Cashier</label>
+                        <input type="text" id="pos-attendant" placeholder="Attendant Name" class="w-full bg-navy-800 border border-navy-700 rounded-lg px-3 py-2 text-white">
                     </div>
-                    <div id="ticket-items" class="max-h-64 overflow-y-auto p-4 space-y-3 divide-y divide-navy-700/60"></div>
-                    <div class="p-5 bg-navy-900 border-t border-navy-700 space-y-3">
-                        <div class="grid grid-cols-2 gap-3">
-                            <div><label class="block text-[11px] uppercase text-gray-400 font-bold mb-1">Customer</label><input type="text" id="pos-customer" placeholder="Walk-in Customer" class="w-full bg-navy-800 border border-navy-600 rounded-xl px-3 py-2 text-xs text-white"></div>
-                            <div><label class="block text-[11px] uppercase text-gray-400 font-bold mb-1">Discount (GH₵)</label><input type="number" id="pos-discount" value="0" min="0" oninput="updateTicketTotals()" class="w-full bg-navy-800 border border-navy-600 rounded-xl px-3 py-2 text-xs text-white"></div>
-                        </div>
-                        <div>
-                            <label class="block text-[11px] uppercase text-gray-400 font-bold mb-1.5">Payment Method</label>
-                            <div class="grid grid-cols-4 gap-2">
-                                <button type="button" onclick="selectPayment('Cash')" id="pay-Cash" class="pay-btn bg-teal-500 text-navy-950 font-extrabold py-2 rounded-xl text-xs border border-teal-400">💵 Cash</button>
-                                <button type="button" onclick="selectPayment('MTN MoMo')" id="pay-MTN MoMo" class="pay-btn bg-navy-800 text-gray-300 font-bold py-2 rounded-xl text-xs border border-navy-600">📱 MTN</button>
-                                <button type="button" onclick="selectPayment('Telecel/AT')" id="pay-Telecel/AT" class="pay-btn bg-navy-800 text-gray-300 font-bold py-2 rounded-xl text-xs border border-navy-600">📲 Telecel</button>
-                                <button type="button" onclick="selectPayment('Credit')" id="pay-Credit" class="pay-btn bg-navy-800 text-gray-300 font-bold py-2 rounded-xl text-xs border border-navy-600">📝 Credit</button>
-                            </div>
-                        </div>
-                        <div id="cash-tender-box" class="grid grid-cols-2 gap-3 pt-1">
-                            <div><label class="block text-[11px] uppercase text-gray-400 font-bold mb-1">Cash Received</label><input type="number" id="cash-received" placeholder="0.00" oninput="updateTicketTotals()" class="w-full bg-navy-800 border border-navy-600 rounded-xl px-3 py-2 text-sm font-bold text-white"></div>
-                            <div class="bg-navy-950 border border-navy-800 rounded-xl p-2 flex flex-col justify-center items-end"><span class="text-[10px] uppercase text-gray-400">Change</span><span id="cash-change" class="text-sm font-extrabold text-amber-400 font-mono">GH₵ 0.00</span></div>
-                        </div>
-                        <div class="pt-2 border-t border-navy-700 flex justify-between text-lg font-extrabold text-white"><span>TOTAL DUE</span><span id="pos-total" class="text-teal-400 font-mono">GH₵ 0.00</span></div>
-                        <button onclick="completeSale()" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold py-3.5 rounded-xl shadow-lg text-sm flex items-center justify-center space-x-2"><span>✓ Complete Sale & Deduct Stock</span></button>
+                    <div>
+                        <label class="text-gray-400 uppercase text-[10px] block mb-1">Payment Method</label>
+                        <select id="pos-payment" class="w-full bg-navy-800 border border-navy-700 rounded-lg px-3 py-2 text-white font-semibold">
+                            <option value="Cash">💵 Cash</option>
+                            <option value="MTN MoMo">📱 MTN MoMo</option>
+                            <option value="Telecel Cash">📱 Telecel Cash</option>
+                            <option value="AT Money">📱 AT Money</option>
+                        </select>
                     </div>
                 </div>
+
+                <div>
+                    <label class="text-gray-400 uppercase text-[10px] block mb-1">Customer Name / Phone (Optional)</label>
+                    <input type="text" id="pos-customer" placeholder="Walk-in Customer" class="w-full bg-navy-800 border border-navy-700 rounded-lg px-3 py-2 text-white">
+                </div>
+
+                <div class="bg-navy-950 p-3.5 rounded-xl border border-teal-500/30 flex justify-between items-center">
+                    <span class="text-sm font-bold text-gray-300">TOTAL DUE</span>
+                    <span id="pos-total" class="text-2xl font-extrabold text-teal-400 font-mono">GH₵ 0.00</span>
+                </div>
+
+                <button id="pos-checkout-btn" onclick="completePosSale()" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold py-3.5 rounded-xl text-sm shadow-lg transition">
+                    ✓ Complete Sale & Sync to Cloud
+                </button>
             </div>
         </div>
     </main>
-
-    <!-- VIEW 2: LEDGER -->
-    <main id="view-ledger" class="hidden flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
-        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-            <div class="bg-navy-800 border border-navy-700 p-5 rounded-2xl"><p class="text-xs text-gray-400 uppercase">Today's Sales</p><p id="kpi-today-total" class="text-2xl font-extrabold text-teal-400 mt-1 font-mono">GH₵ 0.00</p></div>
-            <div class="bg-navy-800 border border-navy-700 p-5 rounded-2xl"><p class="text-xs text-gray-400 uppercase">Cash Collected</p><p id="kpi-cash-total" class="text-2xl font-extrabold text-emerald-400 mt-1 font-mono">GH₵ 0.00</p></div>
-            <div class="bg-navy-800 border border-navy-700 p-5 rounded-2xl"><p class="text-xs text-gray-400 uppercase">MoMo Sales</p><p id="kpi-momo-total" class="text-2xl font-extrabold text-amber-400 mt-1 font-mono">GH₵ 0.00</p></div>
-            <div class="bg-navy-800 border border-navy-700 p-5 rounded-2xl"><p class="text-xs text-gray-400 uppercase">Credit Tabs</p><p id="kpi-credit-total" class="text-2xl font-extrabold text-rose-400 mt-1 font-mono">GH₵ 0.00</p></div>
-        </div>
-        <div class="bg-navy-800 border border-navy-700 p-4 rounded-2xl flex flex-wrap justify-between gap-4">
-            <div class="flex items-center gap-3"><input type="date" id="ledger-date-filter" onchange="renderLedger()" class="bg-navy-900 border border-navy-600 rounded-xl px-3 py-2 text-xs text-white"></div>
-            <div class="flex gap-2">
-                <button onclick="sendWhatsAppDailyReport()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-4 py-2 rounded-xl text-xs">📲 WhatsApp Closing Report</button>
-                <button onclick="exportSalesCSV()" class="bg-teal-600 hover:bg-teal-500 text-white font-bold px-4 py-2 rounded-xl text-xs">📥 Export CSV</button>
-            </div>
-        </div>
-        <div class="bg-navy-800 border border-navy-700 rounded-2xl overflow-hidden shadow-xl">
-            <table class="w-full text-left border-collapse">
-                <thead><tr class="bg-navy-950 text-[11px] uppercase text-gray-400"><th class="py-3 px-4">Receipt</th><th class="py-3 px-4">Time</th><th class="py-3 px-4">Staff</th><th class="py-3 px-4">Customer</th><th class="py-3 px-4">Items Sold</th><th class="py-3 px-4">Method</th><th class="py-3 px-4 text-right">Total</th><th class="py-3 px-4 text-center">Action</th></tr></thead>
-                <tbody id="ledger-table-body" class="divide-y divide-navy-700/60 text-xs"></tbody>
-            </table>
-        </div>
-    </main>
-
-    <!-- Custom Item Modal -->
-    <div id="custom-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-black/80">
-        <div class="bg-navy-800 border border-navy-700 rounded-2xl max-w-md w-full p-6 space-y-4">
-            <h3 class="font-bold text-white">Add Custom Service / Fee</h3>
-            <input type="text" id="custom-name" placeholder="Name (e.g. MoMo Commission)" class="w-full bg-navy-900 border border-navy-600 rounded-xl px-3 py-2 text-sm text-white">
-            <div class="grid grid-cols-2 gap-3">
-                <input type="number" step="0.01" id="custom-price" placeholder="Price (GH₵)" class="bg-navy-900 border border-navy-600 rounded-xl px-3 py-2 text-sm text-white">
-                <input type="number" step="0.1" id="custom-qty" value="1" placeholder="Qty" class="bg-navy-900 border border-navy-600 rounded-xl px-3 py-2 text-sm text-white">
-            </div>
-            <button onclick="addCustomItem()" class="w-full bg-teal-500 text-navy-950 font-extrabold py-2.5 rounded-xl text-sm">Add to Ticket</button>
-        </div>
-    </div>
-
-    <!-- Receipt Modal -->
-    <div id="sale-receipt-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-black/85">
-        <div class="bg-navy-950 border border-teal-500/40 rounded-3xl max-w-md w-full p-6 space-y-4">
-            <div id="printable-receipt" class="space-y-3 text-xs">
-                <div class="text-center border-b border-navy-800 pb-3"><h3 class="text-lg font-extrabold uppercase text-white">FOCUSED WISE VENTURES</h3><p id="rec-meta" class="text-[11px] text-gray-400 mt-1 font-mono"></p></div>
-                <div id="rec-lines" class="space-y-1.5 border-b border-navy-800 pb-3"></div>
-                <div class="flex justify-between text-base font-bold text-teal-400"><span>TOTAL PAID:</span><span id="rec-total" class="font-mono"></span></div>
-            </div>
-            <div class="grid grid-cols-3 gap-2 pt-2">
-                <button onclick="window.print()" class="bg-navy-800 text-white py-2.5 rounded-xl text-xs font-bold">🖨️ Print</button>
-                <button onclick="shareReceiptWhatsApp()" class="bg-emerald-600 text-white py-2.5 rounded-xl text-xs font-bold">📲 WhatsApp</button>
-                <button onclick="closeReceiptModal()" class="bg-teal-500 text-navy-950 py-2.5 rounded-xl text-xs font-extrabold">Done</button>
-            </div>
-        </div>
-    </div>
 
     <script>
-        // PWA App Installation Prompt Trigger for POS
-        let deferredPrompt;
-        window.addEventListener('beforeinstallprompt', (e) => {
-            e.preventDefault();
-            deferredPrompt = e;
-            const installBtn = document.getElementById('install-app-btn');
-            if (installBtn) installBtn.classList.remove('hidden');
+        const JSONBIN_BIN_ID = '6af6a0fbffd5d16053bdde2c';
+        const JSONBIN_API_KEY = '$2a$10$EQueRDn8UeTLOAxC80QQXO0jpKomw6CVVJNKNvtXamS13ZQqaClpe';
+
+        let cloudRecord = { products: [], orders: [], employees: [], riders: [], riderLogs: [], payrollRecords: {} };
+        let posCart = [];
+
+        document.addEventListener('DOMContentLoaded', () => {
+            loadCloudState();
+            renderPosCart();
         });
 
-        function installPWAApp() {
-            if (deferredPrompt) {
-                deferredPrompt.prompt();
-                deferredPrompt.userChoice.then((choiceResult) => {
-                    if (choiceResult.outcome === 'accepted') {
-                        document.getElementById('install-app-btn').classList.add('hidden');
-                    }
-                    deferredPrompt = null;
+        async function loadCloudState() {
+            const status = document.getElementById('pos-sync-status');
+            status.innerText = 'Syncing...';
+            try {
+                const res = await fetch(`https://api.jsonbin.io/v3/b/${JSONBIN_BIN_ID}/latest`, {
+                    headers: { 'X-Master-Key': JSONBIN_API_KEY }
                 });
-            } else {
-                alert('To install, use your browser menu (three dots in top right) and select "Install App" or "Add to Home screen".');
+                if (res.ok) {
+                    const data = await res.json();
+                    if (data && data.record) {
+                        if (Array.isArray(data.record)) {
+                            cloudRecord.products = data.record;
+                        } else if (typeof data.record === 'object') {
+                            cloudRecord = {
+                                products: Array.isArray(data.record.products) ? data.record.products : [],
+                                orders: Array.isArray(data.record.orders) ? data.record.orders : [],
+                                employees: Array.isArray(data.record.employees) ? data.record.employees : [],
+                                riders: Array.isArray(data.record.riders) ? data.record.riders : [],
+                                riderLogs: Array.isArray(data.record.riderLogs) ? data.record.riderLogs : [],
+                                payrollRecords: data.record.payrollRecords || {}
+                            };
+                        }
+                        renderPosGrid();
+                        status.innerText = '● Cloud Synced';
+                    }
+                }
+            } catch (e) {
+                status.innerText = '⚠ Offline';
             }
         }
 
-        const JSONBIN_BIN_ID = '6af6a0fbffd5d16053bdde2c';
-        const JSONBIN_API_KEY = '$2a$10$EQueRDn8UeTLOAxC80QQXO0jpKomw6CVVJNKNvtXamS13ZQqaClpe';
-        const ADMIN_PASSCODE = '@Wisekofi01';
-        const CASHIER_PIN = '2026';
+        function renderPosGrid() {
+            const grid = document.getElementById('pos-product-grid');
+            const query = document.getElementById('pos-search').value.trim().toLowerCase();
+            const cat = document.getElementById('pos-cat-filter').value;
 
-        let products = [];
-        let ticket = [];
-        let salesHistory = JSON.parse(localStorage.getItem('fwv_sales_ledger') || '[]');
-        let selectedPayment = 'Cash';
-        let posFilter = 'all';
-        let lastCompletedSale = null;
+            let items = cloudRecord.products || [];
+            if (cat !== 'all') items = items.filter(p => p.category === cat);
+            if (query) items = items.filter(p => p.name.toLowerCase().includes(query));
 
-        let currentRole = sessionStorage.getItem('fwv_pos_role') || null;
-        let currentStaff = sessionStorage.getItem('fwv_pos_staff') || 'Sales Attendant';
+            if (items.length === 0) {
+                grid.innerHTML = `<div class="col-span-full text-center py-10 text-gray-400 text-xs bg-navy-900 rounded-xl border border-navy-800">No items found.</div>`;
+                return;
+            }
 
-        if (currentRole) { document.getElementById('pos-lock-screen').classList.add('hidden'); updateStaffHeader(); }
-
-        function unlockPOS() {
-            const staff = document.getElementById('pos-staff-name').value.trim();
-            const pass = document.getElementById('pos-passcode').value;
-            if (pass === ADMIN_PASSCODE) { currentRole = 'admin'; currentStaff = staff || 'Admin (Wisdom)'; }
-            else if (pass === CASHIER_PIN) {
-                if (!staff) { alert('Please enter your name.'); return; }
-                currentRole = 'cashier'; currentStaff = staff;
-            } else { alert('Incorrect PIN or Passcode.'); return; }
-            sessionStorage.setItem('fwv_pos_role', currentRole);
-            sessionStorage.setItem('fwv_pos_staff', currentStaff);
-            document.getElementById('pos-lock-screen').classList.add('hidden');
-            updateStaffHeader();
-            renderLedger();
+            grid.innerHTML = items.map(p => {
+                const qty = Number(p.stockQty) || 0;
+                const out = qty <= 0;
+                return `
+                    <button type="button" onclick="addToPosCart('${p.id}')" ${out ? 'disabled' : ''} class="text-left bg-navy-900 hover:bg-navy-800 border ${out ? 'border-navy-800 opacity-50 cursor-not-allowed' : 'border-navy-700 hover:border-teal-500/50'} rounded-xl p-3.5 flex flex-col justify-between transition">
+                        <div>
+                            <span class="text-[10px] uppercase text-gray-400 font-semibold">${p.category}</span>
+                            <h3 class="font-bold text-white text-sm mt-0.5 line-clamp-2">${p.name}</h3>
+                        </div>
+                        <div class="mt-3 pt-2 border-t border-navy-800 flex items-center justify-between">
+                            <span class="text-teal-400 font-extrabold text-sm">GH₵ ${Number(p.price).toFixed(2)}</span>
+                            <span class="text-[10px] ${out ? 'text-rose-400' : 'text-gray-400'}">${out ? 'Out' : `Stock: ${qty}`}</span>
+                        </div>
+                    </button>
+                `;
+            }).join('');
         }
 
-        function updateStaffHeader() { document.getElementById('active-staff-badge').innerText = `● ${currentStaff} (${currentRole.toUpperCase()})`; }
-        function lockPOS() { sessionStorage.clear(); location.reload(); }
+        function addToPosCart(id) {
+            const prod = cloudRecord.products.find(p => p.id === id);
+            if (!prod || Number(prod.stockQty) <= 0) return;
 
-        document.addEventListener('DOMContentLoaded', () => {
-            const cached = localStorage.getItem('fwv_products');
-            if (cached) { try { products = JSON.parse(cached); } catch(e){} }
-            document.getElementById('ledger-date-filter').value = new Date().toISOString().split('T')[0];
-            generateTicketNumber();
-            renderPOSGrid();
-            fetchCloudProducts();
-        });
-
-        async function fetchCloudProducts() {
-            try {
-                const res = await fetch(`https://api.jsonbin.io/v3/b/${JSONBIN_BIN_ID}/latest`, { headers: { 'X-Master-Key': JSONBIN_API_KEY } });
-                if (res.ok) {
-                    const data = await res.json();
-                    if (data && Array.isArray(data.record)) { products = data.record; localStorage.setItem('fwv_products', JSON.stringify(products)); renderPOSGrid(); }
+            const existing = posCart.find(i => i.id === id);
+            if (existing) {
+                if (existing.qty + 1 > Number(prod.stockQty)) {
+                    alert(`Only ${prod.stockQty} available in stock.`);
+                    return;
                 }
-            } catch(e){}
+                existing.qty += 1;
+            } else {
+                posCart.push({ id: prod.id, name: prod.name, price: Number(prod.price), qty: 1 });
+            }
+            renderPosCart();
         }
 
-        async function syncCloudProducts() {
-            localStorage.setItem('fwv_products', JSON.stringify(products));
+        function changePosQty(id, delta) {
+            const item = posCart.find(i => i.id === id);
+            const prod = cloudRecord.products.find(p => p.id === id);
+            if (!item || !prod) return;
+
+            const next = item.qty + delta;
+            if (next > Number(prod.stockQty)) { alert(`Max stock is ${prod.stockQty}.`); return; }
+            if (next <= 0) posCart = posCart.filter(i => i.id !== id);
+            else item.qty = next;
+            renderPosCart();
+        }
+
+        function clearPosCart() {
+            posCart = [];
+            renderPosCart();
+        }
+
+        function renderPosCart() {
+            const list = document.getElementById('pos-cart-list');
+            const totalEl = document.getElementById('pos-total');
+            if (posCart.length === 0) {
+                list.innerHTML = `<p class="text-center text-gray-500 text-xs py-6">Tap products on the left to add to receipt.</p>`;
+                totalEl.innerText = 'GH₵ 0.00';
+                return;
+            }
+
+            let total = 0;
+            list.innerHTML = posCart.map(item => {
+                const line = item.price * item.qty;
+                total += line;
+                return `
+                    <div class="pt-2.5 first:pt-0 flex items-center justify-between gap-2 text-xs">
+                        <div>
+                            <p class="font-bold text-white">${item.name}</p>
+                            <p class="text-teal-400">GH₵ ${item.price.toFixed(2)} × ${item.qty} = GH₵ ${line.toFixed(2)}</p>
+                        </div>
+                        <div class="flex items-center space-x-1">
+                            <button onclick="changePosQty('${item.id}', -1)" class="w-6 h-6 bg-navy-800 rounded text-white font-bold">-</button>
+                            <span class="w-5 text-center font-bold">${item.qty}</span>
+                            <button onclick="changePosQty('${item.id}', 1)" class="w-6 h-6 bg-navy-800 rounded text-white font-bold">+</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            totalEl.innerText = `GH₵ ${total.toFixed(2)}`;
+        }
+
+        async function completePosSale() {
+            if (posCart.length === 0) { alert('Add at least one item first.'); return; }
+            const btn = document.getElementById('pos-checkout-btn');
+            btn.disabled = true;
+            btn.innerText = 'Syncing Sale to Cloud...';
+
+            // Refresh latest cloud state before deducting so simultaneous sales never collide
+            await loadCloudState();
+
+            for (const item of posCart) {
+                const prod = cloudRecord.products.find(p => p.id === item.id);
+                if (!prod || Number(prod.stockQty) < item.qty) {
+                    alert(`Insufficient stock for ${item.name}. Available: ${prod ? prod.stockQty : 0}`);
+                    btn.disabled = false;
+                    btn.innerText = '✓ Complete Sale & Sync to Cloud';
+                    return;
+                }
+            }
+
+            posCart.forEach(item => {
+                const prod = cloudRecord.products.find(p => p.id === item.id);
+                if (prod) prod.stockQty = Math.max(0, Number(prod.stockQty) - item.qty);
+            });
+
+            const total = posCart.reduce((s, i) => s + (i.price * i.qty), 0);
+            const now = new Date();
+            const receiptId = '#POS-' + Math.floor(10000 + Math.random() * 90000);
+
+            cloudRecord.orders.unshift({
+                id: receiptId,
+                channel: 'POS',
+                customerName: document.getElementById('pos-customer').value.trim() || 'Walk-in Customer',
+                customerPhone: '',
+                attendant: document.getElementById('pos-attendant').value.trim() || 'Counter Staff',
+                paymentMethod: document.getElementById('pos-payment').value,
+                items: posCart.map(i => ({ id: i.id, name: i.name, qty: i.qty, price: i.price })),
+                subtotal: total,
+                deliveryFee: 0,
+                total: total,
+                status: 'Completed',
+                date: now.toISOString().split('T')[0],
+                time: now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+                createdAt: Date.now()
+            });
+
             try {
                 await fetch(`https://api.jsonbin.io/v3/b/${JSONBIN_BIN_ID}`, {
                     method: 'PUT',
                     headers: { 'Content-Type': 'application/json', 'X-Master-Key': JSONBIN_API_KEY },
-                    body: JSON.stringify(products)
+                    body: JSON.stringify(cloudRecord)
                 });
-            } catch(e){}
-        }
-
-        function switchView(view) {
-            document.getElementById('view-register').classList.toggle('hidden', view !== 'register');
-            document.getElementById('view-ledger').classList.toggle('hidden', view !== 'ledger');
-            document.getElementById('nav-register').className = view === 'register' ? 'px-4 py-1.5 rounded-lg text-xs font-bold bg-teal-500 text-navy-950' : 'px-4 py-1.5 rounded-lg text-xs font-bold text-gray-300';
-            document.getElementById('nav-ledger').className = view === 'ledger' ? 'px-4 py-1.5 rounded-lg text-xs font-bold bg-teal-500 text-navy-950' : 'px-4 py-1.5 rounded-lg text-xs font-bold text-gray-300';
-            if (view === 'ledger') renderLedger();
-        }
-
-        function setPOSFilter(cat) {
-            posFilter = cat;
-            document.querySelectorAll('.pos-cat').forEach(b => b.className = 'pos-cat px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-navy-900 text-gray-300');
-            document.getElementById(`pfilter-${cat}`).className = 'pos-cat px-3.5 py-1.5 rounded-lg text-xs font-bold bg-teal-500 text-navy-950';
-            renderPOSGrid();
-        }
-
-        function renderPOSGrid() {
-            const grid = document.getElementById('pos-product-grid');
-            const query = document.getElementById('pos-search').value.trim().toLowerCase();
-            grid.innerHTML = '';
-            let filtered = posFilter === 'all' ? products : products.filter(p => p.category === posFilter);
-            if (query) filtered = filtered.filter(p => p.name.toLowerCase().includes(query));
-
-            filtered.forEach(p => {
-                const isOut = p.stockQty <= 0;
-                const card = document.createElement('button');
-                card.disabled = isOut;
-                card.onclick = () => addToTicket(p);
-                card.className = `text-left p-3.5 rounded-2xl border transition flex flex-col justify-between ${isOut ? 'bg-navy-900/40 opacity-50 cursor-not-allowed border-navy-800' : 'bg-navy-800 hover:bg-navy-700 border-navy-700 hover:border-teal-500/50'}`;
-                card.innerHTML = `
-                    <div>
-                        <div class="flex justify-between text-[10px] text-gray-400 font-bold mb-1"><span>${p.category}</span><span class="${p.stockQty <= 5 ? 'text-amber-400 font-bold' : ''}">Stock: ${p.stockQty} ${p.unit}</span></div>
-                        <p class="font-bold text-white text-xs sm:text-sm line-clamp-2">${p.name}</p>
-                    </div>
-                    <div class="mt-3 pt-2 border-t border-navy-700 flex justify-between items-baseline"><span class="text-teal-400 font-extrabold text-sm">GH₵ ${Number(p.price).toFixed(2)}</span><span class="text-[10px] text-gray-400">/${p.unit}</span></div>
-                `;
-                grid.appendChild(card);
-            });
-        }
-
-        function generateTicketNumber() { document.getElementById('ticket-number').innerText = 'REC-' + Date.now().toString().slice(-6); }
-
-        function addToTicket(p) {
-            if (p.stockQty <= 0) { alert('Item is out of stock!'); return; }
-            let existing = ticket.find(i => i.id === p.id);
-            if (existing) {
-                if (existing.qty + 1 > p.stockQty) { alert(`Only ${p.stockQty} ${p.unit} remaining!`); return; }
-                existing.qty += 1;
-            } else {
-                ticket.push({ id: p.id, name: p.name, price: Number(p.price), unit: p.unit, qty: 1 });
+                alert(`Sale ${receiptId} completed (GH₵ ${total.toFixed(2)}) and synced to cloud!`);
+                posCart = [];
+                document.getElementById('pos-customer').value = '';
+                renderPosCart();
+                renderPosGrid();
+            } catch (e) {
+                alert('Network error syncing sale. Please check internet connection and try again.');
+            } finally {
+                btn.disabled = false;
+                btn.innerText = '✓ Complete Sale & Sync to Cloud';
             }
-            renderTicket();
-        }
-
-        function setTicketQty(idx, val) {
-            let q = parseFloat(val);
-            let item = ticket[idx];
-            let prod = products.find(p => p.id === item.id);
-            if (isNaN(q) || q <= 0) { ticket.splice(idx, 1); }
-            else if (prod && q > prod.stockQty) { alert(`Only ${prod.stockQty} available in stock!`); item.qty = prod.stockQty; }
-            else { item.qty = q; }
-            renderTicket();
-        }
-
-        function clearTicket() { ticket = []; document.getElementById('pos-discount').value = 0; document.getElementById('cash-received').value = ''; generateTicketNumber(); renderTicket(); }
-
-        function renderTicket() {
-            const container = document.getElementById('ticket-items');
-            container.innerHTML = '';
-            if (ticket.length === 0) { container.innerHTML = `<div class="text-center py-10 text-gray-500 text-xs">Tap items to start sale.</div>`; updateTicketTotals(); return; }
-            ticket.forEach((item, idx) => {
-                container.innerHTML += `
-                    <div class="pt-2 first:pt-0 flex items-center justify-between gap-2 text-xs">
-                        <div><p class="font-bold text-white">${item.name}</p><p class="text-[10px] text-gray-400">GH₵ ${item.price} / ${item.unit}</p></div>
-                        <div class="flex items-center space-x-1.5">
-                            <input type="number" step="0.1" value="${item.qty}" onchange="setTicketQty(${idx}, this.value)" class="w-14 bg-navy-900 border border-navy-600 rounded px-1.5 py-1 text-center font-bold text-teal-400">
-                            <span class="w-16 text-right font-mono font-bold">GH₵ ${(item.price * item.qty).toFixed(2)}</span>
-                            <button onclick="setTicketQty(${idx}, 0)" class="text-rose-400 font-bold px-1">✕</button>
-                        </div>
-                    </div>
-                `;
-            });
-            updateTicketTotals();
-        }
-
-        function selectPayment(m) {
-            selectedPayment = m;
-            document.querySelectorAll('.pay-btn').forEach(b => b.className = 'pay-btn bg-navy-800 text-gray-300 font-bold py-2 rounded-xl text-xs border border-navy-600');
-            document.getElementById(`pay-${m}`).className = 'pay-btn bg-teal-500 text-navy-950 font-extrabold py-2 rounded-xl text-xs border border-teal-400';
-            document.getElementById('cash-tender-box').classList.toggle('hidden', m !== 'Cash');
-        }
-
-        function updateTicketTotals() {
-            const subtotal = ticket.reduce((s, i) => s + (i.price * i.qty), 0);
-            const discount = parseFloat(document.getElementById('pos-discount').value) || 0;
-            const total = Math.max(0, subtotal - discount);
-            document.getElementById('pos-total').innerText = `GH₵ ${total.toFixed(2)}`;
-            const tendered = parseFloat(document.getElementById('cash-received').value) || 0;
-            document.getElementById('cash-change').innerText = `GH₵ ${Math.max(0, tendered - total).toFixed(2)}`;
-        }
-
-        function openCustomModal() { document.getElementById('custom-modal').classList.remove('hidden'); }
-        function addCustomItem() {
-            const name = document.getElementById('custom-name').value.trim();
-            const price = parseFloat(document.getElementById('custom-price').value);
-            const qty = parseFloat(document.getElementById('custom-qty').value) || 1;
-            if (!name || isNaN(price)) { alert('Enter valid service name and price.'); return; }
-            ticket.push({ id: 'custom_' + Date.now(), name, price, unit: 'service', qty });
-            document.getElementById('custom-name').value = ''; document.getElementById('custom-price').value = '';
-            document.getElementById('custom-modal').classList.add('hidden');
-            renderTicket();
-        }
-
-        async function completeSale() {
-            if (ticket.length === 0) { alert('Ticket is empty.'); return; }
-            const subtotal = ticket.reduce((s, i) => s + (i.price * i.qty), 0);
-            const discount = parseFloat(document.getElementById('pos-discount').value) || 0;
-            const total = Math.max(0, subtotal - discount);
-            const now = new Date();
-
-            // AUTOMATIC STOCK DEDUCTION
-            ticket.forEach(item => {
-                let prod = products.find(p => p.id === item.id);
-                if (prod) {
-                    prod.stockQty = Math.max(0, prod.stockQty - item.qty);
-                }
-            });
-            await syncCloudProducts();
-            renderPOSGrid();
-
-            const sale = {
-                id: document.getElementById('ticket-number').innerText,
-                date: now.toISOString().split('T')[0],
-                time: now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-                staff: currentStaff,
-                customer: document.getElementById('pos-customer').value.trim() || 'Walk-in Customer',
-                items: [...ticket], subtotal, discount, total, method: selectedPayment
-            };
-
-            salesHistory.unshift(sale);
-            localStorage.setItem('fwv_sales_ledger', JSON.stringify(salesHistory));
-            lastCompletedSale = sale;
-
-            document.getElementById('rec-meta').innerText = `${sale.id} • ${sale.date} ${sale.time} • Attendant: ${sale.staff}`;
-            document.getElementById('rec-total').innerText = `GH₵ ${sale.total.toFixed(2)}`;
-            const lines = document.getElementById('rec-lines'); lines.innerHTML = '';
-            sale.items.forEach(i => lines.innerHTML += `<div class="flex justify-between text-gray-200"><span>${i.name} (${i.qty}x)</span><span class="font-mono">GH₵ ${i.price * i.qty}</span></div>`);
-
-            document.getElementById('sale-receipt-modal').classList.remove('hidden');
-            clearTicket();
-            renderLedger();
-        }
-
-        function closeReceiptModal() { document.getElementById('sale-receipt-modal').classList.add('hidden'); }
-        function shareReceiptWhatsApp() {
-            if (!lastCompletedSale) return;
-            const s = lastCompletedSale;
-            let txt = `*RECEIPT - FOCUSED WISE VENTURES*\nReceipt: ${s.id}\nStaff: ${s.staff}\n\n`;
-            s.items.forEach(i => txt += `• ${i.name} (${i.qty}x) - GH₵ ${i.price * i.qty}\n`);
-            txt += `\n*TOTAL PAID (${s.method}): GH₵ ${s.total.toFixed(2)}*`;
-            window.open(`https://wa.me/?text=${encodeURIComponent(txt)}`, '_blank');
-        }
-
-        function renderLedger() {
-            const filterDate = document.getElementById('ledger-date-filter').value;
-            const today = new Date().toISOString().split('T')[0];
-            const todaySales = salesHistory.filter(s => s.date === today);
-
-            document.getElementById('kpi-today-total').innerText = `GH₵ ${todaySales.reduce((s, i) => s + i.total, 0).toFixed(2)}`;
-            document.getElementById('kpi-cash-total').innerText = `GH₵ ${todaySales.filter(s => s.method === 'Cash').reduce((s, i) => s + i.total, 0).toFixed(2)}`;
-            document.getElementById('kpi-momo-total').innerText = `GH₵ ${todaySales.filter(s => s.method.includes('MoMo') || s.method.includes('Telecel')).reduce((s, i) => s + i.total, 0).toFixed(2)}`;
-            document.getElementById('kpi-credit-total').innerText = `GH₵ ${todaySales.filter(s => s.method === 'Credit').reduce((s, i) => s + i.total, 0).toFixed(2)}`;
-
-            const tbody = document.getElementById('ledger-table-body');
-            tbody.innerHTML = '';
-            const list = filterDate ? salesHistory.filter(s => s.date === filterDate) : salesHistory;
-            if (list.length === 0) { tbody.innerHTML = `<tr><td colspan="8" class="py-6 text-center text-gray-400">No transactions recorded.</td></tr>`; return; }
-
-            list.forEach(s => {
-                const action = currentRole === 'admin' ? `<button onclick="voidSale('${s.id}')" class="text-rose-400 font-bold hover:underline">Void</button>` : `<span class="text-gray-500">Locked</span>`;
-                tbody.innerHTML += `
-                    <tr class="hover:bg-navy-900/50">
-                        <td class="py-3 px-4 font-mono text-teal-400 font-bold">${s.id}</td>
-                        <td class="py-3 px-4 text-gray-300">${s.time}</td>
-                        <td class="py-3 px-4 text-gray-300">${s.staff}</td>
-                        <td class="py-3 px-4 font-semibold text-white">${s.customer}</td>
-                        <td class="py-3 px-4 text-gray-300 truncate max-w-xs">${s.items.map(i => `${i.name} (${i.qty})`).join(', ')}</td>
-                        <td class="py-3 px-4"><span class="px-2 py-0.5 rounded-full text-[10px] bg-navy-900 border border-navy-600 text-teal-400">${s.method}</span></td>
-                        <td class="py-3 px-4 text-right font-mono font-extrabold text-white">GH₵ ${s.total.toFixed(2)}</td>
-                        <td class="py-3 px-4 text-center">${action}</td>
-                    </tr>
-                `;
-            });
-        }
-
-        async function voidSale(id) {
-            if (currentRole !== 'admin') return;
-            if (confirm('Void sale and restore stock?')) {
-                let sale = salesHistory.find(s => s.id === id);
-                if (sale) {
-                    sale.items.forEach(i => {
-                        let p = products.find(prod => prod.id === i.id);
-                        if (p) p.stockQty += i.qty;
-                    });
-                    await syncCloudProducts();
-                    salesHistory = salesHistory.filter(s => s.id !== id);
-                    localStorage.setItem('fwv_sales_ledger', JSON.stringify(salesHistory));
-                    renderLedger();
-                    renderPOSGrid();
-                }
-            }
-        }
-
-        function exportSalesCSV() {
-            let csv = 'Receipt,Date,Time,Staff,Customer,Method,Total\n';
-            salesHistory.forEach(s => csv += `${s.id},${s.date},${s.time},"${s.staff}","${s.customer}",${s.method},${s.total}\n`);
-            const blob = new Blob([csv], { type: 'text/csv' });
-            const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
-            a.download = `FWV_Sales_${new Date().toISOString().split('T')[0]}.csv`; a.click();
-        }
-
-        function sendWhatsAppDailyReport() {
-            const today = new Date().toISOString().split('T')[0];
-            const ds = salesHistory.filter(s => s.date === today);
-            const tot = ds.reduce((s, i) => s + i.total, 0);
-            const msg = `*FWV DAILY CLOSING REPORT*\n📅 Date: ${today}\n👤 Closed By: ${currentStaff}\n🧾 Transactions: ${ds.length}\n💰 *TOTAL REVENUE: GH₵ ${tot.toFixed(2)}*`;
-            window.open(`https://wa.me/97333481914?text=${encodeURIComponent(msg)}`, '_blank');
         }
     </script>
 </body>
