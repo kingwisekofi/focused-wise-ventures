@@ -17,6 +17,33 @@
             }
         }
     </script>
+    <style>
+        /* Thermal Receipt Print Styling (58mm / 80mm compatible) */
+        @media print {
+            body * { visibility: hidden !important; }
+            #print-receipt-area, #print-receipt-area * { visibility: visible !important; }
+            #print-receipt-area {
+                position: fixed !important;
+                left: 0 !important;
+                top: 0 !important;
+                width: 80mm !important;
+                max-width: 100% !important;
+                margin: 0 !important;
+                padding: 8px 10px !important;
+                background: #ffffff !important;
+                color: #000000 !important;
+                box-shadow: none !important;
+                border: none !important;
+                font-family: 'Courier New', Courier, monospace !important;
+                font-size: 12px !important;
+                line-height: 1.35 !important;
+            }
+            @page {
+                size: 80mm auto;
+                margin: 2mm;
+            }
+        }
+    </style>
 </head>
 <body class="bg-navy-950 text-gray-100 min-h-screen flex flex-col font-sans">
 
@@ -30,6 +57,7 @@
         </div>
         <div class="flex items-center gap-3">
             <span id="pos-sync-status" class="text-xs text-teal-400 font-semibold">● Connected</span>
+            <button onclick="openLastReceipt()" id="pos-reprint-btn" class="hidden bg-navy-800 hover:bg-navy-700 border border-teal-500/40 text-teal-300 text-xs font-bold px-3 py-2 rounded-lg">🖨️ Last Receipt</button>
             <button onclick="loadCloudState()" class="bg-navy-800 hover:bg-navy-700 border border-navy-700 text-xs font-bold px-3 py-2 rounded-lg text-white">🔄 Refresh Stock</button>
             <a href="index.html" class="bg-teal-500 hover:bg-teal-400 text-navy-950 text-xs font-extrabold px-3.5 py-2 rounded-lg">Storefront ↗</a>
         </div>
@@ -112,12 +140,78 @@
                     </div>
                 </div>
 
-                <button id="pos-checkout-btn" onclick="completePosSale()" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold py-3.5 rounded-xl text-sm shadow-lg transition">
-                    ✓ Complete Sale & Sync to Cloud
-                </button>
+                <div class="grid grid-cols-1 gap-2">
+                    <button id="pos-checkout-btn" onclick="completePosSale()" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold py-3.5 rounded-xl text-sm shadow-lg transition">
+                        ✓ Complete Sale &amp; Sync to Cloud
+                    </button>
+                    <button type="button" onclick="previewDraftReceipt()" class="w-full bg-navy-800 hover:bg-navy-700 border border-navy-600 text-gray-200 font-bold py-2.5 rounded-xl text-xs transition">
+                        🖨️ Preview / Print Current Receipt
+                    </button>
+                </div>
             </div>
         </div>
     </main>
+
+    <!-- Thermal Receipt Modal (58mm / 80mm Print-Ready) -->
+    <div id="receipt-print-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+        <div class="bg-navy-900 border border-navy-700 rounded-2xl max-w-sm w-full p-5 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between border-b border-navy-800 pb-2">
+                <h3 class="font-bold text-white text-sm">🧾 Receipt Preview</h3>
+                <button onclick="closeReceiptModal()" class="text-gray-400 hover:text-white text-lg leading-none">&times;</button>
+            </div>
+
+            <!-- Actual Printable White Thermal Slip -->
+            <div id="print-receipt-area" class="bg-white text-black p-4 rounded-xl font-mono text-xs leading-snug space-y-2 border border-gray-300">
+                <div class="text-center border-b border-dashed border-gray-400 pb-2">
+                    <p class="font-extrabold text-sm uppercase tracking-wide">FOCUSED WISE VENTURES</p>
+                    <p class="text-[10px]">Gbetsiley / Accra Branch</p>
+                    <p class="text-[10px]">Tel / WhatsApp: +973 33481914</p>
+                </div>
+
+                <div class="text-[10px] space-y-0.5 border-b border-dashed border-gray-400 pb-2">
+                    <div class="flex justify-between"><span>Receipt #:</span><span id="rcp-id" class="font-bold">-</span></div>
+                    <div class="flex justify-between"><span>Date/Time:</span><span id="rcp-datetime">-</span></div>
+                    <div class="flex justify-between"><span>Cashier:</span><span id="rcp-attendant">-</span></div>
+                    <div class="flex justify-between"><span>Customer:</span><span id="rcp-customer">-</span></div>
+                    <div class="flex justify-between"><span>Payment:</span><span id="rcp-payment" class="font-bold">-</span></div>
+                </div>
+
+                <div id="rcp-items" class="space-y-1 border-b border-dashed border-gray-400 pb-2"></div>
+
+                <div class="space-y-0.5 text-[11px]">
+                    <div class="flex justify-between font-extrabold text-sm pt-0.5">
+                        <span>TOTAL DUE</span>
+                        <span id="rcp-total">GH₵ 0.00</span>
+                    </div>
+                    <div id="rcp-cash-row" class="flex justify-between hidden">
+                        <span>CASH RECEIVED</span>
+                        <span id="rcp-cash-paid">GH₵ 0.00</span>
+                    </div>
+                    <div id="rcp-change-row" class="flex justify-between font-bold hidden">
+                        <span>CHANGE GIVEN</span>
+                        <span id="rcp-change">GH₵ 0.00</span>
+                    </div>
+                </div>
+
+                <div class="text-center border-t border-dashed border-gray-400 pt-2 text-[10px]">
+                    <p class="font-bold">Thank you for your business!</p>
+                    <p>Innovate. Strategize. Thrive.</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+                <button type="button" onclick="window.print()" class="bg-teal-500 hover:bg-teal-400 text-navy-950 font-extrabold py-2.5 rounded-xl text-xs shadow">
+                    🖨️ Print Receipt
+                </button>
+                <button type="button" onclick="shareReceiptWhatsApp()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-2.5 rounded-xl text-xs shadow">
+                    📲 WhatsApp
+                </button>
+            </div>
+            <button type="button" onclick="closeReceiptModal()" class="w-full bg-navy-800 hover:bg-navy-700 border border-navy-700 text-gray-300 font-bold py-2 rounded-xl text-xs">
+                Close
+            </button>
+        </div>
+    </div>
 
     <script>
         const JSONBIN_BIN_ID = '6af6a0fbffd5d16053bdde2c';
@@ -125,6 +219,7 @@
 
         let cloudRecord = { products: [], orders: [], employees: [], riders: [], riderLogs: [], payrollRecords: {} };
         let posCart = [];
+        let lastReceiptData = null;
 
         document.addEventListener('DOMContentLoaded', () => {
             loadCloudState();
@@ -314,6 +409,101 @@
             calculatePosChange();
         }
 
+        function showReceiptModal(receipt) {
+            lastReceiptData = receipt;
+            document.getElementById('pos-reprint-btn').classList.remove('hidden');
+
+            document.getElementById('rcp-id').innerText = receipt.id;
+            document.getElementById('rcp-datetime').innerText = `${receipt.date} ${receipt.time}`;
+            document.getElementById('rcp-attendant').innerText = receipt.attendant;
+            document.getElementById('rcp-customer').innerText = receipt.customerName;
+            document.getElementById('rcp-payment').innerText = receipt.paymentMethod;
+            document.getElementById('rcp-total').innerText = `GH₵ ${Number(receipt.total).toFixed(2)}`;
+
+            const itemsContainer = document.getElementById('rcp-items');
+            itemsContainer.innerHTML = receipt.items.map(i => `
+                <div class="flex justify-between gap-2 text-[10px]">
+                    <span>${i.qty}x ${i.name}</span>
+                    <span class="font-bold shrink-0">GH₵ ${(i.price * i.qty).toFixed(2)}</span>
+                </div>
+            `).join('');
+
+            const cashRow = document.getElementById('rcp-cash-row');
+            const changeRow = document.getElementById('rcp-change-row');
+            if (receipt.cashPaid !== null && receipt.cashPaid !== undefined) {
+                cashRow.classList.remove('hidden');
+                changeRow.classList.remove('hidden');
+                document.getElementById('rcp-cash-paid').innerText = `GH₵ ${Number(receipt.cashPaid).toFixed(2)}`;
+                document.getElementById('rcp-change').innerText = `GH₵ ${Number(receipt.changeGiven || 0).toFixed(2)}`;
+            } else {
+                cashRow.classList.add('hidden');
+                changeRow.classList.add('hidden');
+            }
+
+            document.getElementById('receipt-print-modal').classList.remove('hidden');
+        }
+
+        function previewDraftReceipt() {
+            if (posCart.length === 0) {
+                alert('Add at least one item to preview a receipt.');
+                return;
+            }
+            const total = getPosTotal();
+            const paymentMethod = document.getElementById('pos-payment').value;
+            const isCash = paymentMethod.toLowerCase().includes('cash');
+            const cashRaw = document.getElementById('pos-cash-received')?.value.trim() || '';
+            const cashPaid = isCash && cashRaw !== '' ? (parseFloat(cashRaw) || 0) : null;
+            const changeGiven = isCash && cashPaid !== null ? +(cashPaid - total).toFixed(2) : null;
+            const now = new Date();
+
+            showReceiptModal({
+                id: 'DRAFT',
+                date: now.toISOString().split('T')[0],
+                time: now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+                attendant: document.getElementById('pos-attendant').value.trim() || 'Counter Staff',
+                customerName: document.getElementById('pos-customer').value.trim() || 'Walk-in Customer',
+                paymentMethod: paymentMethod,
+                cashPaid: cashPaid,
+                changeGiven: changeGiven,
+                items: posCart.map(i => ({ ...i })),
+                total: total
+            });
+        }
+
+        function openLastReceipt() {
+            if (!lastReceiptData) return;
+            showReceiptModal(lastReceiptData);
+        }
+
+        function closeReceiptModal() {
+            document.getElementById('receipt-print-modal').classList.add('hidden');
+        }
+
+        function shareReceiptWhatsApp() {
+            if (!lastReceiptData) return;
+            const r = lastReceiptData;
+            const lines = r.items.map(i => `${i.qty}x ${i.name} - GH₵ ${(i.price * i.qty).toFixed(2)}`).join('
+');
+            let msg = `*FOCUSED WISE VENTURES*
+Receipt: ${r.id}
+Date: ${r.date} ${r.time}
+Cashier: ${r.attendant}
+Payment: ${r.paymentMethod}
+--------------------
+${lines}
+--------------------
+*TOTAL: GH₵ ${Number(r.total).toFixed(2)}*`;
+            if (r.cashPaid !== null && r.cashPaid !== undefined) {
+                msg += `
+Cash Received: GH₵ ${Number(r.cashPaid).toFixed(2)}
+Change Given: GH₵ ${Number(r.changeGiven || 0).toFixed(2)}`;
+            }
+            msg += `
+
+Thank you for shopping with us!`;
+            window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
+        }
+
         async function completePosSale() {
             if (posCart.length === 0) { alert('Add at least one item first.'); return; }
 
@@ -334,7 +524,6 @@
             btn.disabled = true;
             btn.innerText = 'Syncing Sale to Cloud...';
 
-            // Refresh latest cloud state before deducting so simultaneous sales never collide
             await loadCloudState();
 
             for (const item of posCart) {
@@ -355,7 +544,7 @@
             const now = new Date();
             const receiptId = '#POS-' + Math.floor(10000 + Math.random() * 90000);
 
-            cloudRecord.orders.unshift({
+            const saleRecord = {
                 id: receiptId,
                 channel: 'POS',
                 customerName: document.getElementById('pos-customer').value.trim() || 'Walk-in Customer',
@@ -372,7 +561,9 @@
                 date: now.toISOString().split('T')[0],
                 time: now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
                 createdAt: Date.now()
-            });
+            };
+
+            cloudRecord.orders.unshift(saleRecord);
 
             try {
                 await fetch(`https://api.jsonbin.io/v3/b/${JSONBIN_BIN_ID}`, {
@@ -380,15 +571,12 @@
                     headers: { 'Content-Type': 'application/json', 'X-Master-Key': JSONBIN_API_KEY },
                     body: JSON.stringify(cloudRecord)
                 });
-                const changeMsg = changeGiven !== null ? `
-Cash Paid: GH₵ ${cashPaid.toFixed(2)}
-Change Due: GH₵ ${changeGiven.toFixed(2)}` : '';
-                alert(`Sale ${receiptId} completed (GH₵ ${total.toFixed(2)}) and synced to cloud!${changeMsg}`);
                 posCart = [];
                 document.getElementById('pos-customer').value = '';
                 document.getElementById('pos-cash-received').value = '';
                 renderPosCart();
                 renderPosGrid();
+                showReceiptModal(saleRecord);
             } catch (e) {
                 alert('Network error syncing sale. Please check internet connection and try again.');
             } finally {
