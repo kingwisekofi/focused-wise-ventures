@@ -284,7 +284,7 @@
                 <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-navy-700 mb-6">
                     <div>
                         <h3 class="text-xl font-bold text-white">Live Cloud Store, POS Sales, Fleet & HR Manager</h3>
-                        <p class="text-xs text-teal-400">Multi-Laptop Live Sync • Inventory, POS & Online Orders, Riders & Payroll</p>
+                        <p class="text-xs text-teal-400">Multi-Laptop Live Sync • Inventory, POS & Online Orders, Suppliers, Riders & Payroll</p>
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
                         <button onclick="refreshCloudNow()" class="text-xs bg-navy-900 hover:bg-navy-700 text-teal-400 border border-teal-500/30 font-bold px-3 py-1.5 rounded-lg">🔄 Sync Now</button>
@@ -306,6 +306,7 @@
                         <div class="flex flex-wrap gap-2">
                             <button onclick="switchAdminTab('sales')" id="adm-tab-sales" class="px-3.5 py-2 rounded-lg text-xs font-bold bg-teal-500 text-navy-950 shadow">🧾 Sales & Orders</button>
                             <button onclick="switchAdminTab('inventory')" id="adm-tab-inventory" class="px-3.5 py-2 rounded-lg text-xs font-bold bg-navy-900 text-gray-300 border border-navy-700 hover:border-teal-500/50">📦 Store Inventory</button>
+                            <button onclick="switchAdminTab('suppliers')" id="adm-tab-suppliers" class="px-3.5 py-2 rounded-lg text-xs font-bold bg-navy-900 text-gray-300 border border-navy-700 hover:border-teal-500/50">🏭 Suppliers</button>
                             <button onclick="switchAdminTab('dispatch')" id="adm-tab-dispatch" class="px-3.5 py-2 rounded-lg text-xs font-bold bg-navy-900 text-gray-300 border border-navy-700 hover:border-teal-500/50">🏍️ Daily Rider Dispatch</button>
                             <button onclick="switchAdminTab('staff')" id="adm-tab-staff" class="px-3.5 py-2 rounded-lg text-xs font-bold bg-navy-900 text-gray-300 border border-navy-700 hover:border-teal-500/50">👥 Staff & Awards</button>
                             <button onclick="switchAdminTab('payroll')" id="adm-tab-payroll" class="px-3.5 py-2 rounded-lg text-xs font-bold bg-navy-900 text-gray-300 border border-navy-700 hover:border-teal-500/50">💵 Monthly Payroll</button>
@@ -376,7 +377,59 @@
                         </div>
                     </div>
 
-                    <!-- TAB 2: DAILY RIDER DISPATCH & RECONCILIATION -->
+                    <!-- TAB 2: SUPPLIERS & ONE-CLICK SUPPLY REQUESTS -->
+                    <div id="adm-view-suppliers" class="hidden space-y-6">
+                        <div class="bg-navy-900 p-4 rounded-xl border border-navy-700 space-y-3">
+                            <div class="flex items-center justify-between">
+                                <h4 class="text-sm font-bold text-teal-400 uppercase">Add Supplier Details</h4>
+                                <span class="text-[11px] text-gray-400">Supports 1-click WhatsApp & Email restock requests</span>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                                <div>
+                                    <label class="text-[10px] text-gray-400 uppercase block mb-1">Supplier / Company Name *</label>
+                                    <input type="text" id="sup-name" placeholder="e.g. Tema Cold Store Ltd" class="w-full bg-navy-800 border border-navy-600 rounded-lg px-3 py-2 text-xs text-white">
+                                </div>
+                                <div>
+                                    <label class="text-[10px] text-gray-400 uppercase block mb-1">Contact Person</label>
+                                    <input type="text" id="sup-contact" placeholder="e.g. Auntie Efua" class="w-full bg-navy-800 border border-navy-600 rounded-lg px-3 py-2 text-xs text-white">
+                                </div>
+                                <div>
+                                    <label class="text-[10px] text-gray-400 uppercase block mb-1">Supply Category</label>
+                                    <select id="sup-category" class="w-full bg-navy-800 border border-navy-600 rounded-lg px-3 py-2 text-xs text-white">
+                                        <option value="all">All Categories</option>
+                                        <option value="frozen">❄️ Frozen Foods</option>
+                                        <option value="apparel">👕 Apparel & Wear</option>
+                                        <option value="general">💼 General & Tech</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                                <div>
+                                    <label class="text-[10px] text-gray-400 uppercase block mb-1">WhatsApp / Phone</label>
+                                    <input type="tel" id="sup-phone" placeholder="e.g. 024XXXXXXX or +233..." class="w-full bg-navy-800 border border-navy-600 rounded-lg px-3 py-2 text-xs text-white">
+                                </div>
+                                <div>
+                                    <label class="text-[10px] text-gray-400 uppercase block mb-1">Email Address</label>
+                                    <input type="email" id="sup-email" placeholder="e.g. orders@supplier.com" class="w-full bg-navy-800 border border-navy-600 rounded-lg px-3 py-2 text-xs text-white">
+                                </div>
+                                <div>
+                                    <label class="text-[10px] text-gray-400 uppercase block mb-1">Notes / Delivery Terms</label>
+                                    <input type="text" id="sup-notes" placeholder="e.g. Min 20kg, next-day delivery" class="w-full bg-navy-800 border border-navy-600 rounded-lg px-3 py-2 text-xs text-white">
+                                </div>
+                            </div>
+                            <button onclick="addNewSupplier()" class="w-full bg-teal-600 hover:bg-teal-500 text-white font-bold py-2.5 rounded-lg text-xs shadow">+ Save Supplier to Directory</button>
+                        </div>
+
+                        <div>
+                            <div class="flex items-center justify-between mb-2">
+                                <h4 class="text-sm font-bold text-gray-300 uppercase">Supplier Directory & One-Click Restock</h4>
+                                <span id="supplier-count-badge" class="text-xs text-teal-400 font-semibold">0 Suppliers</span>
+                            </div>
+                            <div id="admin-suppliers-list" class="space-y-3 max-h-96 overflow-y-auto pr-1"></div>
+                        </div>
+                    </div>
+
+                    <!-- TAB 3: DAILY RIDER DISPATCH & RECONCILIATION -->
                     <div id="adm-view-dispatch" class="hidden space-y-6">
                         <div class="bg-navy-900 p-4 rounded-xl border border-navy-700 space-y-3">
                             <div class="flex items-center justify-between">
@@ -409,7 +462,7 @@
                         </div>
                     </div>
 
-                    <!-- TAB 3: UNIFIED STAFF ONBOARDING & YEAR-END RIDER AWARDS -->
+                    <!-- TAB 4: UNIFIED STAFF ONBOARDING & YEAR-END RIDER AWARDS -->
                     <div id="adm-view-staff" class="hidden space-y-6">
                         <div class="bg-navy-900 p-4 rounded-xl border border-navy-700 space-y-3">
                             <h4 class="text-sm font-bold text-teal-400 uppercase">Onboard New Employee (Shop Staff / Sales Rider)</h4>
@@ -492,7 +545,7 @@
                         </div>
                     </div>
 
-                    <!-- TAB 4: MONTHLY PAYROLL & BONUSES -->
+                    <!-- TAB 5: MONTHLY PAYROLL & BONUSES -->
                     <div id="adm-view-payroll" class="hidden space-y-5">
                         <div class="bg-navy-900 p-4 rounded-xl border border-navy-700 flex flex-wrap items-center justify-between gap-3">
                             <div>
@@ -668,6 +721,12 @@
             return /^https?:\/\//i.test(trimmed) ? trimmed : '';
         }
 
+        function formatSupplierWhatsApp(phone) {
+            let clean = String(phone || '').replace(/\D/g, '');
+            if (clean.startsWith('0') && clean.length === 10) clean = '233' + clean.slice(1);
+            return clean;
+        }
+
         let deferredPrompt;
         window.addEventListener('beforeinstallprompt', (e) => {
             e.preventDefault();
@@ -716,6 +775,7 @@
 
         let products = normalizeProducts(fallbackProducts);
         let orders = [];
+        let suppliers = [];
         let employees = [];
         let riderLogs = [];
         let payrollRecords = {};
@@ -732,6 +792,10 @@
             try {
                 const o = JSON.parse(localStorage.getItem('fwv_orders'));
                 if (Array.isArray(o)) orders = o;
+            } catch(e) {}
+            try {
+                const s = JSON.parse(localStorage.getItem('fwv_suppliers'));
+                if (Array.isArray(s)) suppliers = s;
             } catch(e) {}
             try {
                 const emp = JSON.parse(localStorage.getItem('fwv_employees'));
@@ -798,6 +862,9 @@
                             if (Array.isArray(data.record.orders)) {
                                 orders = data.record.orders;
                             }
+                            if (Array.isArray(data.record.suppliers)) {
+                                suppliers = data.record.suppliers;
+                            }
                             if (Array.isArray(data.record.employees)) {
                                 employees = data.record.employees;
                             }
@@ -810,6 +877,7 @@
                         }
                         localStorage.setItem('fwv_products', JSON.stringify(products));
                         localStorage.setItem('fwv_orders', JSON.stringify(orders));
+                        localStorage.setItem('fwv_suppliers', JSON.stringify(suppliers));
                         localStorage.setItem('fwv_employees', JSON.stringify(employees));
                         localStorage.setItem('fwv_rider_logs', JSON.stringify(riderLogs));
                         localStorage.setItem('fwv_payroll', JSON.stringify(payrollRecords));
@@ -818,6 +886,7 @@
                         if (!document.getElementById('admin-panel-content').classList.contains('hidden')) {
                             renderSalesAndOrders();
                             renderAdminList();
+                            renderSuppliersList();
                             renderDispatchUI();
                             renderStaffAndLeaderboard();
                             renderPayrollSheet();
@@ -830,6 +899,7 @@
         async function syncProductsToCloud() {
             localStorage.setItem('fwv_products', JSON.stringify(products));
             localStorage.setItem('fwv_orders', JSON.stringify(orders));
+            localStorage.setItem('fwv_suppliers', JSON.stringify(suppliers));
             localStorage.setItem('fwv_employees', JSON.stringify(employees));
             localStorage.setItem('fwv_rider_logs', JSON.stringify(riderLogs));
             localStorage.setItem('fwv_payroll', JSON.stringify(payrollRecords));
@@ -838,7 +908,7 @@
             if (status) status.innerText = 'Syncing cloud data...';
             try {
                 const ridersSubset = employees.filter(e => e.role === 'Sales Rider');
-                const payload = { products, orders, employees, riders: ridersSubset, riderLogs, payrollRecords };
+                const payload = { products, orders, suppliers, employees, riders: ridersSubset, riderLogs, payrollRecords };
 
                 await fetch(`https://api.jsonbin.io/v3/b/${JSONBIN_BIN_ID}`, {
                     method: 'PUT',
@@ -1054,7 +1124,6 @@
             const subtotal = cart.reduce((s, i) => s + (Number(i.price) * i.quantity), 0);
             const grandTotal = subtotal + fee;
 
-            // Pull latest cloud state first so we don't overwrite concurrent POS sales
             await fetchCloudProducts();
 
             cart.forEach(item => {
@@ -1119,6 +1188,7 @@
                 document.getElementById('admin-passcode').value = '';
                 renderSalesAndOrders();
                 renderAdminList();
+                renderSuppliersList();
                 renderDispatchUI();
                 renderStaffAndLeaderboard();
                 renderPayrollSheet();
@@ -1131,7 +1201,7 @@
         }
 
         function switchAdminTab(tabName) {
-            ['sales', 'inventory', 'dispatch', 'staff', 'payroll'].forEach(t => {
+            ['sales', 'inventory', 'suppliers', 'dispatch', 'staff', 'payroll'].forEach(t => {
                 const btn = document.getElementById(`adm-tab-${t}`);
                 const view = document.getElementById(`adm-view-${t}`);
                 if (t === tabName) {
@@ -1143,9 +1213,135 @@
                 }
             });
             if (tabName === 'sales') renderSalesAndOrders();
+            if (tabName === 'suppliers') renderSuppliersList();
             if (tabName === 'dispatch') renderDispatchUI();
             if (tabName === 'staff') renderStaffAndLeaderboard();
             if (tabName === 'payroll') renderPayrollSheet();
+        }
+
+        // ================= SUPPLIERS & ONE-CLICK REQUESTS =================
+        async function addNewSupplier() {
+            const name = document.getElementById('sup-name').value.trim();
+            const contact = document.getElementById('sup-contact').value.trim();
+            const category = document.getElementById('sup-category').value;
+            const phone = document.getElementById('sup-phone').value.trim();
+            const email = document.getElementById('sup-email').value.trim();
+            const notes = document.getElementById('sup-notes').value.trim();
+
+            if (!name) { alert('Please enter a supplier name.'); return; }
+            if (!phone && !email) { alert('Enter at least a WhatsApp/phone number or email address.'); return; }
+
+            await fetchCloudProducts();
+            suppliers.unshift({
+                id: 'sup_' + Date.now(),
+                name,
+                contact,
+                category,
+                phone,
+                email,
+                notes,
+                createdAt: Date.now()
+            });
+
+            await syncProductsToCloud();
+            ['sup-name', 'sup-contact', 'sup-phone', 'sup-email', 'sup-notes'].forEach(id => {
+                document.getElementById(id).value = '';
+            });
+            renderSuppliersList();
+        }
+
+        async function deleteSupplier(id) {
+            if (!confirm('Remove this supplier?')) return;
+            suppliers = suppliers.filter(s => s.id !== id);
+            await syncProductsToCloud();
+            renderSuppliersList();
+        }
+
+        function renderSuppliersList() {
+            const list = document.getElementById('admin-suppliers-list');
+            const badge = document.getElementById('supplier-count-badge');
+            if (!list) return;
+
+            if (badge) badge.innerText = `${suppliers.length} Supplier${suppliers.length === 1 ? '' : 's'}`;
+
+            if (suppliers.length === 0) {
+                list.innerHTML = `<div class="text-center py-7 text-gray-400 text-xs bg-navy-900/60 rounded-xl border border-navy-800">No suppliers added yet. Add a supplier above to send 1-click WhatsApp or Email restock requests.</div>`;
+                return;
+            }
+
+            list.innerHTML = suppliers.map(sup => {
+                const safeId = escapeHtml(sup.id);
+                const matchingProducts = sup.category && sup.category !== 'all'
+                    ? products.filter(p => p.category === sup.category)
+                    : products;
+                const prodOptions = (matchingProducts.length > 0 ? matchingProducts : products).map(p =>
+                    `<option value="${escapeHtml(p.id)}">${escapeHtml(p.name)} (Stock: ${p.stockQty} ${escapeHtml(p.unit)})</option>`
+                ).join('');
+
+                const hasWa = Boolean(formatSupplierWhatsApp(sup.phone));
+                const hasEmail = Boolean(sup.email && sup.email.includes('@'));
+
+                return `
+                    <div class="bg-navy-900 p-4 rounded-xl border border-navy-700 space-y-3 text-xs">
+                        <div class="flex flex-wrap justify-between items-start gap-2">
+                            <div>
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <span class="font-bold text-white text-sm">${escapeHtml(sup.name)}</span>
+                                    <span class="text-[10px] uppercase bg-teal-500/20 text-teal-300 px-2 py-0.5 rounded border border-teal-500/30">${escapeHtml(sup.category || 'all')}</span>
+                                </div>
+                                <p class="text-[11px] text-gray-400 mt-1">
+                                    ${sup.contact ? `👤 ${escapeHtml(sup.contact)} • ` : ''}
+                                    ${sup.phone ? `📞 ${escapeHtml(sup.phone)}` : ''}
+                                    ${sup.email ? ` • ✉️ ${escapeHtml(sup.email)}` : ''}
+                                </p>
+                                ${sup.notes ? `<p class="text-[11px] text-amber-300/90 mt-0.5">${escapeHtml(sup.notes)}</p>` : ''}
+                            </div>
+                            <button onclick="deleteSupplier('${safeId}')" class="text-rose-400 hover:underline text-[11px]">Delete</button>
+                        </div>
+
+                        <div class="bg-navy-950/80 p-3 rounded-xl border border-navy-800 grid grid-cols-1 sm:grid-cols-12 gap-2 items-end">
+                            <div class="sm:col-span-5">
+                                <label class="text-[9px] text-gray-400 uppercase block mb-1">Item to Restock</label>
+                                <select id="sup-prod-${safeId}" class="w-full bg-navy-800 border border-navy-600 rounded-lg px-2.5 py-2 text-xs text-white">${prodOptions}</select>
+                            </div>
+                            <div class="sm:col-span-2">
+                                <label class="text-[9px] text-gray-400 uppercase block mb-1">Qty</label>
+                                <input type="number" id="sup-qty-${safeId}" min="1" value="20" class="w-full bg-navy-800 border border-navy-600 rounded-lg px-2.5 py-2 text-xs text-white font-bold">
+                            </div>
+                            <div class="sm:col-span-5 grid grid-cols-2 gap-2">
+                                <button onclick="sendSupplyRequest('${safeId}', 'whatsapp')" ${hasWa ? '' : 'disabled'} class="py-2 px-2.5 rounded-lg font-bold text-[11px] flex items-center justify-center gap-1 transition ${hasWa ? 'bg-emerald-600 hover:bg-emerald-500 text-white shadow' : 'bg-navy-800 text-gray-500 cursor-not-allowed border border-navy-700'}">
+                                    <span>📲</span><span>WhatsApp</span>
+                                </button>
+                                <button onclick="sendSupplyRequest('${safeId}', 'email')" ${hasEmail ? '' : 'disabled'} class="py-2 px-2.5 rounded-lg font-bold text-[11px] flex items-center justify-center gap-1 transition ${hasEmail ? 'bg-teal-600 hover:bg-teal-500 text-white shadow' : 'bg-navy-800 text-gray-500 cursor-not-allowed border border-navy-700'}">
+                                    <span>✉️</span><span>Email</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function sendSupplyRequest(supplierId, channel) {
+            const sup = suppliers.find(s => s.id === supplierId);
+            if (!sup) return;
+
+            const prodId = document.getElementById(`sup-prod-${supplierId}`)?.value;
+            const qty = parseFloat(document.getElementById(`sup-qty-${supplierId}`)?.value) || 1;
+            const prod = products.find(p => p.id === prodId) || { name: 'General Stock', stockQty: 0, unit: 'units' };
+
+            const reqCode = 'SR-' + Math.floor(1000 + Math.random() * 9000);
+            const subject = `Supply Request (${reqCode}) - Focused Wise Ventures`;
+            const body = `Hello ${sup.contact || sup.name},\n\nFocused Wise Ventures would like to request a supply restock:\n- Request ID: ${reqCode}\n- Item: ${prod.name}\n- Current Stock: ${prod.stockQty} ${prod.unit}\n- Requested Qty: ${qty} ${prod.unit}\n- Location: Gbetsiley / Accra Branch\n\nPlease confirm availability, unit price, and delivery timeline. Thank you.`;
+
+            if (channel === 'whatsapp') {
+                const cleanPhone = formatSupplierWhatsApp(sup.phone);
+                if (!cleanPhone) { alert('No valid WhatsApp/phone number for this supplier.'); return; }
+                window.open(`https://wa.me/${cleanPhone}?text=${encodeURIComponent(body)}`, '_blank', 'noopener,noreferrer');
+            } else {
+                if (!sup.email) { alert('No email address saved for this supplier.'); return; }
+                window.location.href = `mailto:${encodeURIComponent(sup.email)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+            }
         }
 
         // ================= SALES & ORDERS MONITOR (MULTI-LAPTOP) =================
@@ -1249,6 +1445,7 @@
             await syncProductsToCloud();
             renderCatalog();
             renderAdminList();
+            renderSuppliersList();
             renderDispatchUI();
             document.getElementById('new-prod-name').value = '';
             document.getElementById('new-prod-price').value = '';
@@ -1295,6 +1492,7 @@
                 await syncProductsToCloud();
                 renderCatalog();
                 renderAdminList();
+                renderSuppliersList();
                 renderDispatchUI();
             }
         }
@@ -1305,6 +1503,7 @@
                 await syncProductsToCloud();
                 renderCatalog();
                 renderAdminList();
+                renderSuppliersList();
                 renderDispatchUI();
             }
         }
@@ -1552,7 +1751,7 @@
 
             populateEvalYearDropdown();
             await syncProductsToCloud();
-            renderCatalog(); renderAdminList(); renderDispatchUI();
+            renderCatalog(); renderAdminList(); renderSuppliersList(); renderDispatchUI();
             document.getElementById('disp-qty').value = '';
             updateDispatchPreview();
         }
@@ -1571,7 +1770,7 @@
             }
             log.qtyReturned = retQty; log.cashSubmitted = cashIn; log.status = 'reconciled'; log.reconciledAt = Date.now();
             await syncProductsToCloud();
-            renderCatalog(); renderAdminList(); renderDispatchUI(); renderStaffAndLeaderboard(); renderPayrollSheet();
+            renderCatalog(); renderAdminList(); renderSuppliersList(); renderDispatchUI(); renderStaffAndLeaderboard(); renderPayrollSheet();
         }
 
         // ================= MONTHLY PAYROLL =================
