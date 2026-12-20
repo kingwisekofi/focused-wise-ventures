@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Focused Wise Ventures | Innovate. Strategize. Thrive.</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
     <script>
         tailwind.config = {
             theme: {
@@ -305,6 +306,7 @@
                     <div class="flex flex-wrap items-center justify-between gap-2 border-b border-navy-700 pb-3">
                         <div class="flex flex-wrap gap-2">
                             <button onclick="switchAdminTab('sales')" id="adm-tab-sales" class="px-3.5 py-2 rounded-lg text-xs font-bold bg-teal-500 text-navy-950 shadow">🧾 Sales & Orders</button>
+                            <button onclick="switchAdminTab('analytics')" id="adm-tab-analytics" class="px-3.5 py-2 rounded-lg text-xs font-bold bg-navy-900 text-gray-300 border border-navy-700 hover:border-teal-500/50">📈 Analytics & Charts</button>
                             <button onclick="switchAdminTab('inventory')" id="adm-tab-inventory" class="px-3.5 py-2 rounded-lg text-xs font-bold bg-navy-900 text-gray-300 border border-navy-700 hover:border-teal-500/50">📦 Store Inventory</button>
                             <button onclick="switchAdminTab('suppliers')" id="adm-tab-suppliers" class="px-3.5 py-2 rounded-lg text-xs font-bold bg-navy-900 text-gray-300 border border-navy-700 hover:border-teal-500/50">🏭 Suppliers</button>
                             <button onclick="switchAdminTab('dispatch')" id="adm-tab-dispatch" class="px-3.5 py-2 rounded-lg text-xs font-bold bg-navy-900 text-gray-300 border border-navy-700 hover:border-teal-500/50">🏍️ Daily Rider Dispatch</button>
@@ -349,6 +351,80 @@
                         </div>
 
                         <div id="admin-orders-list" class="space-y-3 max-h-96 overflow-y-auto pr-1"></div>
+                    </div>
+
+                    <!-- TAB 0B: SALES ANALYTICS & CHARTS -->
+                    <div id="adm-view-analytics" class="hidden space-y-5">
+                        <div class="bg-navy-900 p-4 rounded-xl border border-navy-700 flex flex-wrap items-center justify-between gap-3">
+                            <div>
+                                <h4 class="text-sm font-bold text-teal-400 uppercase">Sales Performance & Trend Charts</h4>
+                                <p class="text-[11px] text-gray-400">Tracks top products, best days of the week, peak months, and time-of-day periods.</p>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-2 text-xs">
+                                <select id="analytics-channel" onchange="renderSalesAnalytics()" class="bg-navy-800 border border-navy-600 rounded-lg px-2.5 py-1.5 text-white font-semibold">
+                                    <option value="all">All Channels</option>
+                                    <option value="POS">🧾 POS Only</option>
+                                    <option value="Online">🌐 Online Only</option>
+                                </select>
+                                <select id="analytics-year" onchange="renderSalesAnalytics()" class="bg-navy-800 border border-navy-600 rounded-lg px-2.5 py-1.5 text-white font-bold"></select>
+                                <label class="flex items-center gap-1.5 bg-navy-800 border border-navy-600 rounded-lg px-2.5 py-1.5 text-gray-200 cursor-pointer">
+                                    <input type="checkbox" id="analytics-include-riders" onchange="renderSalesAnalytics()" class="accent-teal-400">
+                                    <span>Include Riders</span>
+                                </label>
+                                <button onclick="exportAnalyticsCSV()" class="bg-teal-600 hover:bg-teal-500 text-white font-bold px-3 py-1.5 rounded-lg">⬇ CSV</button>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+                            <div class="bg-navy-900 p-3 rounded-xl border border-navy-700">
+                                <span class="text-gray-400 block">Top Product</span>
+                                <strong id="ana-best-product" class="text-teal-400 text-sm font-extrabold block truncate">—</strong>
+                                <span id="ana-best-product-sub" class="text-[10px] text-gray-400">GH₵ 0.00</span>
+                            </div>
+                            <div class="bg-navy-900 p-3 rounded-xl border border-navy-700">
+                                <span class="text-gray-400 block">Best Day of Week</span>
+                                <strong id="ana-best-day" class="text-emerald-400 text-sm font-extrabold block">—</strong>
+                                <span id="ana-best-day-sub" class="text-[10px] text-gray-400">GH₵ 0.00</span>
+                            </div>
+                            <div class="bg-navy-900 p-3 rounded-xl border border-navy-700">
+                                <span class="text-gray-400 block">Best Month</span>
+                                <strong id="ana-best-month" class="text-amber-400 text-sm font-extrabold block">—</strong>
+                                <span id="ana-best-month-sub" class="text-[10px] text-gray-400">GH₵ 0.00</span>
+                            </div>
+                            <div class="bg-navy-900 p-3 rounded-xl border border-navy-700">
+                                <span class="text-gray-400 block">Peak Period</span>
+                                <strong id="ana-best-period" class="text-white text-sm font-extrabold block">—</strong>
+                                <span id="ana-best-period-sub" class="text-[10px] text-gray-400">GH₵ 0.00</span>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                            <div class="bg-navy-900 p-4 rounded-xl border border-navy-700">
+                                <div class="flex items-center justify-between mb-2">
+                                    <h5 class="text-xs font-bold text-white uppercase">Top Products by Sales</h5>
+                                    <select id="ana-product-metric" onchange="renderSalesAnalytics()" class="bg-navy-800 border border-navy-600 rounded px-2 py-1 text-[10px] text-teal-400 font-bold">
+                                        <option value="revenue">Revenue (GH₵)</option>
+                                        <option value="qty">Units Sold</option>
+                                    </select>
+                                </div>
+                                <div class="h-60"><canvas id="chart-top-products"></canvas></div>
+                            </div>
+
+                            <div class="bg-navy-900 p-4 rounded-xl border border-navy-700">
+                                <h5 class="text-xs font-bold text-white uppercase mb-2">Sales by Period (Time of Day)</h5>
+                                <div class="h-60"><canvas id="chart-period-sales"></canvas></div>
+                            </div>
+
+                            <div class="bg-navy-900 p-4 rounded-xl border border-navy-700">
+                                <h5 class="text-xs font-bold text-white uppercase mb-2">Sales by Day of Week</h5>
+                                <div class="h-60"><canvas id="chart-dow-sales"></canvas></div>
+                            </div>
+
+                            <div class="bg-navy-900 p-4 rounded-xl border border-navy-700">
+                                <h5 class="text-xs font-bold text-white uppercase mb-2">Sales by Month</h5>
+                                <div class="h-60"><canvas id="chart-month-sales"></canvas></div>
+                            </div>
+                        </div>
                     </div>
 
                     <!-- TAB 1: STORE INVENTORY -->
@@ -891,6 +967,7 @@
                             renderDispatchUI();
                             renderStaffAndLeaderboard();
                             renderPayrollSheet();
+                            renderSalesAnalytics();
                         }
                     }
                 }
@@ -1188,6 +1265,7 @@
                 document.getElementById('admin-lock-btn').classList.remove('hidden');
                 document.getElementById('admin-passcode').value = '';
                 renderSalesAndOrders();
+                renderSalesAnalytics();
                 renderAdminList();
                 renderSuppliersList();
                 renderDispatchUI();
@@ -1202,7 +1280,7 @@
         }
 
         function switchAdminTab(tabName) {
-            ['sales', 'inventory', 'suppliers', 'dispatch', 'staff', 'payroll'].forEach(t => {
+            ['sales', 'analytics', 'inventory', 'suppliers', 'dispatch', 'staff', 'payroll'].forEach(t => {
                 const btn = document.getElementById(`adm-tab-${t}`);
                 const view = document.getElementById(`adm-view-${t}`);
                 if (t === tabName) {
@@ -1214,6 +1292,7 @@
                 }
             });
             if (tabName === 'sales') renderSalesAndOrders();
+            if (tabName === 'analytics') renderSalesAnalytics();
             if (tabName === 'suppliers') renderSuppliersList();
             if (tabName === 'dispatch') renderDispatchUI();
             if (tabName === 'staff') renderStaffAndLeaderboard();
@@ -2056,6 +2135,220 @@
 
             let slip = `*FOCUSED WISE VENTURES - PAYSLIP (${monthStr})*\n👤 *Employee:* ${emp.name}\n💼 *Role:* ${emp.role}\n\n➕ *Base Salary:* GH₵ ${base.toFixed(2)}\n➕ *Allowance:* GH₵ ${allow.toFixed(2)}\n🏆 *Bonus:* GH₵ ${bonus.toFixed(2)}\n➖ *Deductions:* GH₵ ${deduct.toFixed(2)}\n\n💰 *NET PAYABLE:* GH₵ ${netPay.toFixed(2)}\n📌 *Status:* ${status}` + (note ? `\n📝 *Note:* ${note}` : '');
             window.open(`https://wa.me/${cleanPhone}?text=${encodeURIComponent(slip)}`, '_blank', 'noopener,noreferrer');
+        }
+
+        // ================= SALES ANALYTICS & CHARTS =================
+        let salesCharts = {};
+
+        function getOrderTimestamp(o) {
+            if (typeof o.createdAt === 'number' && o.createdAt > 0) return new Date(o.createdAt);
+            if (o.date) {
+                const parsed = new Date(`${o.date}T12:00:00`);
+                if (!isNaN(parsed)) return parsed;
+            }
+            return new Date();
+        }
+
+        function getTimePeriodLabel(hour) {
+            if (hour >= 5 && hour < 12) return 'Morning (5am–12pm)';
+            if (hour >= 12 && hour < 17) return 'Afternoon (12pm–5pm)';
+            if (hour >= 17 && hour < 21) return 'Evening (5pm–9pm)';
+            return 'Night (9pm–5am)';
+        }
+
+        function populateAnalyticsYearDropdown() {
+            const sel = document.getElementById('analytics-year');
+            if (!sel) return;
+            const currentYear = new Date().getFullYear();
+            const years = new Set([currentYear]);
+            orders.forEach(o => {
+                const d = getOrderTimestamp(o);
+                if (!isNaN(d)) years.add(d.getFullYear());
+            });
+            const prev = sel.value;
+            const sorted = Array.from(years).sort((a, b) => b - a);
+            sel.innerHTML = `<option value="all">All Years</option>` + sorted.map(y => `<option value="${y}">${y}</option>`).join('');
+            if (prev && (prev === 'all' || years.has(Number(prev)))) sel.value = prev;
+            else sel.value = String(currentYear);
+        }
+
+        function buildAnalyticsDataset() {
+            populateAnalyticsYearDropdown();
+            const channel = document.getElementById('analytics-channel')?.value || 'all';
+            const yearVal = document.getElementById('analytics-year')?.value || 'all';
+            const includeRiders = Boolean(document.getElementById('analytics-include-riders')?.checked);
+            const metric = document.getElementById('ana-product-metric')?.value || 'revenue';
+
+            const productMap = {};
+            const dowTotals = [0, 0, 0, 0, 0, 0, 0];
+            const monthTotals = Array(12).fill(0);
+            const periodOrder = ['Morning (5am–12pm)', 'Afternoon (12pm–5pm)', 'Evening (5pm–9pm)', 'Night (9pm–5am)'];
+            const periodTotals = { [periodOrder[0]]: 0, [periodOrder[1]]: 0, [periodOrder[2]]: 0, [periodOrder[3]]: 0 };
+
+            orders.forEach(o => {
+                if (o.status === 'Cancelled') return;
+                const ch = o.channel || 'Online';
+                if (channel !== 'all' && ch !== channel) return;
+                const dt = getOrderTimestamp(o);
+                if (yearVal !== 'all' && dt.getFullYear() !== Number(yearVal)) return;
+
+                const total = Number(o.total) || 0;
+                dowTotals[dt.getDay()] += total;
+                monthTotals[dt.getMonth()] += total;
+                const period = getTimePeriodLabel(dt.getHours());
+                periodTotals[period] += total;
+
+                (o.items || []).forEach(it => {
+                    const name = it.name || 'Item';
+                    if (!productMap[name]) productMap[name] = { revenue: 0, qty: 0 };
+                    const qty = Number(it.qty) || 0;
+                    const rev = qty * (Number(it.price) || 0);
+                    productMap[name].qty += qty;
+                    productMap[name].revenue += rev;
+                });
+            });
+
+            if (includeRiders && channel !== 'Online') {
+                riderLogs.filter(l => l.status === 'reconciled').forEach(l => {
+                    const dt = l.reconciledAt ? new Date(l.reconciledAt) : (l.date ? new Date(`${l.date}T14:00:00`) : new Date());
+                    if (yearVal !== 'all' && dt.getFullYear() !== Number(yearVal)) return;
+                    const cash = Number(l.cashSubmitted) || 0;
+                    const soldQty = Math.max(0, (Number(l.qtyDispatched) || 0) - (Number(l.qtyReturned) || 0));
+                    dowTotals[dt.getDay()] += cash;
+                    monthTotals[dt.getMonth()] += cash;
+                    periodTotals[getTimePeriodLabel(dt.getHours())] += cash;
+                    const name = `${l.productName || 'Rider Goods'} (Rider)`;
+                    if (!productMap[name]) productMap[name] = { revenue: 0, qty: 0 };
+                    productMap[name].revenue += cash;
+                    productMap[name].qty += soldQty;
+                });
+            }
+
+            const topProducts = Object.entries(productMap)
+                .map(([name, v]) => ({ name, revenue: v.revenue, qty: v.qty }))
+                .sort((a, b) => b[metric] - a[metric])
+                .slice(0, 7);
+
+            const dowLabels = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+            const monthLabels = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+            return { topProducts, metric, dowLabels, dowTotals, monthLabels, monthTotals, periodOrder, periodTotals };
+        }
+
+        function upsertChart(key, canvasId, config) {
+            const canvas = document.getElementById(canvasId);
+            if (!canvas || typeof Chart === 'undefined') return;
+            if (salesCharts[key]) salesCharts[key].destroy();
+            salesCharts[key] = new Chart(canvas.getContext('2d'), config);
+        }
+
+        function renderSalesAnalytics() {
+            const canvasCheck = document.getElementById('adm-view-analytics');
+            if (!canvasCheck) return;
+
+            const data = buildAnalyticsDataset();
+
+            // Summary KPIs
+            const bestProd = data.topProducts[0];
+            document.getElementById('ana-best-product').innerText = bestProd ? bestProd.name : 'No sales yet';
+            document.getElementById('ana-best-product-sub').innerText = bestProd
+                ? (data.metric === 'qty' ? `${bestProd.qty} units (GH₵ ${bestProd.revenue.toFixed(2)})` : `GH₵ ${bestProd.revenue.toFixed(2)} (${bestProd.qty} units)`)
+                : 'GH₵ 0.00';
+
+            let bestDowIdx = 0;
+            data.dowTotals.forEach((v, i) => { if (v > data.dowTotals[bestDowIdx]) bestDowIdx = i; });
+            document.getElementById('ana-best-day').innerText = data.dowTotals[bestDowIdx] > 0 ? data.dowLabels[bestDowIdx] : 'No sales yet';
+            document.getElementById('ana-best-day-sub').innerText = `GH₵ ${data.dowTotals[bestDowIdx].toFixed(2)}`;
+
+            let bestMonthIdx = 0;
+            data.monthTotals.forEach((v, i) => { if (v > data.monthTotals[bestMonthIdx]) bestMonthIdx = i; });
+            document.getElementById('ana-best-month').innerText = data.monthTotals[bestMonthIdx] > 0 ? data.monthLabels[bestMonthIdx] : 'No sales yet';
+            document.getElementById('ana-best-month-sub').innerText = `GH₵ ${data.monthTotals[bestMonthIdx].toFixed(2)}`;
+
+            let bestPeriod = data.periodOrder[0];
+            data.periodOrder.forEach(p => { if (data.periodTotals[p] > data.periodTotals[bestPeriod]) bestPeriod = p; });
+            document.getElementById('ana-best-period').innerText = data.periodTotals[bestPeriod] > 0 ? bestPeriod : 'No sales yet';
+            document.getElementById('ana-best-period-sub').innerText = `GH₵ ${data.periodTotals[bestPeriod].toFixed(2)}`;
+
+            const commonOpts = {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    x: { ticks: { color: '#cbd5e1', font: { size: 10 } }, grid: { color: 'rgba(148,163,184,0.12)' } },
+                    y: { ticks: { color: '#cbd5e1', font: { size: 10 } }, grid: { color: 'rgba(148,163,184,0.12)' } }
+                }
+            };
+
+            upsertChart('topProducts', 'chart-top-products', {
+                type: 'bar',
+                data: {
+                    labels: data.topProducts.map(p => p.name),
+                    datasets: [{ data: data.topProducts.map(p => p[data.metric]), backgroundColor: '#2DD4BF', borderRadius: 6 }]
+                },
+                options: { ...commonOpts, indexAxis: 'y' }
+            });
+
+            upsertChart('period', 'chart-period-sales', {
+                type: 'doughnut',
+                data: {
+                    labels: data.periodOrder,
+                    datasets: [{
+                        data: data.periodOrder.map(p => data.periodTotals[p]),
+                        backgroundColor: ['#2DD4BF', '#10B981', '#F59E0B', '#6366F1'],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { position: 'bottom', labels: { color: '#e2e8f0', font: { size: 10 } } } }
+                }
+            });
+
+            upsertChart('dow', 'chart-dow-sales', {
+                type: 'bar',
+                data: {
+                    labels: data.dowLabels,
+                    datasets: [{ data: data.dowTotals, backgroundColor: '#10B981', borderRadius: 6 }]
+                },
+                options: commonOpts
+            });
+
+            upsertChart('month', 'chart-month-sales', {
+                type: 'line',
+                data: {
+                    labels: data.monthLabels,
+                    datasets: [{
+                        data: data.monthTotals,
+                        borderColor: '#F59E0B',
+                        backgroundColor: 'rgba(245,158,11,0.18)',
+                        fill: true,
+                        tension: 0.35,
+                        pointRadius: 3
+                    }]
+                },
+                options: commonOpts
+            });
+        }
+
+        function exportAnalyticsCSV() {
+            const data = buildAnalyticsDataset();
+            const rows = [
+                ['Section', 'Label', 'Units Sold', 'Revenue (GHS)'],
+                ...data.topProducts.map(p => ['Top Product', p.name, p.qty, p.revenue.toFixed(2)]),
+                ...data.dowLabels.map((d, i) => ['Day of Week', d, '', data.dowTotals[i].toFixed(2)]),
+                ...data.monthLabels.map((m, i) => ['Month', m, '', data.monthTotals[i].toFixed(2)]),
+                ...data.periodOrder.map(p => ['Time Period', p, '', data.periodTotals[p].toFixed(2)])
+            ];
+            const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `fwv-sales-analytics-${new Date().toISOString().slice(0, 10)}.csv`;
+            a.click();
+            URL.revokeObjectURL(url);
         }
     </script>
 </body>
