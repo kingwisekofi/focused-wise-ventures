@@ -301,7 +301,7 @@
         <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"/></svg>
     </a>
 
-    <!-- Admin Modal -->
+    <!-- Admin / Salesperson Modal -->
     <div id="admin-modal" class="fixed inset-0 z-50 overflow-y-auto hidden">
         <div class="fixed inset-0 bg-black/80 backdrop-blur-sm" onclick="toggleAdminModal()"></div>
         <div class="flex items-center justify-center min-h-screen p-4 relative z-10">
@@ -320,9 +320,18 @@
                     </div>
                 </div>
 
+                <!-- Role-Based Login Screen -->
                 <div id="admin-auth-container" class="space-y-4">
-                    <input type="password" id="admin-passcode" onkeyup="if(event.key==='Enter') verifyAdmin()" placeholder="Enter passcode" class="w-full bg-navy-900 border border-navy-600 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-teal-500">
-                    <button onclick="verifyAdmin()" class="w-full bg-teal-600 hover:bg-teal-500 text-white font-bold py-3 rounded-xl shadow-lg">Unlock Admin Dashboard</button>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button type="button" id="login-mode-admin" onclick="setLoginMode('admin')" class="py-2 rounded-xl text-xs font-bold bg-teal-500 text-navy-950 transition">Admin Login</button>
+                        <button type="button" id="login-mode-sales" onclick="setLoginMode('sales')" class="py-2 rounded-xl text-xs font-bold bg-navy-900 text-gray-300 border border-navy-700 transition">Salesperson / Shopkeeper</button>
+                    </div>
+                    <div id="sales-name-wrap" class="hidden">
+                        <input type="text" id="salesperson-name-input" placeholder="Your Name (e.g. Ama)" class="w-full bg-navy-900 border border-navy-600 rounded-xl px-4 py-3 text-white text-sm focus:outline-none focus:border-teal-500">
+                    </div>
+                    <input type="password" id="admin-passcode" onkeyup="if(event.key==='Enter') verifyAdmin()" placeholder="Enter admin passcode" class="w-full bg-navy-900 border border-navy-600 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-teal-500">
+                    <button onclick="verifyAdmin()" id="login-submit-btn" class="w-full bg-teal-600 hover:bg-teal-500 text-white font-bold py-3 rounded-xl shadow-lg">Unlock Admin Dashboard</button>
+                    <p class="text-[11px] text-gray-400 text-center">Default Salesperson PIN: <span class="text-teal-400 font-mono">1234</span></p>
                 </div>
 
                 <div id="admin-panel-content" class="hidden space-y-5">
@@ -359,6 +368,52 @@
                             <div class="bg-navy-900 p-3 rounded-xl border border-navy-700">
                                 <span class="text-gray-400 block">Total Units Sold</span>
                                 <strong id="sales-kpi-units" class="text-white text-base font-extrabold">0 items</strong>
+                            </div>
+                        </div>
+
+                        <!-- Quick Walk-In Sale & Cash Change Calculator -->
+                        <div class="bg-navy-900 p-4 rounded-xl border border-teal-500/30 space-y-3">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <h4 class="text-xs font-bold text-teal-400 uppercase">💵 Quick Walk-In Sale &amp; Cash Change Calculator</h4>
+                                <span id="walkin-attendant-badge" class="text-[10px] text-teal-300 font-semibold"></span>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 text-xs items-end">
+                                <div class="sm:col-span-5">
+                                    <label class="text-[10px] text-gray-400 uppercase block mb-1">Product</label>
+                                    <select id="walkin-prod" onchange="updateWalkinTotal()" class="w-full bg-navy-800 border border-navy-600 rounded-lg px-2.5 py-2 text-white"></select>
+                                </div>
+                                <div class="sm:col-span-2">
+                                    <label class="text-[10px] text-gray-400 uppercase block mb-1">Qty</label>
+                                    <input type="number" id="walkin-qty" min="1" value="1" oninput="updateWalkinTotal()" class="w-full bg-navy-800 border border-navy-600 rounded-lg px-2.5 py-2 text-white font-bold">
+                                </div>
+                                <div class="sm:col-span-2">
+                                    <label class="text-[10px] text-gray-400 uppercase block mb-1">Sale Total (GH₵)</label>
+                                    <input type="number" step="0.01" id="walkin-total" oninput="calcWalkinChange()" class="w-full bg-navy-800 border border-navy-600 rounded-lg px-2.5 py-2 text-amber-400 font-bold">
+                                </div>
+                                <div class="sm:col-span-3">
+                                    <label class="text-[10px] text-gray-400 uppercase block mb-1">Cash Received (GH₵)</label>
+                                    <input type="number" step="0.01" id="walkin-cash-paid" oninput="calcWalkinChange()" placeholder="e.g. 100" class="w-full bg-navy-800 border border-teal-500/50 rounded-lg px-2.5 py-2 text-white font-bold focus:outline-none focus:border-teal-400">
+                                </div>
+                            </div>
+                            <div class="flex flex-wrap items-center justify-between gap-2 bg-navy-950 p-3 rounded-xl border border-navy-800">
+                                <div class="flex flex-wrap gap-1.5">
+                                    <button type="button" onclick="setWalkinCash('exact')" class="text-[10px] bg-navy-800 hover:bg-navy-700 border border-navy-600 text-gray-200 px-2.5 py-1 rounded font-semibold">Exact</button>
+                                    <button type="button" onclick="setWalkinCash(50)" class="text-[10px] bg-navy-800 hover:bg-navy-700 border border-navy-600 text-gray-200 px-2.5 py-1 rounded font-semibold">₵50</button>
+                                    <button type="button" onclick="setWalkinCash(100)" class="text-[10px] bg-navy-800 hover:bg-navy-700 border border-navy-600 text-gray-200 px-2.5 py-1 rounded font-semibold">₵100</button>
+                                    <button type="button" onclick="setWalkinCash(200)" class="text-[10px] bg-navy-800 hover:bg-navy-700 border border-navy-600 text-gray-200 px-2.5 py-1 rounded font-semibold">₵200</button>
+                                </div>
+                                <div class="text-right">
+                                    <span id="walkin-change-label" class="text-[10px] uppercase text-gray-400 font-semibold block">Change to Give</span>
+                                    <strong id="walkin-change-amount" class="text-lg font-extrabold text-gray-400 font-mono">GH₵ 0.00</strong>
+                                </div>
+                            </div>
+                            <div class="flex flex-wrap justify-between items-center gap-2">
+                                <select id="walkin-method" class="bg-navy-800 border border-navy-600 rounded-lg px-3 py-2 text-xs text-white font-semibold">
+                                    <option value="Cash">💵 Cash</option>
+                                    <option value="MTN MoMo">📱 MTN MoMo</option>
+                                    <option value="Telecel Cash">📱 Telecel Cash</option>
+                                </select>
+                                <button type="button" onclick="recordWalkinSale()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-4 py-2 rounded-lg text-xs shadow">✓ Record Walk-In Sale</button>
                             </div>
                         </div>
 
@@ -748,7 +803,7 @@
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
             <div><p class="font-bold text-white">Focused Wise Ventures</p><p class="text-xs text-gray-400 mt-1">General Trading, Frozen Proteins, Apparel & Mobile Money Services.</p></div>
             <div class="flex items-center space-x-4">
-                <button onclick="toggleAdminModal()" class="text-xs bg-navy-800 px-3.5 py-2 rounded-lg border border-navy-700 text-teal-400">Admin Dashboard</button>
+                <button onclick="toggleAdminModal()" class="text-xs bg-navy-800 px-3.5 py-2 rounded-lg border border-navy-700 text-teal-400">Admin / Staff Portal</button>
                 <p class="text-xs text-gray-400">© 2026 All Rights Reserved.</p>
             </div>
         </div>
@@ -912,6 +967,13 @@
         const JSONBIN_BIN_ID = '6af6a0fbffd5d16053bdde2c';
         const JSONBIN_API_KEY = '$2a$10$EQueRDn8UeTLOAxC80QQXO0jpKomw6CVVJNKNvtXamS13ZQqaClpe';
 
+        // ================= ROLE-BASED ACCESS CONFIG =================
+        const SALESPERSON_PIN = '1234';
+        const ADMIN_ONLY_TABS = ['analytics', 'inventory', 'staff', 'payroll'];
+        let currentLoginMode = 'admin';
+        let currentRole = null; // 'admin' | 'sales'
+        let currentAttendant = '';
+
         const fallbackProducts = [
             { id: 'p1', name: 'Fresh Cut Goat Meat', category: 'frozen', price: 65, stockQty: 50, unit: 'per kg', image: '' },
             { id: 'p2', name: 'Fresh Frozen Tilapia', category: 'frozen', price: 45, stockQty: 40, unit: 'per kg', image: '' },
@@ -1057,14 +1119,17 @@
                         populateEvalYearDropdown();
                         renderCatalog();
                         if (!document.getElementById('admin-panel-content').classList.contains('hidden')) {
+                            populateWalkinProducts();
                             renderSalesAndOrders();
                             renderShiftReconcile();
-                            renderAdminList();
                             renderSuppliersList();
                             renderDispatchUI();
-                            renderStaffAndLeaderboard();
-                            renderPayrollSheet();
-                            renderSalesAnalytics();
+                            if (currentRole === 'admin') {
+                                renderAdminList();
+                                renderStaffAndLeaderboard();
+                                renderPayrollSheet();
+                                renderSalesAnalytics();
+                            }
                         }
                     }
                 }
@@ -1397,7 +1462,41 @@
             document.getElementById('momo-total-result').innerText = `GH₵ ${(amt + fee).toFixed(2)}`;
         }
 
-        // ================= ADMIN MODAL & TABS =================
+        // ================= ROLE-BASED LOGIN & ADMIN MODAL =================
+        function setLoginMode(mode) {
+            currentLoginMode = mode;
+            const isAdmin = mode === 'admin';
+            document.getElementById('login-mode-admin').className = isAdmin
+                ? 'py-2 rounded-xl text-xs font-bold bg-teal-500 text-navy-950 transition'
+                : 'py-2 rounded-xl text-xs font-bold bg-navy-900 text-gray-300 border border-navy-700 transition';
+            document.getElementById('login-mode-sales').className = !isAdmin
+                ? 'py-2 rounded-xl text-xs font-bold bg-teal-500 text-navy-950 transition'
+                : 'py-2 rounded-xl text-xs font-bold bg-navy-900 text-gray-300 border border-navy-700 transition';
+            document.getElementById('sales-name-wrap').classList.toggle('hidden', isAdmin);
+            document.getElementById('admin-passcode').placeholder = isAdmin ? 'Enter admin passcode' : 'Enter salesperson PIN';
+            document.getElementById('login-submit-btn').innerText = isAdmin ? 'Unlock Admin Dashboard' : 'Unlock Sales, Dispatch & Supply';
+        }
+
+        function applyRoleVisibility() {
+            // Salesperson / Shopkeeper can access: Sales & Orders, Shift Reconcile, Suppliers, Daily Rider Dispatch
+            // Admin-only tabs: Analytics, Store Inventory, Staff & Awards, Monthly Payroll
+            ADMIN_ONLY_TABS.forEach(t => {
+                const btn = document.getElementById(`adm-tab-${t}`);
+                if (btn) btn.classList.toggle('hidden', currentRole === 'sales');
+            });
+
+            const recActor = document.getElementById('rec-actor');
+            if (recActor && currentRole === 'sales' && currentAttendant) {
+                recActor.value = currentAttendant;
+            }
+            const badge = document.getElementById('walkin-attendant-badge');
+            if (badge) {
+                badge.innerText = currentAttendant
+                    ? `Logged in: ${currentAttendant} (${currentRole === 'sales' ? 'Shopkeeper/Sales' : 'Admin'})`
+                    : '';
+            }
+        }
+
         function toggleAdminModal() {
             const modal = document.getElementById('admin-modal');
             modal.classList.toggle('hidden');
@@ -1405,30 +1504,51 @@
                 fetchCloudProducts();
             }
         }
+
         function verifyAdmin() {
-            if (document.getElementById('admin-passcode').value === '@Wisekofi01') {
-                document.getElementById('admin-auth-container').classList.add('hidden');
-                document.getElementById('admin-panel-content').classList.remove('hidden');
-                document.getElementById('admin-lock-btn').classList.remove('hidden');
-                document.getElementById('admin-passcode').value = '';
-                renderSalesAndOrders();
-                renderShiftReconcile();
+            const pass = document.getElementById('admin-passcode').value;
+            if (currentLoginMode === 'admin') {
+                if (pass !== '@Wisekofi01') { alert('Incorrect passcode.'); return; }
+                currentRole = 'admin';
+                currentAttendant = 'Admin';
+            } else {
+                if (pass !== SALESPERSON_PIN) { alert('Incorrect salesperson PIN.'); return; }
+                currentRole = 'sales';
+                currentAttendant = document.getElementById('salesperson-name-input').value.trim() || 'Salesperson';
+            }
+
+            document.getElementById('admin-auth-container').classList.add('hidden');
+            document.getElementById('admin-panel-content').classList.remove('hidden');
+            document.getElementById('admin-lock-btn').classList.remove('hidden');
+            document.getElementById('admin-passcode').value = '';
+
+            applyRoleVisibility();
+            populateWalkinProducts();
+            switchAdminTab('sales');
+            renderSalesAndOrders();
+            renderShiftReconcile();
+            renderSuppliersList();
+            renderDispatchUI();
+            if (currentRole === 'admin') {
                 renderSalesAnalytics();
                 renderAdminList();
-                renderSuppliersList();
-                renderDispatchUI();
                 renderStaffAndLeaderboard();
                 renderPayrollSheet();
-            } else { alert('Incorrect passcode.'); }
+            }
         }
+
         function lockAdmin() {
-            document.getElementById('admin-auth-container').classList.add('hidden');
+            currentRole = null;
+            currentAttendant = '';
             document.getElementById('admin-auth-container').classList.remove('hidden');
             document.getElementById('admin-panel-content').classList.add('hidden');
             document.getElementById('admin-lock-btn').classList.add('hidden');
         }
 
         function switchAdminTab(tabName) {
+            if (currentRole === 'sales' && ADMIN_ONLY_TABS.includes(tabName)) {
+                tabName = 'sales';
+            }
             ['sales', 'reconcile', 'analytics', 'inventory', 'suppliers', 'dispatch', 'staff', 'payroll'].forEach(t => {
                 const btn = document.getElementById(`adm-tab-${t}`);
                 const view = document.getElementById(`adm-view-${t}`);
@@ -1441,13 +1561,121 @@
                     view.classList.add('hidden');
                 }
             });
-            if (tabName === 'sales') renderSalesAndOrders();
+            if (tabName === 'sales') { populateWalkinProducts(); renderSalesAndOrders(); }
             if (tabName === 'reconcile') renderShiftReconcile();
             if (tabName === 'analytics') renderSalesAnalytics();
             if (tabName === 'suppliers') renderSuppliersList();
             if (tabName === 'dispatch') renderDispatchUI();
             if (tabName === 'staff') renderStaffAndLeaderboard();
             if (tabName === 'payroll') renderPayrollSheet();
+        }
+
+        // ================= QUICK WALK-IN SALE & CASH CHANGE CALCULATOR =================
+        function populateWalkinProducts() {
+            const sel = document.getElementById('walkin-prod');
+            if (!sel) return;
+            const prev = sel.value;
+            sel.innerHTML = products.map(p =>
+                `<option value="${escapeHtml(p.id)}">${escapeHtml(p.name)} — GH₵${Number(p.price).toFixed(2)} (Stock: ${p.stockQty})</option>`
+            ).join('');
+            if (prev && products.some(p => p.id === prev)) sel.value = prev;
+            updateWalkinTotal();
+        }
+
+        function updateWalkinTotal() {
+            const prodId = document.getElementById('walkin-prod')?.value;
+            const qty = parseFloat(document.getElementById('walkin-qty')?.value) || 1;
+            const prod = products.find(p => p.id === prodId);
+            const totalEl = document.getElementById('walkin-total');
+            if (prod && totalEl) {
+                totalEl.value = (Number(prod.price) * qty).toFixed(2);
+            }
+            calcWalkinChange();
+        }
+
+        function setWalkinCash(amount) {
+            const total = parseFloat(document.getElementById('walkin-total')?.value) || 0;
+            const input = document.getElementById('walkin-cash-paid');
+            if (!input) return;
+            input.value = amount === 'exact' ? total.toFixed(2) : Number(amount).toFixed(2);
+            calcWalkinChange();
+        }
+
+        function calcWalkinChange() {
+            const total = parseFloat(document.getElementById('walkin-total')?.value) || 0;
+            const raw = document.getElementById('walkin-cash-paid')?.value.trim() || '';
+            const labelEl = document.getElementById('walkin-change-label');
+            const amtEl = document.getElementById('walkin-change-amount');
+            if (!labelEl || !amtEl) return;
+
+            if (raw === '') {
+                labelEl.innerText = 'Change to Give';
+                amtEl.innerText = 'GH₵ 0.00';
+                amtEl.className = 'text-lg font-extrabold text-gray-400 font-mono';
+                return;
+            }
+
+            const paid = parseFloat(raw) || 0;
+            const diff = paid - total;
+            if (diff >= 0) {
+                labelEl.innerText = 'Change to Give';
+                amtEl.innerText = `GH₵ ${diff.toFixed(2)}`;
+                amtEl.className = 'text-lg font-extrabold text-emerald-400 font-mono';
+            } else {
+                labelEl.innerText = 'Balance Short';
+                amtEl.innerText = `GH₵ ${Math.abs(diff).toFixed(2)}`;
+                amtEl.className = 'text-lg font-extrabold text-rose-400 font-mono';
+            }
+        }
+
+        async function recordWalkinSale() {
+            const prodId = document.getElementById('walkin-prod')?.value;
+            const qty = parseFloat(document.getElementById('walkin-qty')?.value) || 1;
+            const total = parseFloat(document.getElementById('walkin-total')?.value) || 0;
+            const method = document.getElementById('walkin-method')?.value || 'Cash';
+            const cashPaidRaw = document.getElementById('walkin-cash-paid')?.value.trim() || '';
+            const cashPaid = cashPaidRaw !== '' ? (parseFloat(cashPaidRaw) || 0) : total;
+
+            if (total <= 0) { alert('Enter a valid sale total.'); return; }
+            if (method === 'Cash' && cashPaid < total) {
+                alert(`Cash received is short by GH₵ ${(total - cashPaid).toFixed(2)}.`);
+                return;
+            }
+
+            const prod = products.find(p => p.id === prodId);
+            if (prod) {
+                if (qty > prod.stockQty) { alert(`Only ${prod.stockQty} ${prod.unit} in stock.`); return; }
+                prod.stockQty = Math.max(0, prod.stockQty - qty);
+            }
+
+            const now = new Date();
+            const changeGiven = method === 'Cash' ? Math.max(0, cashPaid - total) : 0;
+            orders.unshift({
+                id: '#POS-' + Math.floor(10000 + Math.random() * 90000),
+                channel: 'POS',
+                customerName: 'Walk-in Customer',
+                paymentMethod: method,
+                attendant: currentAttendant || 'Salesperson',
+                cashPaid: method === 'Cash' ? cashPaid : null,
+                changeGiven: method === 'Cash' ? changeGiven : null,
+                items: [{ id: prod?.id || 'walkin', name: prod?.name || 'Walk-in Item', qty, price: total / qty }],
+                subtotal: total,
+                deliveryFee: 0,
+                total,
+                status: 'Completed',
+                date: now.toISOString().split('T')[0],
+                time: now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+                createdAt: Date.now()
+            });
+
+            await syncProductsToCloud();
+            document.getElementById('walkin-cash-paid').value = '';
+            calcWalkinChange();
+            populateWalkinProducts();
+            renderCatalog();
+            renderSalesAndOrders();
+            renderShiftReconcile();
+            alert(`Sale recorded!${method === 'Cash' ? ` Change to give: GH₵ ${changeGiven.toFixed(2)}` : ''}`);
         }
 
         // ================= END-OF-SHIFT RECONCILE (ADDITIVE) =================
@@ -1523,7 +1751,7 @@
 
         async function saveShiftReconcileSnapshot() {
             const dateStr = document.getElementById('rec-date')?.value || new Date().toISOString().split('T')[0];
-            const actor = document.getElementById('rec-actor')?.value.trim() || 'Salesperson';
+            const actor = document.getElementById('rec-actor')?.value.trim() || currentAttendant || 'Salesperson';
             const pettyCash = parseFloat(document.getElementById('rec-petty-cash')?.value) || 0;
             const b = computeShiftBuckets(dateStr, pettyCash);
             const cashCounted = parseFloat(document.getElementById('rec-cash-counted')?.value) || 0;
@@ -1556,7 +1784,7 @@
 
         function copyShiftWhatsAppSummary() {
             const dateStr = document.getElementById('rec-date')?.value || new Date().toISOString().split('T')[0];
-            const actor = document.getElementById('rec-actor')?.value.trim() || 'Salesperson';
+            const actor = document.getElementById('rec-actor')?.value.trim() || currentAttendant || 'Salesperson';
             const pettyCash = parseFloat(document.getElementById('rec-petty-cash')?.value) || 0;
             const b = computeShiftBuckets(dateStr, pettyCash);
             const cashCounted = parseFloat(document.getElementById('rec-cash-counted')?.value) || 0;
@@ -1887,8 +2115,9 @@
                     : `${i + 1}. ${item.name} — ${item.qty} ${item.unit} (Current Stock: ${item.currentStock})`)
                 .join('\n');
 
+            const requestedBy = currentAttendant || 'Shopkeeper/Admin';
             const subject = `Supply Request (${reqCode}) - ${itemsToSend.length} Item(s) - Focused Wise Ventures`;
-            const body = `Hello ${sup.contact || sup.name},\n\nFocused Wise Ventures would like to request the following supply restock:\nRequest ID: ${reqCode}\nLocation: Gbetsiley / Accra Branch\n\nItems Requested:\n${itemsText}\n\nPlease confirm availability, unit prices, and delivery timeline. Thank you.`;
+            const body = `Hello ${sup.contact || sup.name},\n\nFocused Wise Ventures would like to request the following supply restock:\nRequest ID: ${reqCode}\nLocation: Gbetsiley / Accra Branch\nRequested by: ${requestedBy}\n\nItems Requested:\n${itemsText}\n\nPlease confirm availability, unit prices, and delivery timeline. Thank you.`;
 
             if (channel === 'whatsapp') {
                 const cleanPhone = formatSupplierWhatsApp(sup.phone);
@@ -1966,6 +2195,8 @@
                             ${o.customerPhone ? ` • 📞 ${escapeHtml(o.customerPhone)}` : ''}
                             ${o.paymentMethod ? ` • 💳 ${escapeHtml(o.paymentMethod)}` : ''}
                             ${o.attendant ? ` • 👤 Cashier: ${escapeHtml(o.attendant)}` : ''}
+                            ${o.cashPaid !== null && o.cashPaid !== undefined ? ` • 💵 Paid: GH₵${Number(o.cashPaid).toFixed(2)}` : ''}
+                            ${o.changeGiven !== null && o.changeGiven !== undefined ? ` • ↩️ Change: GH₵${Number(o.changeGiven).toFixed(2)}` : ''}
                         </div>
                         <div class="bg-navy-950/70 p-2.5 rounded-lg space-y-1 border border-navy-800">
                             ${itemsHtml}
@@ -2004,6 +2235,7 @@
             renderAdminList();
             renderSuppliersList();
             renderDispatchUI();
+            populateWalkinProducts();
             document.getElementById('new-prod-name').value = '';
             document.getElementById('new-prod-price').value = '';
             document.getElementById('new-prod-stock').value = '';
@@ -2051,6 +2283,7 @@
                 renderAdminList();
                 renderSuppliersList();
                 renderDispatchUI();
+                populateWalkinProducts();
             }
         }
 
@@ -2062,6 +2295,7 @@
                 renderAdminList();
                 renderSuppliersList();
                 renderDispatchUI();
+                populateWalkinProducts();
             }
         }
 
@@ -2256,6 +2490,7 @@
                                 <span class="font-bold text-white">${escapeHtml(log.riderName)}</span>
                                 <span class="text-[10px] bg-navy-800 text-teal-400 px-2 py-0.5 rounded ml-1.5 border border-navy-700">🏍️ ${escapeHtml(log.bikeId)}</span>
                                 <span class="text-[10px] text-gray-400 ml-1.5">${escapeHtml(log.date)}</span>
+                                ${log.dispatchedBy ? `<span class="text-[10px] text-teal-400 ml-1.5">• by ${escapeHtml(log.dispatchedBy)}</span>` : ''}
                             </div>
                             <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full ${isOpen ? 'bg-amber-500/20 text-amber-400' : 'bg-emerald-500/20 text-emerald-400'}">
                                 ${isOpen ? '⏳ Out on Route' : '✓ Shift Reconciled'}
@@ -2303,12 +2538,13 @@
                 riderId: rider.id, riderName: rider.name, bikeId: rider.bikeId || 'Company Bike',
                 productId: prod.id, productName: prod.name, unit: prod.unit, unitPrice: prod.price,
                 qtyDispatched: qty, qtyReturned: 0, cashSubmitted: 0, status: 'dispatched',
+                dispatchedBy: currentAttendant || 'Shopkeeper/Admin',
                 date: now.toISOString().split('T')[0], year: now.getFullYear(), createdAt: Date.now()
             });
 
             populateEvalYearDropdown();
             await syncProductsToCloud();
-            renderCatalog(); renderAdminList(); renderSuppliersList(); renderDispatchUI();
+            renderCatalog(); renderAdminList(); renderSuppliersList(); renderDispatchUI(); populateWalkinProducts();
             document.getElementById('disp-qty').value = '';
             updateDispatchPreview();
         }
@@ -2327,7 +2563,10 @@
             }
             log.qtyReturned = retQty; log.cashSubmitted = cashIn; log.status = 'reconciled'; log.reconciledAt = Date.now();
             await syncProductsToCloud();
-            renderCatalog(); renderAdminList(); renderSuppliersList(); renderDispatchUI(); renderStaffAndLeaderboard(); renderPayrollSheet();
+            renderCatalog(); renderAdminList(); renderSuppliersList(); renderDispatchUI(); populateWalkinProducts();
+            if (currentRole === 'admin') {
+                renderStaffAndLeaderboard(); renderPayrollSheet();
+            }
         }
 
         // ================= MONTHLY PAYROLL =================
