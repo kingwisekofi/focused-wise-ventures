@@ -68,7 +68,7 @@
                     </div>
                     <div>
                         <label class="text-gray-400 uppercase text-[10px] block mb-1">Payment Method</label>
-                        <select id="pos-payment" class="w-full bg-navy-800 border border-navy-700 rounded-lg px-3 py-2 text-white font-semibold">
+                        <select id="pos-payment" onchange="toggleCashChangeBox()" class="w-full bg-navy-800 border border-navy-700 rounded-lg px-3 py-2 text-white font-semibold">
                             <option value="Cash">💵 Cash</option>
                             <option value="MTN MoMo">📱 MTN MoMo</option>
                             <option value="Telecel Cash">📱 Telecel Cash</option>
@@ -85,6 +85,31 @@
                 <div class="bg-navy-950 p-3.5 rounded-xl border border-teal-500/30 flex justify-between items-center">
                     <span class="text-sm font-bold text-gray-300">TOTAL DUE</span>
                     <span id="pos-total" class="text-2xl font-extrabold text-teal-400 font-mono">GH₵ 0.00</span>
+                </div>
+
+                <!-- Cash Received & Auto Change Calculator -->
+                <div id="pos-cash-box" class="bg-navy-950/90 p-3.5 rounded-xl border border-teal-500/30 space-y-2.5">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-teal-400">💵 Cash Received &amp; Change</span>
+                        <div class="flex flex-wrap gap-1.5">
+                            <button type="button" onclick="setPosCash('exact')" class="text-[10px] bg-navy-800 hover:bg-navy-700 border border-navy-600 text-gray-200 px-2 py-0.5 rounded font-semibold">Exact</button>
+                            <button type="button" onclick="setPosCash(50)" class="text-[10px] bg-navy-800 hover:bg-navy-700 border border-navy-600 text-gray-200 px-2 py-0.5 rounded font-semibold">₵50</button>
+                            <button type="button" onclick="setPosCash(100)" class="text-[10px] bg-navy-800 hover:bg-navy-700 border border-navy-600 text-gray-200 px-2 py-0.5 rounded font-semibold">₵100</button>
+                            <button type="button" onclick="setPosCash(200)" class="text-[10px] bg-navy-800 hover:bg-navy-700 border border-navy-600 text-gray-200 px-2 py-0.5 rounded font-semibold">₵200</button>
+                            <button type="button" onclick="setPosCash(500)" class="text-[10px] bg-navy-800 hover:bg-navy-700 border border-navy-600 text-gray-200 px-2 py-0.5 rounded font-semibold">₵500</button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3 items-center">
+                        <div>
+                            <label for="pos-cash-received" class="block text-[10px] text-gray-400 uppercase mb-1">Cash Received (GH₵)</label>
+                            <input type="number" step="0.01" min="0" id="pos-cash-received" oninput="calculatePosChange()" placeholder="e.g. 600" class="w-full bg-navy-800 border border-teal-500/50 rounded-xl px-3 py-2 text-sm text-white font-bold focus:outline-none focus:border-teal-400">
+                        </div>
+                        <div class="bg-navy-900 border border-navy-800 rounded-xl px-3 py-2 text-right">
+                            <span id="pos-change-label" class="block text-[10px] uppercase text-gray-400 font-semibold">Change Due</span>
+                            <span id="pos-change-amount" class="text-lg font-extrabold text-gray-400 font-mono">GH₵ 0.00</span>
+                        </div>
+                    </div>
                 </div>
 
                 <button id="pos-checkout-btn" onclick="completePosSale()" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold py-3.5 rounded-xl text-sm shadow-lg transition">
@@ -104,6 +129,7 @@
         document.addEventListener('DOMContentLoaded', () => {
             loadCloudState();
             renderPosCart();
+            toggleCashChangeBox();
         });
 
         async function loadCloudState() {
@@ -120,6 +146,7 @@
                             cloudRecord.products = data.record;
                         } else if (typeof data.record === 'object') {
                             cloudRecord = {
+                                ...data.record,
                                 products: Array.isArray(data.record.products) ? data.record.products : [],
                                 orders: Array.isArray(data.record.orders) ? data.record.orders : [],
                                 employees: Array.isArray(data.record.employees) ? data.record.employees : [],
@@ -134,6 +161,55 @@
                 }
             } catch (e) {
                 status.innerText = '⚠ Offline';
+            }
+        }
+
+        function getPosTotal() {
+            return posCart.reduce((s, i) => s + (i.price * i.qty), 0);
+        }
+
+        function toggleCashChangeBox() {
+            const method = document.getElementById('pos-payment')?.value || 'Cash';
+            const cashBox = document.getElementById('pos-cash-box');
+            if (!cashBox) return;
+            const isCash = method.toLowerCase().includes('cash');
+            cashBox.classList.toggle('hidden', !isCash);
+            if (isCash) calculatePosChange();
+        }
+
+        function setPosCash(amount) {
+            const total = getPosTotal();
+            const input = document.getElementById('pos-cash-received');
+            if (!input) return;
+            input.value = amount === 'exact' ? total.toFixed(2) : Number(amount).toFixed(2);
+            calculatePosChange();
+        }
+
+        function calculatePosChange() {
+            const total = getPosTotal();
+            const input = document.getElementById('pos-cash-received');
+            const labelEl = document.getElementById('pos-change-label');
+            const amountEl = document.getElementById('pos-change-amount');
+            if (!input || !labelEl || !amountEl) return;
+
+            const raw = input.value.trim();
+            if (raw === '') {
+                labelEl.innerText = 'Change Due';
+                amountEl.innerText = 'GH₵ 0.00';
+                amountEl.className = 'text-lg font-extrabold text-gray-400 font-mono';
+                return;
+            }
+
+            const paid = parseFloat(raw) || 0;
+            const diff = +(paid - total).toFixed(2);
+            if (diff >= 0) {
+                labelEl.innerText = 'Change to Give';
+                amountEl.innerText = `GH₵ ${diff.toFixed(2)}`;
+                amountEl.className = 'text-lg font-extrabold text-emerald-400 font-mono';
+            } else {
+                labelEl.innerText = 'Balance Short';
+                amountEl.innerText = `GH₵ ${Math.abs(diff).toFixed(2)}`;
+                amountEl.className = 'text-lg font-extrabold text-rose-400 font-mono';
             }
         }
 
@@ -200,6 +276,8 @@
 
         function clearPosCart() {
             posCart = [];
+            const cashInput = document.getElementById('pos-cash-received');
+            if (cashInput) cashInput.value = '';
             renderPosCart();
         }
 
@@ -209,6 +287,7 @@
             if (posCart.length === 0) {
                 list.innerHTML = `<p class="text-center text-gray-500 text-xs py-6">Tap products on the left to add to receipt.</p>`;
                 totalEl.innerText = 'GH₵ 0.00';
+                calculatePosChange();
                 return;
             }
 
@@ -232,10 +311,25 @@
             }).join('');
 
             totalEl.innerText = `GH₵ ${total.toFixed(2)}`;
+            calculatePosChange();
         }
 
         async function completePosSale() {
             if (posCart.length === 0) { alert('Add at least one item first.'); return; }
+
+            const total = getPosTotal();
+            const paymentMethod = document.getElementById('pos-payment').value;
+            const isCash = paymentMethod.toLowerCase().includes('cash');
+            const cashRaw = document.getElementById('pos-cash-received')?.value.trim() || '';
+            const cashPaid = isCash && cashRaw !== '' ? (parseFloat(cashRaw) || 0) : null;
+
+            if (isCash && cashPaid !== null && cashPaid < total) {
+                alert(`Cash received is short by GH₵ ${(total - cashPaid).toFixed(2)}. Please collect the full amount before completing the sale.`);
+                return;
+            }
+
+            const changeGiven = isCash && cashPaid !== null ? +(cashPaid - total).toFixed(2) : null;
+
             const btn = document.getElementById('pos-checkout-btn');
             btn.disabled = true;
             btn.innerText = 'Syncing Sale to Cloud...';
@@ -258,7 +352,6 @@
                 if (prod) prod.stockQty = Math.max(0, Number(prod.stockQty) - item.qty);
             });
 
-            const total = posCart.reduce((s, i) => s + (i.price * i.qty), 0);
             const now = new Date();
             const receiptId = '#POS-' + Math.floor(10000 + Math.random() * 90000);
 
@@ -268,7 +361,9 @@
                 customerName: document.getElementById('pos-customer').value.trim() || 'Walk-in Customer',
                 customerPhone: '',
                 attendant: document.getElementById('pos-attendant').value.trim() || 'Counter Staff',
-                paymentMethod: document.getElementById('pos-payment').value,
+                paymentMethod: paymentMethod,
+                cashPaid: cashPaid,
+                changeGiven: changeGiven,
                 items: posCart.map(i => ({ id: i.id, name: i.name, qty: i.qty, price: i.price })),
                 subtotal: total,
                 deliveryFee: 0,
@@ -285,9 +380,13 @@
                     headers: { 'Content-Type': 'application/json', 'X-Master-Key': JSONBIN_API_KEY },
                     body: JSON.stringify(cloudRecord)
                 });
-                alert(`Sale ${receiptId} completed (GH₵ ${total.toFixed(2)}) and synced to cloud!`);
+                const changeMsg = changeGiven !== null ? `
+Cash Paid: GH₵ ${cashPaid.toFixed(2)}
+Change Due: GH₵ ${changeGiven.toFixed(2)}` : '';
+                alert(`Sale ${receiptId} completed (GH₵ ${total.toFixed(2)}) and synced to cloud!${changeMsg}`);
                 posCart = [];
                 document.getElementById('pos-customer').value = '';
+                document.getElementById('pos-cash-received').value = '';
                 renderPosCart();
                 renderPosGrid();
             } catch (e) {
