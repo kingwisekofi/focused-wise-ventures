@@ -222,9 +222,10 @@
         let lastReceiptData = null;
 
         document.addEventListener('DOMContentLoaded', () => {
-            loadCloudState();
+            renderPosGrid();
             renderPosCart();
             toggleCashChangeBox();
+            loadCloudState();
         });
 
         async function loadCloudState() {
@@ -253,9 +254,13 @@
                         renderPosGrid();
                         status.innerText = '● Cloud Synced';
                     }
+                } else {
+                    status.innerText = '⚠ Sync Error';
+                    renderPosGrid();
                 }
             } catch (e) {
                 status.innerText = '⚠ Offline';
+                renderPosGrid();
             }
         }
 
@@ -482,25 +487,12 @@
         function shareReceiptWhatsApp() {
             if (!lastReceiptData) return;
             const r = lastReceiptData;
-            const lines = r.items.map(i => `${i.qty}x ${i.name} - GH₵ ${(i.price * i.qty).toFixed(2)}`).join('
-');
-            let msg = `*FOCUSED WISE VENTURES*
-Receipt: ${r.id}
-Date: ${r.date} ${r.time}
-Cashier: ${r.attendant}
-Payment: ${r.paymentMethod}
---------------------
-${lines}
---------------------
-*TOTAL: GH₵ ${Number(r.total).toFixed(2)}*`;
+            const lines = r.items.map(i => `${i.qty}x ${i.name} - GH₵ ${(i.price * i.qty).toFixed(2)}`).join('\n');
+            let msg = `*FOCUSED WISE VENTURES*\nReceipt: ${r.id}\nDate: ${r.date} ${r.time}\nCashier: ${r.attendant}\nPayment: ${r.paymentMethod}\n--------------------\n${lines}\n--------------------\n*TOTAL: GH₵ ${Number(r.total).toFixed(2)}*`;
             if (r.cashPaid !== null && r.cashPaid !== undefined) {
-                msg += `
-Cash Received: GH₵ ${Number(r.cashPaid).toFixed(2)}
-Change Given: GH₵ ${Number(r.changeGiven || 0).toFixed(2)}`;
+                msg += `\nCash Received: GH₵ ${Number(r.cashPaid).toFixed(2)}\nChange Given: GH₵ ${Number(r.changeGiven || 0).toFixed(2)}`;
             }
-            msg += `
-
-Thank you for shopping with us!`;
+            msg += `\n\nThank you for shopping with us!`;
             window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
         }
 
