@@ -264,7 +264,31 @@
                     <div class="flex justify-between text-gray-300"><span>Delivery Fee</span><span id="receipt-delivery-fee" class="font-semibold text-white"></span></div>
                     <div class="flex justify-between text-lg font-extrabold text-white pt-2 border-t border-navy-800"><span>TOTAL</span><span id="receipt-grand-total" class="text-amber-400 font-mono"></span></div>
                 </div>
-                <div class="grid grid-cols-2 gap-3 pt-4">
+
+                <!-- Auto Cash-Change Calculator -->
+                <div class="py-3.5 px-4 my-3 bg-navy-900 border border-teal-500/30 rounded-2xl space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-teal-400">💵 Cash Change Calculator</span>
+                        <div class="flex gap-1.5">
+                            <button type="button" onclick="setCashTendered('exact')" class="text-[10px] bg-navy-800 hover:bg-navy-700 border border-navy-600 text-gray-200 px-2 py-0.5 rounded font-semibold">Exact</button>
+                            <button type="button" onclick="setCashTendered(50)" class="text-[10px] bg-navy-800 hover:bg-navy-700 border border-navy-600 text-gray-200 px-2 py-0.5 rounded font-semibold">₵50</button>
+                            <button type="button" onclick="setCashTendered(100)" class="text-[10px] bg-navy-800 hover:bg-navy-700 border border-navy-600 text-gray-200 px-2 py-0.5 rounded font-semibold">₵100</button>
+                            <button type="button" onclick="setCashTendered(200)" class="text-[10px] bg-navy-800 hover:bg-navy-700 border border-navy-600 text-gray-200 px-2 py-0.5 rounded font-semibold">₵200</button>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3 items-center">
+                        <div>
+                            <label class="block text-[10px] text-gray-400 mb-1">Cash Paid by Customer (GH₵)</label>
+                            <input type="number" step="0.01" min="0" id="receipt-cash-paid" oninput="calculateReceiptChange()" placeholder="e.g. 200" class="w-full bg-navy-800 border border-navy-600 rounded-xl px-3 py-2 text-sm text-white font-bold focus:outline-none focus:border-teal-500">
+                        </div>
+                        <div class="bg-navy-950 border border-navy-800 rounded-xl px-3 py-2 text-right">
+                            <span id="receipt-change-label" class="block text-[10px] uppercase text-gray-400 font-semibold">Change Due</span>
+                            <span id="receipt-change-amount" class="text-base font-extrabold text-emerald-400 font-mono">GH₵ 0.00</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3 pt-2">
                     <button onclick="closeReceiptModal()" class="bg-rose-950/40 border border-rose-500/30 text-rose-300 font-bold py-3 rounded-xl text-xs">Cancel / Edit</button>
                     <button onclick="confirmOrderWhatsApp()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3 rounded-xl text-xs shadow-lg">✓ Confirm & Send Order</button>
                 </div>
@@ -306,6 +330,7 @@
                     <div class="flex flex-wrap items-center justify-between gap-2 border-b border-navy-700 pb-3">
                         <div class="flex flex-wrap gap-2">
                             <button onclick="switchAdminTab('sales')" id="adm-tab-sales" class="px-3.5 py-2 rounded-lg text-xs font-bold bg-teal-500 text-navy-950 shadow">🧾 Sales & Orders</button>
+                            <button onclick="switchAdminTab('reconcile')" id="adm-tab-reconcile" class="px-3.5 py-2 rounded-lg text-xs font-bold bg-navy-900 text-gray-300 border border-navy-700 hover:border-teal-500/50">🧮 Shift Reconcile</button>
                             <button onclick="switchAdminTab('analytics')" id="adm-tab-analytics" class="px-3.5 py-2 rounded-lg text-xs font-bold bg-navy-900 text-gray-300 border border-navy-700 hover:border-teal-500/50">📈 Analytics & Charts</button>
                             <button onclick="switchAdminTab('inventory')" id="adm-tab-inventory" class="px-3.5 py-2 rounded-lg text-xs font-bold bg-navy-900 text-gray-300 border border-navy-700 hover:border-teal-500/50">📦 Store Inventory</button>
                             <button onclick="switchAdminTab('suppliers')" id="adm-tab-suppliers" class="px-3.5 py-2 rounded-lg text-xs font-bold bg-navy-900 text-gray-300 border border-navy-700 hover:border-teal-500/50">🏭 Suppliers</button>
@@ -351,6 +376,65 @@
                         </div>
 
                         <div id="admin-orders-list" class="space-y-3 max-h-96 overflow-y-auto pr-1"></div>
+                    </div>
+
+                    <!-- TAB 0A: END-OF-SHIFT RECONCILE (ADDITIVE) -->
+                    <div id="adm-view-reconcile" class="hidden space-y-5">
+                        <div class="bg-navy-900 p-4 rounded-xl border border-navy-700 flex flex-wrap items-center justify-between gap-3">
+                            <div>
+                                <h4 class="text-sm font-bold text-teal-400 uppercase">End-of-Shift Cash, MoMo & Pending Reconcile</h4>
+                                <p class="text-[11px] text-gray-400">Reads live orders for the selected date without changing existing settings.</p>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-2 text-xs">
+                                <label class="text-gray-400">Shift Date:</label>
+                                <input type="date" id="rec-date" onchange="renderShiftReconcile()" class="bg-navy-800 border border-navy-600 rounded-lg px-3 py-1.5 text-white font-bold">
+                                <input type="text" id="rec-actor" placeholder="Salesperson name" class="bg-navy-800 border border-navy-600 rounded-lg px-3 py-1.5 text-white w-40">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                            <div class="bg-navy-900 p-4 rounded-xl border border-emerald-500/30">
+                                <span class="text-gray-400 block uppercase text-[10px]">Expected Cash (After Petty Cash)</span>
+                                <strong id="rec-cash-expected" class="text-emerald-400 text-xl font-extrabold font-mono">GH₵ 0.00</strong>
+                            </div>
+                            <div class="bg-navy-900 p-4 rounded-xl border border-teal-500/30">
+                                <span class="text-gray-400 block uppercase text-[10px]">Expected MoMo / Telecel Cash</span>
+                                <strong id="rec-momo-expected" class="text-teal-400 text-xl font-extrabold font-mono">GH₵ 0.00</strong>
+                            </div>
+                            <div class="bg-navy-900 p-4 rounded-xl border border-amber-500/30">
+                                <span class="text-gray-400 block uppercase text-[10px]">Pending / Unpaid Orders</span>
+                                <strong id="rec-pending-total" class="text-amber-400 text-xl font-extrabold font-mono">GH₵ 0.00</strong>
+                                <span id="rec-pending-count" class="text-[10px] text-gray-400 block mt-0.5">0 orders</span>
+                            </div>
+                        </div>
+
+                        <div class="bg-navy-900 p-4 rounded-xl border border-navy-700 grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                            <div>
+                                <label class="text-[10px] text-gray-400 uppercase block mb-1">Petty Cash / Expenses Paid Out (GH₵)</label>
+                                <input type="number" step="0.01" min="0" id="rec-petty-cash" value="0" oninput="renderShiftReconcile()" class="w-full bg-navy-800 border border-navy-600 rounded-lg px-3 py-2 text-white font-bold">
+                            </div>
+                            <div>
+                                <label class="text-[10px] text-gray-400 uppercase block mb-1">Physical Cash Counted at Hand (GH₵)</label>
+                                <input type="number" step="0.01" min="0" id="rec-cash-counted" oninput="updateReconcileVariances()" placeholder="Enter counted cash" class="w-full bg-navy-800 border border-navy-600 rounded-lg px-3 py-2 text-emerald-400 font-bold">
+                                <span id="rec-cash-variance" class="text-[11px] font-bold block mt-1 text-gray-400">Variance: GH₵ 0.00</span>
+                            </div>
+                            <div>
+                                <label class="text-[10px] text-gray-400 uppercase block mb-1">Actual MoMo / Telecel Received (GH₵)</label>
+                                <input type="number" step="0.01" min="0" id="rec-momo-actual" oninput="updateReconcileVariances()" placeholder="Enter actual MoMo" class="w-full bg-navy-800 border border-navy-600 rounded-lg px-3 py-2 text-teal-400 font-bold">
+                                <span id="rec-momo-variance" class="text-[11px] font-bold block mt-1 text-gray-400">Variance: GH₵ 0.00</span>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-wrap gap-2">
+                            <button onclick="saveShiftReconcileSnapshot()" class="bg-teal-600 hover:bg-teal-500 text-white font-bold px-4 py-2.5 rounded-xl text-xs shadow">💾 Save Shift Snapshot</button>
+                            <button onclick="copyShiftWhatsAppSummary()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-4 py-2.5 rounded-xl text-xs shadow">📲 Copy WhatsApp Summary</button>
+                            <span id="rec-status-msg" class="text-xs text-teal-400 self-center font-semibold"></span>
+                        </div>
+
+                        <div>
+                            <h5 class="text-xs font-bold text-gray-300 uppercase mb-2">Saved Shift Closing Snapshots</h5>
+                            <div id="rec-history-list" class="space-y-2 max-h-56 overflow-y-auto pr-1"></div>
+                        </div>
                     </div>
 
                     <!-- TAB 0B: SALES ANALYTICS & CHARTS -->
@@ -856,8 +940,10 @@
         let employees = [];
         let riderLogs = [];
         let payrollRecords = {};
+        let shiftReconciliations = [];
         let cart = [];
         let currentFilter = 'all';
+        let currentReceiptTotal = 0;
 
         document.addEventListener('DOMContentLoaded', () => {
             initHeroShowcase();
@@ -887,6 +973,10 @@
                 if (pr && typeof pr === 'object') payrollRecords = pr;
             } catch(e) {}
             try {
+                const sr = JSON.parse(localStorage.getItem('fwv_shift_reconciliations'));
+                if (Array.isArray(sr)) shiftReconciliations = sr;
+            } catch(e) {}
+            try {
                 const c = JSON.parse(localStorage.getItem('fwv_cart'));
                 if (Array.isArray(c)) cart = c;
             } catch(e) {}
@@ -897,6 +987,8 @@
             if (monthPicker) monthPicker.value = monthStr;
             const startDateInput = document.getElementById('emp-start-date');
             if (startDateInput) startDateInput.value = now.toISOString().split('T')[0];
+            const recDateInput = document.getElementById('rec-date');
+            if (recDateInput) recDateInput.value = now.toISOString().split('T')[0];
 
             populateEvalYearDropdown();
             updateCartUI();
@@ -951,6 +1043,9 @@
                             if (data.record.payrollRecords && typeof data.record.payrollRecords === 'object') {
                                 payrollRecords = data.record.payrollRecords;
                             }
+                            if (Array.isArray(data.record.shiftReconciliations)) {
+                                shiftReconciliations = data.record.shiftReconciliations;
+                            }
                         }
                         localStorage.setItem('fwv_products', JSON.stringify(products));
                         localStorage.setItem('fwv_orders', JSON.stringify(orders));
@@ -958,10 +1053,12 @@
                         localStorage.setItem('fwv_employees', JSON.stringify(employees));
                         localStorage.setItem('fwv_rider_logs', JSON.stringify(riderLogs));
                         localStorage.setItem('fwv_payroll', JSON.stringify(payrollRecords));
+                        localStorage.setItem('fwv_shift_reconciliations', JSON.stringify(shiftReconciliations));
                         populateEvalYearDropdown();
                         renderCatalog();
                         if (!document.getElementById('admin-panel-content').classList.contains('hidden')) {
                             renderSalesAndOrders();
+                            renderShiftReconcile();
                             renderAdminList();
                             renderSuppliersList();
                             renderDispatchUI();
@@ -981,12 +1078,13 @@
             localStorage.setItem('fwv_employees', JSON.stringify(employees));
             localStorage.setItem('fwv_rider_logs', JSON.stringify(riderLogs));
             localStorage.setItem('fwv_payroll', JSON.stringify(payrollRecords));
+            localStorage.setItem('fwv_shift_reconciliations', JSON.stringify(shiftReconciliations));
 
             const status = document.getElementById('admin-save-status');
             if (status) status.innerText = 'Syncing cloud data...';
             try {
                 const ridersSubset = employees.filter(e => e.role === 'Sales Rider');
-                const payload = { products, orders, suppliers, employees, riders: ridersSubset, riderLogs, payrollRecords };
+                const payload = { products, orders, suppliers, employees, riders: ridersSubset, riderLogs, payrollRecords, shiftReconciliations };
 
                 await fetch(`https://api.jsonbin.io/v3/b/${JSONBIN_BIN_ID}`, {
                     method: 'PUT',
@@ -1176,9 +1274,14 @@
 
             const subtotal = cart.reduce((s, i) => s + (Number(i.price) * i.quantity), 0);
             const fee = parseFloat(deliverySelect.value);
+            currentReceiptTotal = subtotal + fee;
             document.getElementById('receipt-subtotal').innerText = `GH₵ ${subtotal.toFixed(2)}`;
             document.getElementById('receipt-delivery-fee').innerText = `GH₵ ${fee.toFixed(2)}`;
-            document.getElementById('receipt-grand-total').innerText = `GH₵ ${(subtotal + fee).toFixed(2)}`;
+            document.getElementById('receipt-grand-total').innerText = `GH₵ ${currentReceiptTotal.toFixed(2)}`;
+
+            const cashInput = document.getElementById('receipt-cash-paid');
+            if (cashInput) cashInput.value = '';
+            calculateReceiptChange();
 
             const list = document.getElementById('receipt-items-list');
             list.innerHTML = '';
@@ -1186,6 +1289,40 @@
                 list.innerHTML += `<div class="flex justify-between text-xs text-gray-300"><span>#0${idx + 1} ${escapeHtml(i.name)} (${i.quantity}x)</span><span class="font-bold text-white">GH₵ ${(Number(i.price) * i.quantity).toFixed(2)}</span></div>`;
             });
             document.getElementById('receipt-modal').classList.remove('hidden');
+        }
+
+        function setCashTendered(amount) {
+            const cashInput = document.getElementById('receipt-cash-paid');
+            if (!cashInput) return;
+            cashInput.value = amount === 'exact' ? currentReceiptTotal.toFixed(2) : Number(amount).toFixed(2);
+            calculateReceiptChange();
+        }
+
+        function calculateReceiptChange() {
+            const cashInput = document.getElementById('receipt-cash-paid');
+            const labelEl = document.getElementById('receipt-change-label');
+            const amtEl = document.getElementById('receipt-change-amount');
+            if (!cashInput || !labelEl || !amtEl) return;
+
+            const raw = cashInput.value.trim();
+            if (raw === '') {
+                labelEl.innerText = 'Change Due';
+                amtEl.innerText = 'GH₵ 0.00';
+                amtEl.className = 'text-base font-extrabold text-gray-400 font-mono';
+                return;
+            }
+
+            const paid = parseFloat(raw) || 0;
+            const diff = paid - currentReceiptTotal;
+            if (diff >= 0) {
+                labelEl.innerText = 'Change to Give';
+                amtEl.innerText = `GH₵ ${diff.toFixed(2)}`;
+                amtEl.className = 'text-base font-extrabold text-emerald-400 font-mono';
+            } else {
+                labelEl.innerText = 'Balance Short';
+                amtEl.innerText = `GH₵ ${Math.abs(diff).toFixed(2)}`;
+                amtEl.className = 'text-base font-extrabold text-rose-400 font-mono';
+            }
         }
 
         function closeReceiptModal() { document.getElementById('receipt-modal').classList.add('hidden'); }
@@ -1201,6 +1338,10 @@
             const draftId = document.getElementById('receipt-draft-id').innerText;
             const subtotal = cart.reduce((s, i) => s + (Number(i.price) * i.quantity), 0);
             const grandTotal = subtotal + fee;
+
+            const cashPaidRaw = document.getElementById('receipt-cash-paid')?.value.trim();
+            const cashPaid = cashPaidRaw !== '' ? (parseFloat(cashPaidRaw) || 0) : null;
+            const changeGiven = cashPaid !== null && cashPaid >= grandTotal ? (cashPaid - grandTotal) : null;
 
             await fetchCloudProducts();
 
@@ -1218,7 +1359,9 @@
                 address: address,
                 zone: zoneText,
                 availability: availabilityText,
-                paymentMethod: 'WhatsApp / Delivery',
+                paymentMethod: cashPaid !== null ? 'Cash' : 'WhatsApp / Delivery',
+                cashPaid: cashPaid,
+                changeGiven: changeGiven,
                 items: cart.map(i => ({ id: i.id, name: i.name, qty: i.quantity, price: Number(i.price) })),
                 subtotal,
                 deliveryFee: fee,
@@ -1235,6 +1378,10 @@
             let msg = `Hello Focused, I would like to make an order\n\n*NEW ORDER - FOCUSED WISE VENTURES* (${draftId})\n👤 *Customer:* ${name}\n📞 *Phone:* ${phone}\n📍 *Address/GPS:* ${address}\n🚚 *Zone:* ${zoneText}\n⏰ *Availability:* ${availabilityText}\n\n📦 *Order Breakdown:*\n`;
             cart.forEach((i, idx) => msg += `#0${idx + 1} ${i.name} (${i.quantity}x) - GH₵ ${(Number(i.price) * i.quantity).toFixed(2)}\n`);
             msg += `\n🔹 *Subtotal:* GH₵ ${subtotal.toFixed(2)}\n🔹 *Delivery:* GH₵ ${fee.toFixed(2)}\n💰 *TOTAL PAYABLE:* GH₵ ${grandTotal.toFixed(2)}`;
+            if (cashPaid !== null) {
+                msg += `\n💵 *Cash Paid:* GH₵ ${cashPaid.toFixed(2)}`;
+                if (changeGiven !== null) msg += `\n↩️ *Change Due:* GH₵ ${changeGiven.toFixed(2)}`;
+            }
 
             window.open(`https://wa.me/97333481914?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
             cart = [];
@@ -1265,6 +1412,7 @@
                 document.getElementById('admin-lock-btn').classList.remove('hidden');
                 document.getElementById('admin-passcode').value = '';
                 renderSalesAndOrders();
+                renderShiftReconcile();
                 renderSalesAnalytics();
                 renderAdminList();
                 renderSuppliersList();
@@ -1274,15 +1422,17 @@
             } else { alert('Incorrect passcode.'); }
         }
         function lockAdmin() {
+            document.getElementById('admin-auth-container').classList.add('hidden');
             document.getElementById('admin-auth-container').classList.remove('hidden');
             document.getElementById('admin-panel-content').classList.add('hidden');
             document.getElementById('admin-lock-btn').classList.add('hidden');
         }
 
         function switchAdminTab(tabName) {
-            ['sales', 'analytics', 'inventory', 'suppliers', 'dispatch', 'staff', 'payroll'].forEach(t => {
+            ['sales', 'reconcile', 'analytics', 'inventory', 'suppliers', 'dispatch', 'staff', 'payroll'].forEach(t => {
                 const btn = document.getElementById(`adm-tab-${t}`);
                 const view = document.getElementById(`adm-view-${t}`);
+                if (!btn || !view) return;
                 if (t === tabName) {
                     btn.className = 'px-3.5 py-2 rounded-lg text-xs font-bold bg-teal-500 text-navy-950 shadow';
                     view.classList.remove('hidden');
@@ -1292,11 +1442,159 @@
                 }
             });
             if (tabName === 'sales') renderSalesAndOrders();
+            if (tabName === 'reconcile') renderShiftReconcile();
             if (tabName === 'analytics') renderSalesAnalytics();
             if (tabName === 'suppliers') renderSuppliersList();
             if (tabName === 'dispatch') renderDispatchUI();
             if (tabName === 'staff') renderStaffAndLeaderboard();
             if (tabName === 'payroll') renderPayrollSheet();
+        }
+
+        // ================= END-OF-SHIFT RECONCILE (ADDITIVE) =================
+        function computeShiftBuckets(dateStr, pettyCash = 0) {
+            let cashExpected = 0, momoExpected = 0, pendingTotal = 0, pendingCount = 0;
+            orders.forEach(o => {
+                if (o.status === 'Cancelled') return;
+                if (dateStr && o.date !== dateStr) return;
+                const amt = Number(o.total) || 0;
+                const method = String(o.paymentMethod || '').toLowerCase();
+                const status = String(o.status || '').toLowerCase();
+
+                if (status.includes('pending') || status.includes('credit') || method.includes('credit')) {
+                    pendingTotal += amt;
+                    pendingCount += 1;
+                } else if (method.includes('momo') || method.includes('telecel') || method.includes('mobile') || method.includes('at')) {
+                    momoExpected += amt;
+                } else {
+                    cashExpected += amt;
+                }
+            });
+            cashExpected = Math.max(0, cashExpected - (Number(pettyCash) || 0));
+            return { cashExpected, momoExpected, pendingTotal, pendingCount };
+        }
+
+        function renderShiftReconcile() {
+            const dateInput = document.getElementById('rec-date');
+            if (!dateInput) return;
+            const dateStr = dateInput.value || new Date().toISOString().split('T')[0];
+            const petty = parseFloat(document.getElementById('rec-petty-cash')?.value) || 0;
+            const b = computeShiftBuckets(dateStr, petty);
+
+            document.getElementById('rec-cash-expected').innerText = `GH₵ ${b.cashExpected.toFixed(2)}`;
+            document.getElementById('rec-momo-expected').innerText = `GH₵ ${b.momoExpected.toFixed(2)}`;
+            document.getElementById('rec-pending-total').innerText = `GH₵ ${b.pendingTotal.toFixed(2)}`;
+            document.getElementById('rec-pending-count').innerText = `${b.pendingCount} order${b.pendingCount === 1 ? '' : 's'}`;
+
+            updateReconcileVariances();
+            renderReconcileHistory();
+        }
+
+        function updateReconcileVariances() {
+            const dateStr = document.getElementById('rec-date')?.value || new Date().toISOString().split('T')[0];
+            const petty = parseFloat(document.getElementById('rec-petty-cash')?.value) || 0;
+            const b = computeShiftBuckets(dateStr, petty);
+
+            const cashRaw = document.getElementById('rec-cash-counted')?.value.trim();
+            const momoRaw = document.getElementById('rec-momo-actual')?.value.trim();
+            const cashVarEl = document.getElementById('rec-cash-variance');
+            const momoVarEl = document.getElementById('rec-momo-variance');
+
+            if (cashVarEl) {
+                if (cashRaw === '') {
+                    cashVarEl.innerText = 'Variance: GH₵ 0.00';
+                    cashVarEl.className = 'text-[11px] font-bold block mt-1 text-gray-400';
+                } else {
+                    const diff = (parseFloat(cashRaw) || 0) - b.cashExpected;
+                    cashVarEl.innerText = `Variance: ${diff >= 0 ? '+' : ''}GH₵ ${diff.toFixed(2)} ${diff === 0 ? '(Balanced)' : diff < 0 ? '(Short)' : '(Over)'}`;
+                    cashVarEl.className = `text-[11px] font-bold block mt-1 ${diff === 0 ? 'text-emerald-400' : diff < 0 ? 'text-rose-400' : 'text-amber-400'}`;
+                }
+            }
+            if (momoVarEl) {
+                if (momoRaw === '') {
+                    momoVarEl.innerText = 'Variance: GH₵ 0.00';
+                    momoVarEl.className = 'text-[11px] font-bold block mt-1 text-gray-400';
+                } else {
+                    const diff = (parseFloat(momoRaw) || 0) - b.momoExpected;
+                    momoVarEl.innerText = `Variance: ${diff >= 0 ? '+' : ''}GH₵ ${diff.toFixed(2)} ${diff === 0 ? '(Balanced)' : diff < 0 ? '(Short)' : '(Over)'}`;
+                    momoVarEl.className = `text-[11px] font-bold block mt-1 ${diff === 0 ? 'text-emerald-400' : diff < 0 ? 'text-rose-400' : 'text-amber-400'}`;
+                }
+            }
+        }
+
+        async function saveShiftReconcileSnapshot() {
+            const dateStr = document.getElementById('rec-date')?.value || new Date().toISOString().split('T')[0];
+            const actor = document.getElementById('rec-actor')?.value.trim() || 'Salesperson';
+            const pettyCash = parseFloat(document.getElementById('rec-petty-cash')?.value) || 0;
+            const b = computeShiftBuckets(dateStr, pettyCash);
+            const cashCounted = parseFloat(document.getElementById('rec-cash-counted')?.value) || 0;
+            const momoActual = parseFloat(document.getElementById('rec-momo-actual')?.value) || 0;
+
+            shiftReconciliations.unshift({
+                id: 'rec_' + Date.now(),
+                date: dateStr,
+                actor,
+                pettyCash,
+                cashExpected: b.cashExpected,
+                cashCounted,
+                cashVariance: cashCounted - b.cashExpected,
+                momoExpected: b.momoExpected,
+                momoActual,
+                momoVariance: momoActual - b.momoExpected,
+                pendingTotal: b.pendingTotal,
+                pendingCount: b.pendingCount,
+                timestamp: Date.now()
+            });
+
+            await syncProductsToCloud();
+            renderReconcileHistory();
+            const msg = document.getElementById('rec-status-msg');
+            if (msg) {
+                msg.innerText = '✓ Shift snapshot saved!';
+                setTimeout(() => { msg.innerText = ''; }, 3000);
+            }
+        }
+
+        function copyShiftWhatsAppSummary() {
+            const dateStr = document.getElementById('rec-date')?.value || new Date().toISOString().split('T')[0];
+            const actor = document.getElementById('rec-actor')?.value.trim() || 'Salesperson';
+            const pettyCash = parseFloat(document.getElementById('rec-petty-cash')?.value) || 0;
+            const b = computeShiftBuckets(dateStr, pettyCash);
+            const cashCounted = parseFloat(document.getElementById('rec-cash-counted')?.value) || 0;
+            const momoActual = parseFloat(document.getElementById('rec-momo-actual')?.value) || 0;
+            const cashVar = cashCounted - b.cashExpected;
+            const momoVar = momoActual - b.momoExpected;
+
+            const text = `*FOCUSED WISE VENTURES — SHIFT CLOSE (${dateStr})*\n👤 *By:* ${actor}\n\n💵 *Cash Expected:* GH₵ ${b.cashExpected.toFixed(2)}\n💵 *Cash Counted:* GH₵ ${cashCounted.toFixed(2)} (Var: ${cashVar >= 0 ? '+' : ''}GH₵ ${cashVar.toFixed(2)})\n🧾 *Petty Cash Out:* GH₵ ${pettyCash.toFixed(2)}\n\n📱 *MoMo Expected:* GH₵ ${b.momoExpected.toFixed(2)}\n📱 *MoMo Actual:* GH₵ ${momoActual.toFixed(2)} (Var: ${momoVar >= 0 ? '+' : ''}GH₵ ${momoVar.toFixed(2)})\n\n⏳ *Pending / Unpaid:* GH₵ ${b.pendingTotal.toFixed(2)} (${b.pendingCount} orders)`;
+
+            navigator.clipboard.writeText(text).then(() => {
+                const msg = document.getElementById('rec-status-msg');
+                if (msg) {
+                    msg.innerText = '✓ Copied for WhatsApp!';
+                    setTimeout(() => { msg.innerText = ''; }, 3000);
+                }
+            }).catch(() => alert(text));
+        }
+
+        function renderReconcileHistory() {
+            const list = document.getElementById('rec-history-list');
+            if (!list) return;
+            if (shiftReconciliations.length === 0) {
+                list.innerHTML = `<div class="text-center py-4 text-gray-500 text-xs bg-navy-900/60 rounded-xl border border-navy-800">No shift closing snapshots saved yet.</div>`;
+                return;
+            }
+            list.innerHTML = shiftReconciliations.slice(0, 15).map(r => `
+                <div class="bg-navy-900 p-3 rounded-xl border border-navy-700 text-xs flex flex-wrap justify-between items-center gap-2">
+                    <div>
+                        <span class="font-bold text-white">${escapeHtml(r.date)}</span>
+                        <span class="text-gray-400 ml-2">by ${escapeHtml(r.actor)}</span>
+                    </div>
+                    <div class="flex flex-wrap gap-3 text-[11px]">
+                        <span class="text-emerald-400">Cash: GH₵${Number(r.cashCounted).toFixed(2)} <span class="text-gray-400">(Var ${r.cashVariance >= 0 ? '+' : ''}${Number(r.cashVariance).toFixed(2)})</span></span>
+                        <span class="text-teal-400">MoMo: GH₵${Number(r.momoActual).toFixed(2)}</span>
+                        <span class="text-amber-400">Pending: GH₵${Number(r.pendingTotal).toFixed(2)}</span>
+                    </div>
+                </div>
+            `).join('');
         }
 
         // ================= SUPPLIERS & MULTI-ITEM REQUESTS (WITH CUSTOM ITEM INPUT) =================
@@ -1687,6 +1985,7 @@
             ord.status = newStatus;
             await syncProductsToCloud();
             renderSalesAndOrders();
+            renderShiftReconcile();
         }
 
         // ================= INVENTORY MANAGEMENT =================
