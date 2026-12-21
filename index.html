@@ -37,6 +37,11 @@
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
         html { scroll-behavior: smooth; }
+        .tv-fullscreen-active #adm-view-execscreen {
+            min-height: 100vh;
+            padding: 2rem;
+            background: #070D19;
+        }
     </style>
 </head>
 <body id="top" class="bg-navy-900 text-gray-100 min-h-screen flex flex-col font-sans">
@@ -305,11 +310,11 @@
     <div id="admin-modal" class="fixed inset-0 z-50 overflow-y-auto hidden">
         <div class="fixed inset-0 bg-black/80 backdrop-blur-sm" onclick="toggleAdminModal()"></div>
         <div class="flex items-center justify-center min-h-screen p-4 relative z-10">
-            <div class="bg-navy-800 border border-navy-700 rounded-2xl max-w-5xl w-full p-6 sm:p-8 shadow-2xl relative">
+            <div id="admin-modal-card" class="bg-navy-800 border border-navy-700 rounded-2xl max-w-6xl w-full p-6 sm:p-8 shadow-2xl relative">
                 <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-navy-700 mb-6">
                     <div>
                         <h3 class="text-xl font-bold text-white">Live Cloud Store, POS Sales, Fleet & HR Manager</h3>
-                        <p class="text-xs text-teal-400">Multi-Laptop Live Sync • Inventory, POS & Online Orders, Suppliers, Riders & Payroll</p>
+                        <p class="text-xs text-teal-400">Multi-Laptop Live Sync • Inventory, POS & Online Orders, Suppliers, Riders, Payroll & Exec Screen</p>
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
                         <button onclick="refreshCloudNow()" class="text-xs bg-navy-900 hover:bg-navy-700 text-teal-400 border border-teal-500/30 font-bold px-3 py-1.5 rounded-lg">🔄 Sync Now</button>
@@ -320,8 +325,8 @@
                     </div>
                 </div>
 
-                <!-- Role-Based Login Screen -->
-                <div id="admin-auth-container" class="space-y-4">
+                <!-- Role-Based Login Screen (Masked Password) -->
+                <div id="admin-auth-container" class="max-w-md mx-auto space-y-4">
                     <div class="grid grid-cols-2 gap-2">
                         <button type="button" id="login-mode-admin" onclick="setLoginMode('admin')" class="py-2 rounded-xl text-xs font-bold bg-teal-500 text-navy-950 transition">Admin Login</button>
                         <button type="button" id="login-mode-sales" onclick="setLoginMode('sales')" class="py-2 rounded-xl text-xs font-bold bg-navy-900 text-gray-300 border border-navy-700 transition">Salesperson / Shopkeeper</button>
@@ -329,9 +334,11 @@
                     <div id="sales-name-wrap" class="hidden">
                         <input type="text" id="salesperson-name-input" placeholder="Your Name (e.g. Ama)" class="w-full bg-navy-900 border border-navy-600 rounded-xl px-4 py-3 text-white text-sm focus:outline-none focus:border-teal-500">
                     </div>
-                    <input type="password" id="admin-passcode" onkeyup="if(event.key==='Enter') verifyAdmin()" placeholder="Enter admin passcode" class="w-full bg-navy-900 border border-navy-600 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-teal-500">
+                    <div class="relative">
+                        <input type="password" id="admin-passcode" autocomplete="current-password" onkeyup="if(event.key==='Enter') verifyAdmin()" placeholder="Enter admin passcode" class="w-full bg-navy-900 border border-navy-600 rounded-xl pl-4 pr-12 py-3 text-white focus:outline-none focus:border-teal-500">
+                        <button type="button" onclick="togglePasscodeVisibility('admin-passcode', this)" aria-label="Toggle password visibility" class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-gray-400 hover:text-teal-400 font-semibold px-2 py-1">Show</button>
+                    </div>
                     <button onclick="verifyAdmin()" id="login-submit-btn" class="w-full bg-teal-600 hover:bg-teal-500 text-white font-bold py-3 rounded-xl shadow-lg">Unlock Admin Dashboard</button>
-                    <p class="text-[11px] text-gray-400 text-center">Default Salesperson PIN: <span class="text-teal-400 font-mono">1234</span></p>
                 </div>
 
                 <div id="admin-panel-content" class="hidden space-y-5">
@@ -341,6 +348,7 @@
                             <button onclick="switchAdminTab('sales')" id="adm-tab-sales" class="px-3.5 py-2 rounded-lg text-xs font-bold bg-teal-500 text-navy-950 shadow">🧾 Sales & Orders</button>
                             <button onclick="switchAdminTab('reconcile')" id="adm-tab-reconcile" class="px-3.5 py-2 rounded-lg text-xs font-bold bg-navy-900 text-gray-300 border border-navy-700 hover:border-teal-500/50">🧮 Shift Reconcile</button>
                             <button onclick="switchAdminTab('analytics')" id="adm-tab-analytics" class="px-3.5 py-2 rounded-lg text-xs font-bold bg-navy-900 text-gray-300 border border-navy-700 hover:border-teal-500/50">📈 Analytics & Charts</button>
+                            <button onclick="switchAdminTab('execscreen')" id="adm-tab-execscreen" class="px-3.5 py-2 rounded-lg text-xs font-bold bg-navy-900 text-amber-300 border border-amber-500/40 hover:bg-amber-500/10">📺 Office Screen</button>
                             <button onclick="switchAdminTab('inventory')" id="adm-tab-inventory" class="px-3.5 py-2 rounded-lg text-xs font-bold bg-navy-900 text-gray-300 border border-navy-700 hover:border-teal-500/50">📦 Store Inventory</button>
                             <button onclick="switchAdminTab('suppliers')" id="adm-tab-suppliers" class="px-3.5 py-2 rounded-lg text-xs font-bold bg-navy-900 text-gray-300 border border-navy-700 hover:border-teal-500/50">🏭 Suppliers</button>
                             <button onclick="switchAdminTab('dispatch')" id="adm-tab-dispatch" class="px-3.5 py-2 rounded-lg text-xs font-bold bg-navy-900 text-gray-300 border border-navy-700 hover:border-teal-500/50">🏍️ Daily Rider Dispatch</button>
@@ -433,7 +441,7 @@
                         <div id="admin-orders-list" class="space-y-3 max-h-96 overflow-y-auto pr-1"></div>
                     </div>
 
-                    <!-- TAB 0A: END-OF-SHIFT RECONCILE (ADDITIVE) -->
+                    <!-- TAB 0A: END-OF-SHIFT RECONCILE -->
                     <div id="adm-view-reconcile" class="hidden space-y-5">
                         <div class="bg-navy-900 p-4 rounded-xl border border-navy-700 flex flex-wrap items-center justify-between gap-3">
                             <div>
@@ -566,6 +574,75 @@
                         </div>
                     </div>
 
+                    <!-- TAB 0C: DEDICATED ADMIN-ONLY OFFICE / MEETING SCREEN -->
+                    <div id="adm-view-execscreen" class="hidden space-y-6">
+                        <div class="bg-navy-950 border border-amber-500/40 rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4">
+                            <div>
+                                <span class="text-[10px] uppercase tracking-widest text-amber-400 font-extrabold bg-amber-500/15 px-2.5 py-1 rounded-full border border-amber-500/30">Admin Exclusive • Big Screen &amp; Briefing Mode</span>
+                                <h4 class="text-xl sm:text-2xl font-extrabold text-white mt-2">Focused Wise Ventures — Executive Operations Board</h4>
+                                <p id="exec-period-subtitle" class="text-xs text-gray-400 mt-0.5">Live progress, activities &amp; discrepancies</p>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <div class="flex bg-navy-900 border border-navy-700 rounded-xl p-1 gap-1">
+                                    <button type="button" id="exec-btn-daily" onclick="setExecPeriod('daily')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-400 text-navy-950">Daily</button>
+                                    <button type="button" id="exec-btn-weekly" onclick="setExecPeriod('weekly')" class="px-3 py-1.5 rounded-lg text-xs font-bold text-gray-300 hover:bg-navy-800">Weekly</button>
+                                    <button type="button" id="exec-btn-monthly" onclick="setExecPeriod('monthly')" class="px-3 py-1.5 rounded-lg text-xs font-bold text-gray-300 hover:bg-navy-800">Monthly</button>
+                                    <button type="button" id="exec-btn-yearly" onclick="setExecPeriod('yearly')" class="px-3 py-1.5 rounded-lg text-xs font-bold text-gray-300 hover:bg-navy-800">Yearly</button>
+                                </div>
+                                <button type="button" onclick="toggleExecFullscreen()" class="bg-teal-500 hover:bg-teal-400 text-navy-950 font-extrabold px-4 py-2 rounded-xl text-xs shadow">⛶ Fullscreen TV</button>
+                            </div>
+                        </div>
+
+                        <!-- Progress KPI Strip -->
+                        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                            <div class="bg-navy-950 border border-emerald-500/30 rounded-2xl p-4">
+                                <span class="text-[11px] uppercase text-gray-400 font-semibold block">Gross Progress (Sales)</span>
+                                <strong id="exec-kpi-revenue" class="text-2xl sm:text-3xl font-extrabold text-emerald-400 font-mono block mt-1">GH₵ 0.00</strong>
+                                <span id="exec-kpi-orders" class="text-xs text-gray-400">0 transactions</span>
+                            </div>
+                            <div class="bg-navy-950 border border-teal-500/30 rounded-2xl p-4">
+                                <span class="text-[11px] uppercase text-gray-400 font-semibold block">Rider Remitted</span>
+                                <strong id="exec-kpi-rider" class="text-2xl sm:text-3xl font-extrabold text-teal-400 font-mono block mt-1">GH₵ 0.00</strong>
+                                <span id="exec-kpi-runs" class="text-xs text-gray-400">0 reconciled runs</span>
+                            </div>
+                            <div class="bg-navy-950 border border-rose-500/40 rounded-2xl p-4">
+                                <span class="text-[11px] uppercase text-rose-300 font-semibold block">Total Discrepancies</span>
+                                <strong id="exec-kpi-discrepancy" class="text-2xl sm:text-3xl font-extrabold text-rose-400 font-mono block mt-1">GH₵ 0.00</strong>
+                                <span id="exec-kpi-flags" class="text-xs text-rose-300/80">0 alerts</span>
+                            </div>
+                            <div class="bg-navy-950 border border-amber-500/30 rounded-2xl p-4">
+                                <span class="text-[11px] uppercase text-amber-300 font-semibold block">Pending / Unpaid</span>
+                                <strong id="exec-kpi-pending" class="text-2xl sm:text-3xl font-extrabold text-amber-400 font-mono block mt-1">GH₵ 0.00</strong>
+                                <span id="exec-kpi-stock-alerts" class="text-xs text-gray-400">0 low/out items</span>
+                            </div>
+                        </div>
+
+                        <!-- Progress Chart -->
+                        <div class="bg-navy-950 border border-navy-700 rounded-2xl p-5">
+                            <h5 id="exec-chart-title" class="text-sm font-bold text-white uppercase mb-3">Progress Trend</h5>
+                            <div class="h-72"><canvas id="chart-exec-progress"></canvas></div>
+                        </div>
+
+                        <!-- Discrepancies & Activities Split -->
+                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                            <div class="bg-navy-950 border border-rose-500/30 rounded-2xl p-5 space-y-3">
+                                <div class="flex items-center justify-between">
+                                    <h5 class="text-sm font-extrabold text-rose-400 uppercase">⚠️ Discrepancies &amp; Exceptions</h5>
+                                    <span id="exec-disc-count" class="text-xs font-bold text-rose-300 bg-rose-500/15 px-2.5 py-0.5 rounded-full">0</span>
+                                </div>
+                                <div id="exec-discrepancies-list" class="space-y-2.5 max-h-80 overflow-y-auto pr-1 text-xs"></div>
+                            </div>
+
+                            <div class="bg-navy-950 border border-teal-500/30 rounded-2xl p-5 space-y-3">
+                                <div class="flex items-center justify-between">
+                                    <h5 class="text-sm font-extrabold text-teal-400 uppercase">🕒 Recent Activities</h5>
+                                    <span id="exec-act-count" class="text-xs font-bold text-teal-300 bg-teal-500/15 px-2.5 py-0.5 rounded-full">0</span>
+                                </div>
+                                <div id="exec-activities-list" class="space-y-2.5 max-h-80 overflow-y-auto pr-1 text-xs"></div>
+                            </div>
+                        </div>
+                    </div>
+
                     <!-- TAB 1: STORE INVENTORY -->
                     <div id="adm-view-inventory" class="hidden space-y-6">
                         <div class="bg-navy-900 p-4 rounded-xl border border-navy-700">
@@ -677,8 +754,35 @@
                         </div>
                     </div>
 
-                    <!-- TAB 4: UNIFIED STAFF ONBOARDING & YEAR-END RIDER AWARDS -->
+                    <!-- TAB 4: UNIFIED STAFF ONBOARDING, PIN SECURITY & YEAR-END RIDER AWARDS -->
                     <div id="adm-view-staff" class="hidden space-y-6">
+                        <!-- Admin-Only Staff Login PIN Security -->
+                        <div class="bg-navy-950 border border-teal-500/40 p-4 rounded-xl space-y-3">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <div>
+                                    <h4 class="text-sm font-bold text-teal-400 uppercase">🔐 Staff / Shopkeeper Login PIN Security</h4>
+                                    <p class="text-[11px] text-gray-400">Current PIN is masked for safety. Set a new PIN (4+ characters) and sync to cloud.</p>
+                                </div>
+                                <span id="staff-pin-status" class="text-xs font-semibold text-emerald-400"></span>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 items-end">
+                                <div class="relative">
+                                    <label class="text-[10px] text-gray-400 uppercase block mb-1">New Staff PIN</label>
+                                    <input type="password" id="new-staff-pin" autocomplete="new-password" placeholder="Enter new PIN" class="w-full bg-navy-800 border border-navy-600 rounded-lg pl-3 pr-12 py-2 text-xs text-white">
+                                    <button type="button" onclick="togglePasscodeVisibility('new-staff-pin', this)" class="absolute right-2 bottom-1.5 text-[10px] text-gray-400 hover:text-teal-400 font-semibold px-1.5 py-0.5">Show</button>
+                                </div>
+                                <div class="relative">
+                                    <label class="text-[10px] text-gray-400 uppercase block mb-1">Confirm New PIN</label>
+                                    <input type="password" id="confirm-staff-pin" autocomplete="new-password" placeholder="Re-enter PIN" class="w-full bg-navy-800 border border-navy-600 rounded-lg pl-3 pr-12 py-2 text-xs text-white">
+                                    <button type="button" onclick="togglePasscodeVisibility('confirm-staff-pin', this)" class="absolute right-2 bottom-1.5 text-[10px] text-gray-400 hover:text-teal-400 font-semibold px-1.5 py-0.5">Show</button>
+                                </div>
+                                <div class="flex gap-2">
+                                    <button type="button" onclick="updateStaffPin()" class="flex-1 bg-teal-600 hover:bg-teal-500 text-white font-bold py-2 px-3 rounded-lg text-xs">Update PIN</button>
+                                    <button type="button" onclick="resetStaffPinToDefault()" class="bg-navy-800 hover:bg-navy-700 border border-navy-600 text-gray-300 font-bold py-2 px-3 rounded-lg text-xs">Reset</button>
+                                </div>
+                            </div>
+                        </div>
+
                         <div class="bg-navy-900 p-4 rounded-xl border border-navy-700 space-y-3">
                             <h4 class="text-sm font-bold text-teal-400 uppercase">Onboard New Employee (Shop Staff / Sales Rider)</h4>
                             <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
@@ -942,6 +1046,14 @@
             return clean;
         }
 
+        function togglePasscodeVisibility(inputId, btn) {
+            const inp = document.getElementById(inputId);
+            if (!inp) return;
+            const isHidden = inp.type === 'password';
+            inp.type = isHidden ? 'text' : 'password';
+            if (btn) btn.innerText = isHidden ? 'Hide' : 'Show';
+        }
+
         let deferredPrompt;
         window.addEventListener('beforeinstallprompt', (e) => {
             e.preventDefault();
@@ -968,11 +1080,13 @@
         const JSONBIN_API_KEY = '$2a$10$EQueRDn8UeTLOAxC80QQXO0jpKomw6CVVJNKNvtXamS13ZQqaClpe';
 
         // ================= ROLE-BASED ACCESS CONFIG =================
-        const SALESPERSON_PIN = '1234';
-        const ADMIN_ONLY_TABS = ['analytics', 'inventory', 'staff', 'payroll'];
+        const DEFAULT_SALESPERSON_PIN = '1234';
+        let staffPin = localStorage.getItem('fwv_staff_pin') || DEFAULT_SALESPERSON_PIN;
+        const ADMIN_ONLY_TABS = ['analytics', 'execscreen', 'inventory', 'staff', 'payroll'];
         let currentLoginMode = 'admin';
         let currentRole = null; // 'admin' | 'sales'
         let currentAttendant = '';
+        let execPeriod = 'daily';
 
         const fallbackProducts = [
             { id: 'p1', name: 'Fresh Cut Goat Meat', category: 'frozen', price: 65, stockQty: 50, unit: 'per kg', image: '' },
@@ -1090,23 +1204,19 @@
                             if (Array.isArray(data.record.products) && data.record.products.length > 0) {
                                 products = normalizeProducts(data.record.products);
                             }
-                            if (Array.isArray(data.record.orders)) {
-                                orders = data.record.orders;
-                            }
-                            if (Array.isArray(data.record.suppliers)) {
-                                suppliers = data.record.suppliers;
-                            }
-                            if (Array.isArray(data.record.employees)) {
-                                employees = data.record.employees;
-                            }
-                            if (Array.isArray(data.record.riderLogs)) {
-                                riderLogs = data.record.riderLogs;
-                            }
+                            if (Array.isArray(data.record.orders)) orders = data.record.orders;
+                            if (Array.isArray(data.record.suppliers)) suppliers = data.record.suppliers;
+                            if (Array.isArray(data.record.employees)) employees = data.record.employees;
+                            if (Array.isArray(data.record.riderLogs)) riderLogs = data.record.riderLogs;
                             if (data.record.payrollRecords && typeof data.record.payrollRecords === 'object') {
                                 payrollRecords = data.record.payrollRecords;
                             }
                             if (Array.isArray(data.record.shiftReconciliations)) {
                                 shiftReconciliations = data.record.shiftReconciliations;
+                            }
+                            if (typeof data.record.staffPin === 'string' && data.record.staffPin.trim()) {
+                                staffPin = data.record.staffPin.trim();
+                                localStorage.setItem('fwv_staff_pin', staffPin);
                             }
                         }
                         localStorage.setItem('fwv_products', JSON.stringify(products));
@@ -1129,6 +1239,7 @@
                                 renderStaffAndLeaderboard();
                                 renderPayrollSheet();
                                 renderSalesAnalytics();
+                                renderExecScreen();
                             }
                         }
                     }
@@ -1144,12 +1255,17 @@
             localStorage.setItem('fwv_rider_logs', JSON.stringify(riderLogs));
             localStorage.setItem('fwv_payroll', JSON.stringify(payrollRecords));
             localStorage.setItem('fwv_shift_reconciliations', JSON.stringify(shiftReconciliations));
+            localStorage.setItem('fwv_staff_pin', staffPin);
 
             const status = document.getElementById('admin-save-status');
             if (status) status.innerText = 'Syncing cloud data...';
             try {
                 const ridersSubset = employees.filter(e => e.role === 'Sales Rider');
-                const payload = { products, orders, suppliers, employees, riders: ridersSubset, riderLogs, payrollRecords, shiftReconciliations };
+                const payload = {
+                    products, orders, suppliers, employees,
+                    riders: ridersSubset, riderLogs, payrollRecords,
+                    shiftReconciliations, staffPin
+                };
 
                 await fetch(`https://api.jsonbin.io/v3/b/${JSONBIN_BIN_ID}`, {
                     method: 'PUT',
@@ -1462,7 +1578,7 @@
             document.getElementById('momo-total-result').innerText = `GH₵ ${(amt + fee).toFixed(2)}`;
         }
 
-        // ================= ROLE-BASED LOGIN & ADMIN MODAL =================
+        // ================= ROLE-BASED LOGIN & PIN MANAGEMENT =================
         function setLoginMode(mode) {
             currentLoginMode = mode;
             const isAdmin = mode === 'admin';
@@ -1473,13 +1589,51 @@
                 ? 'py-2 rounded-xl text-xs font-bold bg-teal-500 text-navy-950 transition'
                 : 'py-2 rounded-xl text-xs font-bold bg-navy-900 text-gray-300 border border-navy-700 transition';
             document.getElementById('sales-name-wrap').classList.toggle('hidden', isAdmin);
-            document.getElementById('admin-passcode').placeholder = isAdmin ? 'Enter admin passcode' : 'Enter salesperson PIN';
+            const passInput = document.getElementById('admin-passcode');
+            passInput.type = 'password';
+            passInput.value = '';
+            passInput.placeholder = isAdmin ? 'Enter admin passcode' : 'Enter salesperson PIN';
             document.getElementById('login-submit-btn').innerText = isAdmin ? 'Unlock Admin Dashboard' : 'Unlock Sales, Dispatch & Supply';
         }
 
+        async function updateStaffPin() {
+            if (currentRole !== 'admin') return;
+            const nextPin = document.getElementById('new-staff-pin')?.value.trim() || '';
+            const confirmPin = document.getElementById('confirm-staff-pin')?.value.trim() || '';
+            const statusEl = document.getElementById('staff-pin-status');
+
+            if (nextPin.length < 4) {
+                alert('Staff PIN must be at least 4 characters.');
+                return;
+            }
+            if (nextPin !== confirmPin) {
+                alert('New PIN and confirmation do not match.');
+                return;
+            }
+
+            staffPin = nextPin;
+            await syncProductsToCloud();
+            document.getElementById('new-staff-pin').value = '';
+            document.getElementById('confirm-staff-pin').value = '';
+            if (statusEl) {
+                statusEl.innerText = '✓ Staff PIN updated & synced';
+                setTimeout(() => { statusEl.innerText = ''; }, 3500);
+            }
+        }
+
+        async function resetStaffPinToDefault() {
+            if (currentRole !== 'admin') return;
+            if (!confirm('Reset staff login PIN back to default?')) return;
+            staffPin = DEFAULT_SALESPERSON_PIN;
+            await syncProductsToCloud();
+            const statusEl = document.getElementById('staff-pin-status');
+            if (statusEl) {
+                statusEl.innerText = '✓ Staff PIN reset to default';
+                setTimeout(() => { statusEl.innerText = ''; }, 3500);
+            }
+        }
+
         function applyRoleVisibility() {
-            // Salesperson / Shopkeeper can access: Sales & Orders, Shift Reconcile, Suppliers, Daily Rider Dispatch
-            // Admin-only tabs: Analytics, Store Inventory, Staff & Awards, Monthly Payroll
             ADMIN_ONLY_TABS.forEach(t => {
                 const btn = document.getElementById(`adm-tab-${t}`);
                 if (btn) btn.classList.toggle('hidden', currentRole === 'sales');
@@ -1502,6 +1656,8 @@
             modal.classList.toggle('hidden');
             if (!modal.classList.contains('hidden')) {
                 fetchCloudProducts();
+            } else if (document.fullscreenElement) {
+                document.exitFullscreen().catch(() => {});
             }
         }
 
@@ -1512,7 +1668,7 @@
                 currentRole = 'admin';
                 currentAttendant = 'Admin';
             } else {
-                if (pass !== SALESPERSON_PIN) { alert('Incorrect salesperson PIN.'); return; }
+                if (pass !== staffPin) { alert('Incorrect salesperson PIN.'); return; }
                 currentRole = 'sales';
                 currentAttendant = document.getElementById('salesperson-name-input').value.trim() || 'Salesperson';
             }
@@ -1531,6 +1687,7 @@
             renderDispatchUI();
             if (currentRole === 'admin') {
                 renderSalesAnalytics();
+                renderExecScreen();
                 renderAdminList();
                 renderStaffAndLeaderboard();
                 renderPayrollSheet();
@@ -1543,27 +1700,33 @@
             document.getElementById('admin-auth-container').classList.remove('hidden');
             document.getElementById('admin-panel-content').classList.add('hidden');
             document.getElementById('admin-lock-btn').classList.add('hidden');
+            if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
         }
 
         function switchAdminTab(tabName) {
             if (currentRole === 'sales' && ADMIN_ONLY_TABS.includes(tabName)) {
                 tabName = 'sales';
             }
-            ['sales', 'reconcile', 'analytics', 'inventory', 'suppliers', 'dispatch', 'staff', 'payroll'].forEach(t => {
+            ['sales', 'reconcile', 'analytics', 'execscreen', 'inventory', 'suppliers', 'dispatch', 'staff', 'payroll'].forEach(t => {
                 const btn = document.getElementById(`adm-tab-${t}`);
                 const view = document.getElementById(`adm-view-${t}`);
                 if (!btn || !view) return;
                 if (t === tabName) {
-                    btn.className = 'px-3.5 py-2 rounded-lg text-xs font-bold bg-teal-500 text-navy-950 shadow';
+                    btn.className = t === 'execscreen'
+                        ? 'px-3.5 py-2 rounded-lg text-xs font-bold bg-amber-400 text-navy-950 shadow'
+                        : 'px-3.5 py-2 rounded-lg text-xs font-bold bg-teal-500 text-navy-950 shadow';
                     view.classList.remove('hidden');
                 } else {
-                    btn.className = 'px-3.5 py-2 rounded-lg text-xs font-bold bg-navy-900 text-gray-300 border border-navy-700 hover:border-teal-500/50';
+                    btn.className = t === 'execscreen'
+                        ? 'px-3.5 py-2 rounded-lg text-xs font-bold bg-navy-900 text-amber-300 border border-amber-500/40 hover:bg-amber-500/10'
+                        : 'px-3.5 py-2 rounded-lg text-xs font-bold bg-navy-900 text-gray-300 border border-navy-700 hover:border-teal-500/50';
                     view.classList.add('hidden');
                 }
             });
             if (tabName === 'sales') { populateWalkinProducts(); renderSalesAndOrders(); }
             if (tabName === 'reconcile') renderShiftReconcile();
             if (tabName === 'analytics') renderSalesAnalytics();
+            if (tabName === 'execscreen') renderExecScreen();
             if (tabName === 'suppliers') renderSuppliersList();
             if (tabName === 'dispatch') renderDispatchUI();
             if (tabName === 'staff') renderStaffAndLeaderboard();
@@ -1675,10 +1838,11 @@
             renderCatalog();
             renderSalesAndOrders();
             renderShiftReconcile();
+            if (currentRole === 'admin') renderExecScreen();
             alert(`Sale recorded!${method === 'Cash' ? ` Change to give: GH₵ ${changeGiven.toFixed(2)}` : ''}`);
         }
 
-        // ================= END-OF-SHIFT RECONCILE (ADDITIVE) =================
+        // ================= END-OF-SHIFT RECONCILE =================
         function computeShiftBuckets(dateStr, pettyCash = 0) {
             let cashExpected = 0, momoExpected = 0, pendingTotal = 0, pendingCount = 0;
             orders.forEach(o => {
@@ -1775,6 +1939,7 @@
 
             await syncProductsToCloud();
             renderReconcileHistory();
+            if (currentRole === 'admin') renderExecScreen();
             const msg = document.getElementById('rec-status-msg');
             if (msg) {
                 msg.innerText = '✓ Shift snapshot saved!';
@@ -1825,7 +1990,7 @@
             `).join('');
         }
 
-        // ================= SUPPLIERS & MULTI-ITEM REQUESTS (WITH CUSTOM ITEM INPUT) =================
+        // ================= SUPPLIERS & MULTI-ITEM REQUESTS =================
         async function addNewSupplier() {
             const name = document.getElementById('sup-name').value.trim();
             const contact = document.getElementById('sup-contact').value.trim();
@@ -1838,16 +2003,7 @@
             if (!phone && !email) { alert('Enter at least a WhatsApp/phone number or email address.'); return; }
 
             await fetchCloudProducts();
-            suppliers.unshift({
-                id: 'sup_' + Date.now(),
-                name,
-                contact,
-                category,
-                phone,
-                email,
-                notes,
-                createdAt: Date.now()
-            });
+            suppliers.unshift({ id: 'sup_' + Date.now(), name, contact, category, phone, email, notes, createdAt: Date.now() });
 
             await syncProductsToCloud();
             ['sup-name', 'sup-contact', 'sup-phone', 'sup-email', 'sup-notes'].forEach(id => {
@@ -1871,29 +2027,15 @@
 
             const prodId = prodSel.value;
             const qty = parseFloat(qtyInput.value);
-            if (!prodId || isNaN(qty) || qty <= 0) {
-                alert('Please enter a valid quantity.');
-                return;
-            }
+            if (!prodId || isNaN(qty) || qty <= 0) { alert('Please enter a valid quantity.'); return; }
 
             const prod = products.find(p => p.id === prodId);
             if (!prod) return;
 
             if (!supplierDraftItems[supplierId]) supplierDraftItems[supplierId] = [];
             const existing = supplierDraftItems[supplierId].find(item => item.id === prodId);
-
-            if (existing) {
-                existing.qty += qty;
-            } else {
-                supplierDraftItems[supplierId].push({
-                    id: prod.id,
-                    name: prod.name,
-                    unit: prod.unit || 'units',
-                    currentStock: prod.stockQty,
-                    isCustom: false,
-                    qty
-                });
-            }
+            if (existing) existing.qty += qty;
+            else supplierDraftItems[supplierId].push({ id: prod.id, name: prod.name, unit: prod.unit || 'units', currentStock: prod.stockQty, isCustom: false, qty });
 
             qtyInput.value = '10';
             renderSuppliersList();
@@ -1908,34 +2050,14 @@
             const itemName = nameInput.value.trim();
             const unit = (unitInput?.value.trim()) || 'units';
             const qty = parseFloat(qtyInput.value);
-
-            if (!itemName) {
-                alert('Please type the custom item name (e.g. Chicken Franks or Smoked Herring).');
-                nameInput.focus();
-                return;
-            }
-            if (isNaN(qty) || qty <= 0) {
-                alert('Please enter a valid quantity.');
-                qtyInput.focus();
-                return;
-            }
+            if (!itemName) { alert('Please type the custom item name.'); nameInput.focus(); return; }
+            if (isNaN(qty) || qty <= 0) { alert('Please enter a valid quantity.'); qtyInput.focus(); return; }
 
             if (!supplierDraftItems[supplierId]) supplierDraftItems[supplierId] = [];
             const customKey = 'custom_' + itemName.toLowerCase().replace(/\s+/g, '_') + '_' + unit.toLowerCase().replace(/\s+/g, '_');
             const existing = supplierDraftItems[supplierId].find(item => item.id === customKey);
-
-            if (existing) {
-                existing.qty += qty;
-            } else {
-                supplierDraftItems[supplierId].push({
-                    id: customKey,
-                    name: itemName,
-                    unit,
-                    currentStock: null,
-                    isCustom: true,
-                    qty
-                });
-            }
+            if (existing) existing.qty += qty;
+            else supplierDraftItems[supplierId].push({ id: customKey, name: itemName, unit, currentStock: null, isCustom: true, qty });
 
             nameInput.value = '';
             if (unitInput) unitInput.value = '';
@@ -1958,48 +2080,34 @@
             const list = document.getElementById('admin-suppliers-list');
             const badge = document.getElementById('supplier-count-badge');
             if (!list) return;
-
             if (badge) badge.innerText = `${suppliers.length} Supplier${suppliers.length === 1 ? '' : 's'}`;
-
             if (suppliers.length === 0) {
-                list.innerHTML = `<div class="text-center py-7 text-gray-400 text-xs bg-navy-900/60 rounded-xl border border-navy-800">No suppliers added yet. Add a supplier above to send 1-click WhatsApp or Email restock requests.</div>`;
+                list.innerHTML = `<div class="text-center py-7 text-gray-400 text-xs bg-navy-900/60 rounded-xl border border-navy-800">No suppliers added yet.</div>`;
                 return;
             }
-
             list.innerHTML = suppliers.map(sup => {
                 const safeId = escapeHtml(sup.id);
-                const matchingProducts = sup.category && sup.category !== 'all'
-                    ? products.filter(p => p.category === sup.category)
-                    : products;
+                const matchingProducts = sup.category && sup.category !== 'all' ? products.filter(p => p.category === sup.category) : products;
                 const prodOptions = (matchingProducts.length > 0 ? matchingProducts : products).map(p =>
                     `<option value="${escapeHtml(p.id)}">${escapeHtml(p.name)} (Stock: ${p.stockQty} ${escapeHtml(p.unit)})</option>`
                 ).join('');
-
                 const draft = supplierDraftItems[sup.id] || [];
                 const draftHtml = draft.length > 0
-                    ? `
-                        <div class="bg-navy-900/90 border border-teal-500/30 rounded-lg p-2.5 space-y-1.5">
-                            <div class="flex items-center justify-between">
-                                <span class="text-[10px] font-bold uppercase text-teal-400">Request List (${draft.length} item${draft.length === 1 ? '' : 's'})</span>
-                                <button onclick="clearSupplierDraft('${safeId}')" class="text-[10px] text-rose-400 hover:underline">Clear List</button>
-                            </div>
-                            <div class="space-y-1 max-h-32 overflow-y-auto pr-1">
-                                ${draft.map((item, idx) => `
-                                    <div class="flex items-center justify-between text-[11px] bg-navy-950/70 px-2 py-1 rounded border border-navy-800">
-                                        <span class="text-gray-200">
-                                            #${idx + 1} <strong>${escapeHtml(item.name)}</strong>
-                                            ${item.isCustom ? `<span class="text-[9px] bg-amber-500/20 text-amber-300 px-1.5 py-0.5 rounded ml-1">Custom</span>` : ''}
-                                            — <span class="text-amber-300 font-bold">${item.qty} ${escapeHtml(item.unit)}</span>
-                                            ${item.isCustom ? '' : `<span class="text-gray-500">(Stock: ${item.currentStock})</span>`}
-                                        </span>
-                                        <button onclick="removeSupplierDraftItem('${safeId}', '${escapeHtml(item.id)}')" class="text-rose-400 hover:text-rose-300 font-bold ml-2">✕</button>
-                                    </div>
-                                `).join('')}
-                            </div>
+                    ? `<div class="bg-navy-900/90 border border-teal-500/30 rounded-lg p-2.5 space-y-1.5">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[10px] font-bold uppercase text-teal-400">Request List (${draft.length})</span>
+                            <button onclick="clearSupplierDraft('${safeId}')" class="text-[10px] text-rose-400 hover:underline">Clear List</button>
                         </div>
-                    `
-                    : `<p class="text-[10px] text-gray-500 italic">Tip: Add catalog or custom items to build a multi-item order list, or click WhatsApp/Email directly for the selected item.</p>`;
-
+                        <div class="space-y-1 max-h-32 overflow-y-auto pr-1">
+                            ${draft.map((item, idx) => `
+                                <div class="flex items-center justify-between text-[11px] bg-navy-950/70 px-2 py-1 rounded border border-navy-800">
+                                    <span class="text-gray-200">#${idx + 1} <strong>${escapeHtml(item.name)}</strong> — <span class="text-amber-300 font-bold">${item.qty} ${escapeHtml(item.unit)}</span></span>
+                                    <button onclick="removeSupplierDraftItem('${safeId}', '${escapeHtml(item.id)}')" class="text-rose-400 font-bold ml-2">✕</button>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>`
+                    : `<p class="text-[10px] text-gray-500 italic">Tip: Add catalog or custom items to build a multi-item order list.</p>`;
                 const hasWa = Boolean(formatSupplierWhatsApp(sup.phone));
                 const hasEmail = Boolean(sup.email && sup.email.includes('@'));
 
@@ -2011,64 +2119,26 @@
                                     <span class="font-bold text-white text-sm">${escapeHtml(sup.name)}</span>
                                     <span class="text-[10px] uppercase bg-teal-500/20 text-teal-300 px-2 py-0.5 rounded border border-teal-500/30">${escapeHtml(sup.category || 'all')}</span>
                                 </div>
-                                <p class="text-[11px] text-gray-400 mt-1">
-                                    ${sup.contact ? `👤 ${escapeHtml(sup.contact)} • ` : ''}
-                                    ${sup.phone ? `📞 ${escapeHtml(sup.phone)}` : ''}
-                                    ${sup.email ? ` • ✉️ ${escapeHtml(sup.email)}` : ''}
-                                </p>
-                                ${sup.notes ? `<p class="text-[11px] text-amber-300/90 mt-0.5">${escapeHtml(sup.notes)}</p>` : ''}
+                                <p class="text-[11px] text-gray-400 mt-1">${sup.contact ? `👤 ${escapeHtml(sup.contact)} • ` : ''}${sup.phone ? `📞 ${escapeHtml(sup.phone)}` : ''}${sup.email ? ` • ✉️ ${escapeHtml(sup.email)}` : ''}</p>
                             </div>
                             <button onclick="deleteSupplier('${safeId}')" class="text-rose-400 hover:underline text-[11px]">Delete</button>
                         </div>
-
                         <div class="bg-navy-950/80 p-3 rounded-xl border border-navy-800 space-y-2.5">
-                            <!-- Catalog Item Picker -->
                             <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-end">
-                                <div class="sm:col-span-7">
-                                    <label class="text-[9px] text-gray-400 uppercase block mb-1">From Store Catalog</label>
-                                    <select id="sup-prod-${safeId}" class="w-full bg-navy-800 border border-navy-600 rounded-lg px-2.5 py-2 text-xs text-white">${prodOptions}</select>
-                                </div>
-                                <div class="sm:col-span-2">
-                                    <label class="text-[9px] text-gray-400 uppercase block mb-1">Qty</label>
-                                    <input type="number" id="sup-qty-${safeId}" min="1" value="20" class="w-full bg-navy-800 border border-navy-600 rounded-lg px-2.5 py-2 text-xs text-white font-bold">
-                                </div>
-                                <div class="sm:col-span-3">
-                                    <button onclick="addItemToSupplierDraft('${safeId}')" class="w-full bg-navy-800 hover:bg-navy-700 border border-teal-500/40 text-teal-400 font-bold py-2 px-2.5 rounded-lg text-[11px] transition">
-                                        + Add Catalog
-                                    </button>
-                                </div>
+                                <div class="sm:col-span-7"><select id="sup-prod-${safeId}" class="w-full bg-navy-800 border border-navy-600 rounded-lg px-2.5 py-2 text-xs text-white">${prodOptions}</select></div>
+                                <div class="sm:col-span-2"><input type="number" id="sup-qty-${safeId}" min="1" value="20" class="w-full bg-navy-800 border border-navy-600 rounded-lg px-2.5 py-2 text-xs text-white font-bold"></div>
+                                <div class="sm:col-span-3"><button onclick="addItemToSupplierDraft('${safeId}')" class="w-full bg-navy-800 hover:bg-navy-700 border border-teal-500/40 text-teal-400 font-bold py-2 px-2.5 rounded-lg text-[11px]">+ Add Catalog</button></div>
                             </div>
-
-                            <!-- Custom Item Input (Not in Catalog) -->
                             <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-end pt-2 border-t border-navy-800/80">
-                                <div class="sm:col-span-5">
-                                    <label class="text-[9px] text-amber-400 uppercase block mb-1">Custom Item (Not in Catalog)</label>
-                                    <input type="text" id="sup-custom-name-${safeId}" placeholder="e.g. Chicken Franks, Smoked Herring" onkeydown="if(event.key==='Enter') addCustomItemToSupplierDraft('${safeId}')" class="w-full bg-navy-800 border border-amber-500/30 rounded-lg px-2.5 py-2 text-xs text-white placeholder-gray-500 focus:outline-none focus:border-amber-400">
-                                </div>
-                                <div class="sm:col-span-2">
-                                    <label class="text-[9px] text-gray-400 uppercase block mb-1">Unit</label>
-                                    <input type="text" id="sup-custom-unit-${safeId}" placeholder="kg / box" onkeydown="if(event.key==='Enter') addCustomItemToSupplierDraft('${safeId}')" class="w-full bg-navy-800 border border-navy-600 rounded-lg px-2.5 py-2 text-xs text-white placeholder-gray-500">
-                                </div>
-                                <div class="sm:col-span-2">
-                                    <label class="text-[9px] text-gray-400 uppercase block mb-1">Qty</label>
-                                    <input type="number" id="sup-custom-qty-${safeId}" min="1" value="10" onkeydown="if(event.key==='Enter') addCustomItemToSupplierDraft('${safeId}')" class="w-full bg-navy-800 border border-navy-600 rounded-lg px-2.5 py-2 text-xs text-white font-bold">
-                                </div>
-                                <div class="sm:col-span-3">
-                                    <button onclick="addCustomItemToSupplierDraft('${safeId}')" class="w-full bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-300 font-bold py-2 px-2.5 rounded-lg text-[11px] transition">
-                                        + Add Custom
-                                    </button>
-                                </div>
+                                <div class="sm:col-span-5"><input type="text" id="sup-custom-name-${safeId}" placeholder="Custom item name" onkeydown="if(event.key==='Enter') addCustomItemToSupplierDraft('${safeId}')" class="w-full bg-navy-800 border border-amber-500/30 rounded-lg px-2.5 py-2 text-xs text-white"></div>
+                                <div class="sm:col-span-2"><input type="text" id="sup-custom-unit-${safeId}" placeholder="kg / box" onkeydown="if(event.key==='Enter') addCustomItemToSupplierDraft('${safeId}')" class="w-full bg-navy-800 border border-navy-600 rounded-lg px-2.5 py-2 text-xs text-white"></div>
+                                <div class="sm:col-span-2"><input type="number" id="sup-custom-qty-${safeId}" min="1" value="10" onkeydown="if(event.key==='Enter') addCustomItemToSupplierDraft('${safeId}')" class="w-full bg-navy-800 border border-navy-600 rounded-lg px-2.5 py-2 text-xs text-white font-bold"></div>
+                                <div class="sm:col-span-3"><button onclick="addCustomItemToSupplierDraft('${safeId}')" class="w-full bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-300 font-bold py-2 px-2.5 rounded-lg text-[11px]">+ Add Custom</button></div>
                             </div>
-
                             ${draftHtml}
-
                             <div class="grid grid-cols-2 gap-2 pt-1">
-                                <button onclick="sendSupplyRequest('${safeId}', 'whatsapp')" ${hasWa ? '' : 'disabled'} class="py-2 px-2.5 rounded-lg font-bold text-[11px] flex items-center justify-center gap-1 transition ${hasWa ? 'bg-emerald-600 hover:bg-emerald-500 text-white shadow' : 'bg-navy-800 text-gray-500 cursor-not-allowed border border-navy-700'}">
-                                    <span>📲</span><span>Send via WhatsApp${draft.length > 0 ? ` (${draft.length})` : ''}</span>
-                                </button>
-                                <button onclick="sendSupplyRequest('${safeId}', 'email')" ${hasEmail ? '' : 'disabled'} class="py-2 px-2.5 rounded-lg font-bold text-[11px] flex items-center justify-center gap-1 transition ${hasEmail ? 'bg-teal-600 hover:bg-teal-500 text-white shadow' : 'bg-navy-800 text-gray-500 cursor-not-allowed border border-navy-700'}">
-                                    <span>✉️</span><span>Send via Email${draft.length > 0 ? ` (${draft.length})` : ''}</span>
-                                </button>
+                                <button onclick="sendSupplyRequest('${safeId}', 'whatsapp')" ${hasWa ? '' : 'disabled'} class="py-2 px-2.5 rounded-lg font-bold text-[11px] ${hasWa ? 'bg-emerald-600 hover:bg-emerald-500 text-white' : 'bg-navy-800 text-gray-500 cursor-not-allowed'}">📲 WhatsApp${draft.length > 0 ? ` (${draft.length})` : ''}</button>
+                                <button onclick="sendSupplyRequest('${safeId}', 'email')" ${hasEmail ? '' : 'disabled'} class="py-2 px-2.5 rounded-lg font-bold text-[11px] ${hasEmail ? 'bg-teal-600 hover:bg-teal-500 text-white' : 'bg-navy-800 text-gray-500 cursor-not-allowed'}">✉️ Email${draft.length > 0 ? ` (${draft.length})` : ''}</button>
                             </div>
                         </div>
                     </div>
@@ -2079,78 +2149,41 @@
         function sendSupplyRequest(supplierId, channel) {
             const sup = suppliers.find(s => s.id === supplierId);
             if (!sup) return;
-
             let itemsToSend = supplierDraftItems[supplierId] || [];
-
             if (itemsToSend.length === 0) {
-                const customName = document.getElementById(`sup-custom-name-${supplierId}`)?.value.trim();
-                if (customName) {
-                    const customUnit = document.getElementById(`sup-custom-unit-${supplierId}`)?.value.trim() || 'units';
-                    const customQty = parseFloat(document.getElementById(`sup-custom-qty-${supplierId}`)?.value) || 1;
-                    itemsToSend = [{
-                        name: customName,
-                        unit: customUnit,
-                        currentStock: null,
-                        isCustom: true,
-                        qty: customQty
-                    }];
-                } else {
-                    const prodId = document.getElementById(`sup-prod-${supplierId}`)?.value;
-                    const qty = parseFloat(document.getElementById(`sup-qty-${supplierId}`)?.value) || 1;
-                    const prod = products.find(p => p.id === prodId) || { name: 'General Stock', stockQty: 0, unit: 'units' };
-                    itemsToSend = [{
-                        name: prod.name,
-                        unit: prod.unit || 'units',
-                        currentStock: prod.stockQty,
-                        isCustom: false,
-                        qty
-                    }];
-                }
+                const prodId = document.getElementById(`sup-prod-${supplierId}`)?.value;
+                const qty = parseFloat(document.getElementById(`sup-qty-${supplierId}`)?.value) || 1;
+                const prod = products.find(p => p.id === prodId) || { name: 'General Stock', stockQty: 0, unit: 'units' };
+                itemsToSend = [{ name: prod.name, unit: prod.unit || 'units', currentStock: prod.stockQty, isCustom: false, qty }];
             }
-
             const reqCode = 'SR-' + Math.floor(1000 + Math.random() * 9000);
-            const itemsText = itemsToSend
-                .map((item, i) => item.isCustom
-                    ? `${i + 1}. ${item.name} — ${item.qty} ${item.unit}`
-                    : `${i + 1}. ${item.name} — ${item.qty} ${item.unit} (Current Stock: ${item.currentStock})`)
-                .join('\n');
-
-            const requestedBy = currentAttendant || 'Shopkeeper/Admin';
-            const subject = `Supply Request (${reqCode}) - ${itemsToSend.length} Item(s) - Focused Wise Ventures`;
-            const body = `Hello ${sup.contact || sup.name},\n\nFocused Wise Ventures would like to request the following supply restock:\nRequest ID: ${reqCode}\nLocation: Gbetsiley / Accra Branch\nRequested by: ${requestedBy}\n\nItems Requested:\n${itemsText}\n\nPlease confirm availability, unit prices, and delivery timeline. Thank you.`;
-
+            const itemsText = itemsToSend.map((item, i) => `${i + 1}. ${item.name} — ${item.qty} ${item.unit}`).join('\n');
+            const body = `Hello ${sup.contact || sup.name},\n\nSupply Request (${reqCode}) - Focused Wise Ventures:\n${itemsText}\n\nRequested by: ${currentAttendant || 'Shopkeeper/Admin'}`;
             if (channel === 'whatsapp') {
                 const cleanPhone = formatSupplierWhatsApp(sup.phone);
-                if (!cleanPhone) { alert('No valid WhatsApp/phone number for this supplier.'); return; }
+                if (!cleanPhone) { alert('No valid WhatsApp number.'); return; }
                 window.open(`https://wa.me/${cleanPhone}?text=${encodeURIComponent(body)}`, '_blank', 'noopener,noreferrer');
             } else {
-                if (!sup.email) { alert('No email address saved for this supplier.'); return; }
-                window.location.href = `mailto:${encodeURIComponent(sup.email)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+                if (!sup.email) { alert('No email address.'); return; }
+                window.location.href = `mailto:${encodeURIComponent(sup.email)}?subject=${encodeURIComponent('Supply Request ' + reqCode)}&body=${encodeURIComponent(body)}`;
             }
         }
 
-        // ================= SALES & ORDERS MONITOR (MULTI-LAPTOP) =================
+        // ================= SALES & ORDERS MONITOR =================
         function renderSalesAndOrders() {
             const list = document.getElementById('admin-orders-list');
             if (!list) return;
-
             const channelFilter = document.getElementById('sales-channel-filter')?.value || 'all';
             const dateFilter = document.getElementById('sales-date-filter')?.value || '';
-
             let filtered = [...orders].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-            if (channelFilter !== 'all') {
-                filtered = filtered.filter(o => (o.channel || 'Online') === channelFilter);
-            }
-            if (dateFilter) {
-                filtered = filtered.filter(o => o.date === dateFilter);
-            }
+            if (channelFilter !== 'all') filtered = filtered.filter(o => (o.channel || 'Online') === channelFilter);
+            if (dateFilter) filtered = filtered.filter(o => o.date === dateFilter);
 
             let totalRev = 0, posRev = 0, onlineRev = 0, totalUnits = 0;
             filtered.forEach(o => {
                 const amt = Number(o.total) || 0;
                 totalRev += amt;
-                if (o.channel === 'POS') posRev += amt;
-                else onlineRev += amt;
+                if (o.channel === 'POS') posRev += amt; else onlineRev += amt;
                 (o.items || []).forEach(it => totalUnits += (Number(it.qty) || 0));
             });
 
@@ -2161,7 +2194,7 @@
             document.getElementById('sales-record-count').innerText = `${filtered.length} order${filtered.length === 1 ? '' : 's'}`;
 
             if (filtered.length === 0) {
-                list.innerHTML = `<div class="text-center py-8 text-gray-400 text-xs bg-navy-900/60 rounded-xl border border-navy-800">No sales or orders recorded for this filter yet. Sales made on POS or the website will appear here automatically.</div>`;
+                list.innerHTML = `<div class="text-center py-8 text-gray-400 text-xs bg-navy-900/60 rounded-xl border border-navy-800">No sales or orders recorded for this filter yet.</div>`;
                 return;
             }
 
@@ -2169,10 +2202,7 @@
                 const isPOS = o.channel === 'POS';
                 const isCompleted = o.status === 'Completed' || o.status === 'Delivered';
                 const safeId = escapeHtml(o.id);
-                const itemsHtml = (o.items || []).map(it =>
-                    `<div class="flex justify-between text-[11px] text-gray-300"><span>${escapeHtml(it.name)} × ${it.qty}</span><span>GH₵ ${(Number(it.price) * Number(it.qty)).toFixed(2)}</span></div>`
-                ).join('');
-
+                const itemsHtml = (o.items || []).map(it => `<div class="flex justify-between text-[11px] text-gray-300"><span>${escapeHtml(it.name)} × ${it.qty}</span><span>GH₵ ${(Number(it.price) * Number(it.qty)).toFixed(2)}</span></div>`).join('');
                 return `
                     <div class="bg-navy-900 p-3.5 rounded-xl border ${isPOS ? 'border-teal-500/30' : 'border-amber-500/30'} space-y-2 text-xs">
                         <div class="flex flex-wrap justify-between items-center gap-2">
@@ -2181,30 +2211,15 @@
                                 <span class="text-[10px] font-bold px-2 py-0.5 rounded ${isPOS ? 'bg-teal-500/20 text-teal-300' : 'bg-amber-500/20 text-amber-300'}">${isPOS ? '🧾 POS Sale' : '🌐 Online Order'}</span>
                                 <span class="text-[10px] text-gray-400">${escapeHtml(o.date || '')} ${escapeHtml(o.time || '')}</span>
                             </div>
-                            <div class="flex items-center gap-2">
-                                <select onchange="updateOrderStatus('${safeId}', this.value)" class="bg-navy-800 border border-navy-600 rounded px-2 py-1 text-[11px] font-bold ${isCompleted ? 'text-emerald-400' : 'text-amber-400'}">
-                                    <option value="Pending Delivery" ${o.status === 'Pending Delivery' ? 'selected' : ''}>⏳ Pending Delivery</option>
-                                    <option value="Delivered" ${o.status === 'Delivered' ? 'selected' : ''}>✓ Delivered</option>
-                                    <option value="Completed" ${o.status === 'Completed' ? 'selected' : ''}>✓ Completed (POS)</option>
-                                    <option value="Cancelled" ${o.status === 'Cancelled' ? 'selected' : ''}>✕ Cancelled</option>
-                                </select>
-                            </div>
+                            <select onchange="updateOrderStatus('${safeId}', this.value)" class="bg-navy-800 border border-navy-600 rounded px-2 py-1 text-[11px] font-bold ${isCompleted ? 'text-emerald-400' : 'text-amber-400'}">
+                                <option value="Pending Delivery" ${o.status === 'Pending Delivery' ? 'selected' : ''}>⏳ Pending Delivery</option>
+                                <option value="Delivered" ${o.status === 'Delivered' ? 'selected' : ''}>✓ Delivered</option>
+                                <option value="Completed" ${o.status === 'Completed' ? 'selected' : ''}>✓ Completed (POS)</option>
+                                <option value="Cancelled" ${o.status === 'Cancelled' ? 'selected' : ''}>✕ Cancelled</option>
+                            </select>
                         </div>
-                        <div class="text-[11px] text-gray-400">
-                            Customer: <strong class="text-white">${escapeHtml(o.customerName || 'Walk-in Customer')}</strong>
-                            ${o.customerPhone ? ` • 📞 ${escapeHtml(o.customerPhone)}` : ''}
-                            ${o.paymentMethod ? ` • 💳 ${escapeHtml(o.paymentMethod)}` : ''}
-                            ${o.attendant ? ` • 👤 Cashier: ${escapeHtml(o.attendant)}` : ''}
-                            ${o.cashPaid !== null && o.cashPaid !== undefined ? ` • 💵 Paid: GH₵${Number(o.cashPaid).toFixed(2)}` : ''}
-                            ${o.changeGiven !== null && o.changeGiven !== undefined ? ` • ↩️ Change: GH₵${Number(o.changeGiven).toFixed(2)}` : ''}
-                        </div>
-                        <div class="bg-navy-950/70 p-2.5 rounded-lg space-y-1 border border-navy-800">
-                            ${itemsHtml}
-                            <div class="flex justify-between font-extrabold text-white pt-1.5 mt-1 border-t border-navy-800">
-                                <span>Total Paid</span>
-                                <span class="text-emerald-400">GH₵ ${Number(o.total || 0).toFixed(2)}</span>
-                            </div>
-                        </div>
+                        <div class="text-[11px] text-gray-400">Customer: <strong class="text-white">${escapeHtml(o.customerName || 'Walk-in Customer')}</strong>${o.paymentMethod ? ` • 💳 ${escapeHtml(o.paymentMethod)}` : ''}${o.attendant ? ` • 👤 ${escapeHtml(o.attendant)}` : ''}</div>
+                        <div class="bg-navy-950/70 p-2.5 rounded-lg space-y-1 border border-navy-800">${itemsHtml}<div class="flex justify-between font-extrabold text-white pt-1.5 mt-1 border-t border-navy-800"><span>Total Paid</span><span class="text-emerald-400">GH₵ ${Number(o.total || 0).toFixed(2)}</span></div></div>
                     </div>
                 `;
             }).join('');
@@ -2217,6 +2232,7 @@
             await syncProductsToCloud();
             renderSalesAndOrders();
             renderShiftReconcile();
+            if (currentRole === 'admin') renderExecScreen();
         }
 
         // ================= INVENTORY MANAGEMENT =================
@@ -2231,16 +2247,8 @@
             await fetchCloudProducts();
             products.push({ id: 'p_' + Date.now(), name, category, price, stockQty, unit, image });
             await syncProductsToCloud();
-            renderCatalog();
-            renderAdminList();
-            renderSuppliersList();
-            renderDispatchUI();
-            populateWalkinProducts();
-            document.getElementById('new-prod-name').value = '';
-            document.getElementById('new-prod-price').value = '';
-            document.getElementById('new-prod-stock').value = '';
-            document.getElementById('new-prod-unit').value = '';
-            document.getElementById('new-prod-img').value = '';
+            renderCatalog(); renderAdminList(); renderSuppliersList(); renderDispatchUI(); populateWalkinProducts();
+            ['new-prod-name', 'new-prod-price', 'new-prod-stock', 'new-prod-unit', 'new-prod-img'].forEach(id => { document.getElementById(id).value = ''; });
             alert('Product added successfully!');
         }
 
@@ -2251,18 +2259,12 @@
                 const safeId = escapeHtml(p.id);
                 list.innerHTML += `
                     <div class="bg-navy-900 p-3.5 rounded-xl border border-navy-700 space-y-2 text-xs">
-                        <div class="flex justify-between font-bold text-white items-center">
-                            <span class="text-teal-400 font-mono text-[10px]">ID: ${safeId}</span>
-                            <button onclick="deleteProduct('${safeId}')" class="text-rose-400 hover:underline">Delete Item</button>
-                        </div>
-                        <div class="space-y-1">
-                            <label class="text-[9px] text-gray-400 uppercase">Product Name</label>
-                            <input type="text" id="adm-name-${safeId}" value="${escapeHtml(p.name)}" class="w-full bg-navy-800 border border-navy-600 rounded p-1.5 text-white font-medium">
-                        </div>
+                        <div class="flex justify-between font-bold text-white items-center"><span class="text-teal-400 font-mono text-[10px]">ID: ${safeId}</span><button onclick="deleteProduct('${safeId}')" class="text-rose-400 hover:underline">Delete Item</button></div>
+                        <input type="text" id="adm-name-${safeId}" value="${escapeHtml(p.name)}" class="w-full bg-navy-800 border border-navy-600 rounded p-1.5 text-white font-medium">
                         <div class="grid grid-cols-3 gap-2">
-                            <div><label class="text-[9px] text-gray-400 uppercase">Price (GH₵)</label><input type="number" step="0.01" id="adm-p-${safeId}" value="${p.price}" class="w-full bg-navy-800 border border-navy-600 rounded p-1.5 text-teal-400 font-bold"></div>
-                            <div><label class="text-[9px] text-gray-400 uppercase">Stock Qty</label><input type="number" id="adm-q-${safeId}" value="${p.stockQty}" class="w-full bg-navy-800 border border-navy-600 rounded p-1.5 text-amber-400 font-bold"></div>
-                            <div><label class="text-[9px] text-gray-400 uppercase">Image URL</label><input type="text" id="adm-i-${safeId}" value="${escapeHtml(p.image || '')}" class="w-full bg-navy-800 border border-navy-600 rounded p-1.5 text-white"></div>
+                            <input type="number" step="0.01" id="adm-p-${safeId}" value="${p.price}" class="w-full bg-navy-800 border border-navy-600 rounded p-1.5 text-teal-400 font-bold">
+                            <input type="number" id="adm-q-${safeId}" value="${p.stockQty}" class="w-full bg-navy-800 border border-navy-600 rounded p-1.5 text-amber-400 font-bold">
+                            <input type="text" id="adm-i-${safeId}" value="${escapeHtml(p.image || '')}" class="w-full bg-navy-800 border border-navy-600 rounded p-1.5 text-white">
                         </div>
                         <button onclick="saveAdminProduct('${safeId}')" class="w-full bg-teal-600 hover:bg-teal-500 text-white font-bold py-2 rounded-lg mt-1 transition">Save Changes</button>
                     </div>
@@ -2273,17 +2275,12 @@
         async function saveAdminProduct(id) {
             let p = products.find(item => item.id === id);
             if (p) {
-                const newName = document.getElementById(`adm-name-${id}`).value.trim();
-                if (newName) p.name = newName;
+                p.name = document.getElementById(`adm-name-${id}`).value.trim() || p.name;
                 p.price = parseFloat(document.getElementById(`adm-p-${id}`).value) || p.price;
                 p.stockQty = parseFloat(document.getElementById(`adm-q-${id}`).value) || 0;
                 p.image = document.getElementById(`adm-i-${id}`).value.trim();
                 await syncProductsToCloud();
-                renderCatalog();
-                renderAdminList();
-                renderSuppliersList();
-                renderDispatchUI();
-                populateWalkinProducts();
+                renderCatalog(); renderAdminList(); renderSuppliersList(); renderDispatchUI(); populateWalkinProducts();
             }
         }
 
@@ -2291,15 +2288,11 @@
             if (confirm('Delete product?')) {
                 products = products.filter(p => p.id !== id);
                 await syncProductsToCloud();
-                renderCatalog();
-                renderAdminList();
-                renderSuppliersList();
-                renderDispatchUI();
-                populateWalkinProducts();
+                renderCatalog(); renderAdminList(); renderSuppliersList(); renderDispatchUI(); populateWalkinProducts();
             }
         }
 
-        // ================= UNIFIED STAFF ONBOARDING & RIDER AWARDS =================
+        // ================= STAFF ONBOARDING & RIDER AWARDS =================
         function toggleBikeField() {
             const role = document.getElementById('emp-role')?.value;
             const wrapper = document.getElementById('emp-bike-wrapper');
@@ -2334,24 +2327,11 @@
             const startDate = document.getElementById('emp-start-date').value || new Date().toISOString().split('T')[0];
             const ghanaCard = document.getElementById('emp-ghana-card').value.trim();
             const guarantor = document.getElementById('emp-guarantor').value.trim();
-
-            if (!name || !phone) { alert('Please enter the employee full name and phone/MoMo number.'); return; }
-
-            employees.push({
-                id: 'emp_' + Date.now(),
-                name, role, phone, monthlySalary, monthlyAllowance,
-                bikeId, startDate, ghanaCard, guarantor, status: 'active'
-            });
-
+            if (!name || !phone) { alert('Please enter employee name and phone/MoMo number.'); return; }
+            employees.push({ id: 'emp_' + Date.now(), name, role, phone, monthlySalary, monthlyAllowance, bikeId, startDate, ghanaCard, guarantor, status: 'active' });
             await syncProductsToCloud();
-
-            ['emp-name', 'emp-phone', 'emp-salary', 'emp-allowance', 'emp-bike', 'emp-ghana-card', 'emp-guarantor'].forEach(id => {
-                document.getElementById(id).value = '';
-            });
-
-            renderStaffAndLeaderboard();
-            renderDispatchUI();
-            renderPayrollSheet();
+            ['emp-name', 'emp-phone', 'emp-salary', 'emp-allowance', 'emp-bike', 'emp-ghana-card', 'emp-guarantor'].forEach(id => { document.getElementById(id).value = ''; });
+            renderStaffAndLeaderboard(); renderDispatchUI(); renderPayrollSheet();
             alert(`${name} (${role}) successfully onboarded!`);
         }
 
@@ -2359,9 +2339,7 @@
             if (confirm('Remove this employee from active staff?')) {
                 employees = employees.filter(e => e.id !== id);
                 await syncProductsToCloud();
-                renderStaffAndLeaderboard();
-                renderDispatchUI();
-                renderPayrollSheet();
+                renderStaffAndLeaderboard(); renderDispatchUI(); renderPayrollSheet();
             }
         }
 
@@ -2370,79 +2348,41 @@
             const countBadge = document.getElementById('staff-count-badge');
             const lbContainer = document.getElementById('annual-leaderboard-list');
             if (!dirList || !lbContainer) return;
-
             if (countBadge) countBadge.innerText = `${employees.length} Employee${employees.length === 1 ? '' : 's'}`;
-
-            if (employees.length === 0) {
-                dirList.innerHTML = `<div class="text-center py-5 text-gray-400 text-xs bg-navy-900/50 rounded-xl border border-navy-800">No staff onboarded yet.</div>`;
-            } else {
-                dirList.innerHTML = '';
-                employees.forEach(emp => {
-                    const isRider = emp.role === 'Sales Rider';
-                    const safeId = escapeHtml(emp.id);
-                    dirList.innerHTML += `
-                        <div class="bg-navy-900 p-3 rounded-xl border border-navy-700 flex flex-wrap justify-between items-center gap-2 text-xs">
-                            <div>
-                                <div class="flex items-center gap-2">
-                                    <span class="font-bold text-white">${escapeHtml(emp.name)}</span>
-                                    <span class="text-[10px] px-2 py-0.5 rounded font-semibold ${isRider ? 'bg-amber-500/20 text-amber-300 border border-amber-500/30' : 'bg-teal-500/20 text-teal-300 border border-teal-500/30'}">${escapeHtml(emp.role)}</span>
-                                    ${emp.bikeId ? `<span class="text-[10px] text-gray-300 bg-navy-800 px-2 py-0.5 rounded border border-navy-700">🏍️ ${escapeHtml(emp.bikeId)}</span>` : ''}
-                                </div>
-                                <p class="text-[11px] text-gray-400 mt-1">
-                                    📞 ${escapeHtml(emp.phone)} • Base: <strong class="text-white">GH₵${Number(emp.monthlySalary).toFixed(2)}</strong> + Allow: <strong class="text-teal-400">GH₵${Number(emp.monthlyAllowance || 0).toFixed(2)}</strong>
-                                </p>
-                            </div>
-                            <button onclick="removeEmployee('${safeId}')" class="text-rose-400 hover:underline text-[11px]">Remove</button>
+            dirList.innerHTML = employees.length === 0
+                ? `<div class="text-center py-5 text-gray-400 text-xs bg-navy-900/50 rounded-xl border border-navy-800">No staff onboarded yet.</div>`
+                : employees.map(emp => `
+                    <div class="bg-navy-900 p-3 rounded-xl border border-navy-700 flex flex-wrap justify-between items-center gap-2 text-xs">
+                        <div>
+                            <span class="font-bold text-white">${escapeHtml(emp.name)}</span>
+                            <span class="text-[10px] px-2 py-0.5 rounded font-semibold ml-1.5 bg-teal-500/20 text-teal-300 border border-teal-500/30">${escapeHtml(emp.role)}</span>
+                            <p class="text-[11px] text-gray-400 mt-1">📞 ${escapeHtml(emp.phone)} • Base: <strong class="text-white">GH₵${Number(emp.monthlySalary).toFixed(2)}</strong></p>
                         </div>
-                    `;
-                });
-            }
+                        <button onclick="removeEmployee('${escapeHtml(emp.id)}')" class="text-rose-400 hover:underline text-[11px]">Remove</button>
+                    </div>
+                `).join('');
 
             const selectedYear = Number(document.getElementById('eval-year-select')?.value) || new Date().getFullYear();
             const bonusPct = parseFloat(document.getElementById('award-bonus-pct')?.value) || 0;
             const ridersOnly = employees.filter(e => e.role === 'Sales Rider');
-
             if (ridersOnly.length === 0) {
                 lbContainer.innerHTML = `<div class="text-center py-5 text-gray-400 text-xs">Onboard at least one "Sales Rider" to see annual evaluation.</div>`;
                 return;
             }
-
             const stats = ridersOnly.map(rider => {
                 const logs = riderLogs.filter(l => l.riderId === rider.id && Number(l.year) === selectedYear && l.status === 'reconciled');
                 const totalExpectedSales = logs.reduce((sum, l) => sum + ((l.qtyDispatched - l.qtyReturned) * l.unitPrice), 0);
                 const totalCashRemitted = logs.reduce((sum, l) => sum + Number(l.cashSubmitted || 0), 0);
                 const totalShortage = Math.max(0, totalExpectedSales - totalCashRemitted);
-                const eligibleSales = Math.max(0, totalCashRemitted - totalShortage);
-                return {
-                    ...rider,
-                    tripsCount: logs.length,
-                    totalCashRemitted,
-                    totalShortage,
-                    suggestedAward: eligibleSales * (bonusPct / 100)
-                };
+                return { ...rider, tripsCount: logs.length, totalCashRemitted, totalShortage, suggestedAward: Math.max(0, totalCashRemitted - totalShortage) * (bonusPct / 100) };
             }).sort((a, b) => b.totalCashRemitted - a.totalCashRemitted);
 
-            lbContainer.innerHTML = '';
-            stats.forEach((r, idx) => {
-                const rankBadge = idx === 0 ? '🥇 1st Place' : idx === 1 ? '🥈 2nd Place' : idx === 2 ? '🥉 3rd Place' : `#${idx + 1}`;
-                lbContainer.innerHTML += `
-                    <div class="bg-navy-900 p-3.5 rounded-xl border ${idx === 0 && r.totalCashRemitted > 0 ? 'border-amber-400/60' : 'border-navy-700'} space-y-2 text-xs">
-                        <div class="flex flex-wrap justify-between items-center gap-2">
-                            <div class="flex items-center gap-2">
-                                <span class="bg-amber-500/20 text-amber-300 font-extrabold px-2 py-0.5 rounded text-[11px]">${rankBadge}</span>
-                                <span class="font-bold text-white text-sm">${escapeHtml(r.name)}</span>
-                            </div>
-                            <span class="text-[11px] text-gray-400">Base: <strong class="text-white">GH₵${Number(r.monthlySalary).toFixed(0)}/mo</strong></span>
-                        </div>
-                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2 border-t border-navy-800 text-[11px]">
-                            <div><span class="text-gray-400 block">Completed Runs</span><strong class="text-white">${r.tripsCount} shifts</strong></div>
-                            <div><span class="text-gray-400 block">${selectedYear} Sales Remitted</span><strong class="text-emerald-400 text-sm">GH₵ ${r.totalCashRemitted.toFixed(2)}</strong></div>
-                            <div><span class="text-gray-400 block">Shortages</span><strong class="${r.totalShortage > 0 ? 'text-rose-400' : 'text-gray-300'}">GH₵ ${r.totalShortage.toFixed(2)}</strong></div>
-                            <div class="sm:text-right"><span class="text-amber-400/90 block font-semibold">Est. Award (${bonusPct}%)</span><strong class="text-amber-400 text-sm">GH₵ ${r.suggestedAward.toFixed(2)}</strong></div>
-                        </div>
-                    </div>
-                `;
-            });
+            lbContainer.innerHTML = stats.map((r, idx) => `
+                <div class="bg-navy-900 p-3.5 rounded-xl border border-navy-700 text-xs flex flex-wrap justify-between items-center gap-2">
+                    <div><span class="bg-amber-500/20 text-amber-300 font-extrabold px-2 py-0.5 rounded text-[11px]">#${idx + 1}</span> <strong class="text-white ml-1">${escapeHtml(r.name)}</strong></div>
+                    <div class="flex gap-4"><span>Remitted: <strong class="text-emerald-400">GH₵${r.totalCashRemitted.toFixed(2)}</strong></span><span>Est. Award: <strong class="text-amber-400">GH₵${r.suggestedAward.toFixed(2)}</strong></span></div>
+                </div>
+            `).join('');
         }
 
         // ================= DAILY RIDER DISPATCH =================
@@ -2459,92 +2399,57 @@
             const prodSel = document.getElementById('disp-prod-select');
             const list = document.getElementById('admin-dispatch-list');
             if (!riderSel || !prodSel || !list) return;
-
             const ridersOnly = employees.filter(e => e.role === 'Sales Rider');
-            riderSel.innerHTML = ridersOnly.length === 0
-                ? `<option value="">-- Onboard a Sales Rider First --</option>`
-                : ridersOnly.map(r => `<option value="${escapeHtml(r.id)}">${escapeHtml(r.name)} (${escapeHtml(r.bikeId || 'Company Bike')})</option>`).join('');
-
+            riderSel.innerHTML = ridersOnly.length === 0 ? `<option value="">-- Onboard a Sales Rider First --</option>` : ridersOnly.map(r => `<option value="${escapeHtml(r.id)}">${escapeHtml(r.name)} (${escapeHtml(r.bikeId || 'Company Bike')})</option>`).join('');
             prodSel.innerHTML = products.map(p => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.name)} — GH₵${p.price} (Stock: ${p.stockQty})</option>`).join('');
             updateDispatchPreview();
-
-            if (riderLogs.length === 0) {
-                list.innerHTML = `<div class="text-center py-6 text-gray-400 text-xs bg-navy-900/60 rounded-xl border border-navy-800">No rider dispatches recorded yet.</div>`;
-                return;
-            }
-
+            if (riderLogs.length === 0) { list.innerHTML = `<div class="text-center py-6 text-gray-400 text-xs bg-navy-900/60 rounded-xl border border-navy-800">No rider dispatches recorded yet.</div>`; return; }
             const sortedLogs = [...riderLogs].sort((a, b) => b.createdAt - a.createdAt);
-            list.innerHTML = '';
-            sortedLogs.forEach(log => {
+            list.innerHTML = sortedLogs.map(log => {
                 const isOpen = log.status === 'dispatched';
-                const totalOutValue = log.qtyDispatched * log.unitPrice;
                 const soldQty = log.qtyDispatched - (log.qtyReturned || 0);
-                const expectedCash = soldQty * log.unitPrice;
-                const shortage = isOpen ? 0 : (expectedCash - (log.cashSubmitted || 0));
+                const shortage = isOpen ? 0 : ((soldQty * log.unitPrice) - (log.cashSubmitted || 0));
                 const safeLogId = escapeHtml(log.id);
-
-                list.innerHTML += `
+                return `
                     <div class="bg-navy-900 p-3.5 rounded-xl border ${isOpen ? 'border-amber-500/40' : 'border-navy-700'} space-y-2.5 text-xs">
                         <div class="flex flex-wrap justify-between items-center gap-2">
-                            <div>
-                                <span class="font-bold text-white">${escapeHtml(log.riderName)}</span>
-                                <span class="text-[10px] bg-navy-800 text-teal-400 px-2 py-0.5 rounded ml-1.5 border border-navy-700">🏍️ ${escapeHtml(log.bikeId)}</span>
-                                <span class="text-[10px] text-gray-400 ml-1.5">${escapeHtml(log.date)}</span>
-                                ${log.dispatchedBy ? `<span class="text-[10px] text-teal-400 ml-1.5">• by ${escapeHtml(log.dispatchedBy)}</span>` : ''}
-                            </div>
-                            <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full ${isOpen ? 'bg-amber-500/20 text-amber-400' : 'bg-emerald-500/20 text-emerald-400'}">
-                                ${isOpen ? '⏳ Out on Route' : '✓ Shift Reconciled'}
-                            </span>
+                            <div><span class="font-bold text-white">${escapeHtml(log.riderName)}</span> <span class="text-[10px] text-gray-400">${escapeHtml(log.date)}</span></div>
+                            <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full ${isOpen ? 'bg-amber-500/20 text-amber-400' : 'bg-emerald-500/20 text-emerald-400'}">${isOpen ? '⏳ Out on Route' : '✓ Reconciled'}</span>
                         </div>
-                        <div class="bg-navy-950/70 p-2.5 rounded-lg flex flex-wrap justify-between items-center gap-2 text-[11px]">
-                            <span>Item: <strong class="text-white">${escapeHtml(log.productName)}</strong> (${log.qtyDispatched} ${escapeHtml(log.unit)} @ GH₵${log.unitPrice.toFixed(2)})</span>
-                            <span class="text-amber-400 font-bold">Dispatched Worth: GH₵ ${totalOutValue.toFixed(2)}</span>
-                        </div>
+                        <div class="text-[11px] text-gray-300">${escapeHtml(log.productName)} (${log.qtyDispatched} ${escapeHtml(log.unit)})</div>
                         ${isOpen ? `
                             <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1">
-                                <div><label class="text-[9px] text-gray-400 uppercase block">Unsold Qty Returned</label><input type="number" id="ret-qty-${safeLogId}" min="0" max="${log.qtyDispatched}" value="0" class="w-full bg-navy-800 border border-navy-600 rounded p-1.5 text-white font-bold"></div>
-                                <div><label class="text-[9px] text-gray-400 uppercase block">Cash/MoMo Submitted (GH₵)</label><input type="number" step="0.01" id="ret-cash-${safeLogId}" placeholder="Enter amount" class="w-full bg-navy-800 border border-navy-600 rounded p-1.5 text-teal-400 font-bold"></div>
-                                <div class="flex items-end"><button onclick="reconcileRiderShift('${safeLogId}')" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-2 rounded-lg transition">✓ Close & Reconcile</button></div>
+                                <input type="number" id="ret-qty-${safeLogId}" min="0" max="${log.qtyDispatched}" value="0" placeholder="Returned qty" class="bg-navy-800 border border-navy-600 rounded p-1.5 text-white font-bold">
+                                <input type="number" step="0.01" id="ret-cash-${safeLogId}" placeholder="Cash submitted" class="bg-navy-800 border border-navy-600 rounded p-1.5 text-teal-400 font-bold">
+                                <button onclick="reconcileRiderShift('${safeLogId}')" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-2 rounded-lg">✓ Close & Reconcile</button>
                             </div>
-                        ` : `
-                            <div class="grid grid-cols-3 gap-2 text-[11px] pt-1 border-t border-navy-800">
-                                <div><span class="text-gray-400 block">Sold / Returned</span><strong class="text-white">${soldQty} sold / ${log.qtyReturned} ret</strong></div>
-                                <div><span class="text-gray-400 block">Cash Remitted</span><strong class="text-emerald-400">GH₵ ${Number(log.cashSubmitted).toFixed(2)}</strong></div>
-                                <div class="text-right"><span class="text-gray-400 block">Variance</span><strong class="${shortage > 0 ? 'text-rose-400' : 'text-teal-400'}">${shortage > 0 ? '-GH₵ ' + shortage.toFixed(2) : 'Balanced'}</strong></div>
-                            </div>
-                        `}
+                        ` : `<div class="text-[11px] text-gray-400">Remitted: <strong class="text-emerald-400">GH₵${Number(log.cashSubmitted).toFixed(2)}</strong> • Variance: <strong class="${shortage > 0 ? 'text-rose-400' : 'text-teal-400'}">${shortage > 0 ? '-GH₵' + shortage.toFixed(2) : 'Balanced'}</strong></div>`}
                     </div>
                 `;
-            });
+            }).join('');
         }
 
         async function dispatchGoodsToRider() {
             const riderId = document.getElementById('disp-rider-select').value;
             const prodId = document.getElementById('disp-prod-select').value;
             const qty = parseFloat(document.getElementById('disp-qty').value);
-
-            if (!riderId) { alert('Please onboard a Sales Rider first.'); return; }
-            if (!prodId || isNaN(qty) || qty <= 0) { alert('Please enter a valid quantity.'); return; }
-
+            if (!riderId || !prodId || isNaN(qty) || qty <= 0) { alert('Select rider, product, and valid quantity.'); return; }
             const rider = employees.find(r => r.id === riderId);
             const prod = products.find(p => p.id === prodId);
-            if (!rider || !prod) return;
-            if (qty > prod.stockQty) { alert(`Only ${prod.stockQty} ${prod.unit} available.`); return; }
-
+            if (!rider || !prod || qty > prod.stockQty) { alert('Insufficient stock.'); return; }
             prod.stockQty -= qty;
             const now = new Date();
             riderLogs.push({
-                id: 'log_' + Date.now(),
-                riderId: rider.id, riderName: rider.name, bikeId: rider.bikeId || 'Company Bike',
+                id: 'log_' + Date.now(), riderId: rider.id, riderName: rider.name, bikeId: rider.bikeId || 'Company Bike',
                 productId: prod.id, productName: prod.name, unit: prod.unit, unitPrice: prod.price,
                 qtyDispatched: qty, qtyReturned: 0, cashSubmitted: 0, status: 'dispatched',
                 dispatchedBy: currentAttendant || 'Shopkeeper/Admin',
                 date: now.toISOString().split('T')[0], year: now.getFullYear(), createdAt: Date.now()
             });
-
             populateEvalYearDropdown();
             await syncProductsToCloud();
             renderCatalog(); renderAdminList(); renderSuppliersList(); renderDispatchUI(); populateWalkinProducts();
+            if (currentRole === 'admin') renderExecScreen();
             document.getElementById('disp-qty').value = '';
             updateDispatchPreview();
         }
@@ -2554,19 +2459,12 @@
             if (!log) return;
             const retQty = parseFloat(document.getElementById(`ret-qty-${logId}`).value) || 0;
             const cashIn = parseFloat(document.getElementById(`ret-cash-${logId}`).value);
-            if (retQty < 0 || retQty > log.qtyDispatched || isNaN(cashIn) || cashIn < 0) {
-                alert('Enter valid return quantity and cash amount.'); return;
-            }
-            if (retQty > 0) {
-                const prod = products.find(p => p.id === log.productId);
-                if (prod) prod.stockQty += retQty;
-            }
+            if (retQty < 0 || retQty > log.qtyDispatched || isNaN(cashIn) || cashIn < 0) { alert('Enter valid return qty and cash.'); return; }
+            if (retQty > 0) { const prod = products.find(p => p.id === log.productId); if (prod) prod.stockQty += retQty; }
             log.qtyReturned = retQty; log.cashSubmitted = cashIn; log.status = 'reconciled'; log.reconciledAt = Date.now();
             await syncProductsToCloud();
             renderCatalog(); renderAdminList(); renderSuppliersList(); renderDispatchUI(); populateWalkinProducts();
-            if (currentRole === 'admin') {
-                renderStaffAndLeaderboard(); renderPayrollSheet();
-            }
+            if (currentRole === 'admin') { renderStaffAndLeaderboard(); renderPayrollSheet(); renderExecScreen(); }
         }
 
         // ================= MONTHLY PAYROLL =================
@@ -2574,8 +2472,7 @@
             return riderLogs
                 .filter(l => l.riderId === riderId && l.status === 'reconciled' && l.date && l.date.startsWith(monthStr))
                 .reduce((sum, l) => {
-                    const expected = (l.qtyDispatched - l.qtyReturned) * l.unitPrice;
-                    const diff = expected - Number(l.cashSubmitted || 0);
+                    const diff = ((l.qtyDispatched - l.qtyReturned) * l.unitPrice) - Number(l.cashSubmitted || 0);
                     return sum + (diff > 0 ? diff : 0);
                 }, 0);
         }
@@ -2584,59 +2481,40 @@
             const container = document.getElementById('payroll-staff-list');
             const monthStr = document.getElementById('payroll-month-picker')?.value;
             if (!container || !monthStr) return;
-
-            if (employees.length === 0) {
-                container.innerHTML = `<div class="text-center py-6 text-gray-400 text-xs bg-navy-900/50 rounded-xl border border-navy-800">No staff onboarded yet.</div>`;
-                return;
-            }
-
+            if (employees.length === 0) { container.innerHTML = `<div class="text-center py-6 text-gray-400 text-xs">No staff onboarded yet.</div>`; return; }
             let totalGross = 0, totalBonus = 0, totalDeduct = 0, totalNet = 0;
-            container.innerHTML = '';
-
-            employees.forEach(emp => {
+            container.innerHTML = employees.map(emp => {
                 const key = `${monthStr}_${emp.id}`;
                 const autoShortage = emp.role === 'Sales Rider' ? getMonthlyRiderShortage(emp.id, monthStr) : 0;
-                const rec = payrollRecords[key] || {
-                    baseSalary: Number(emp.monthlySalary) || 0,
-                    allowance: Number(emp.monthlyAllowance) || 0,
-                    bonus: 0, deductions: autoShortage, status: 'Pending', note: ''
-                };
-
-                const base = Number(rec.baseSalary) || 0, allow = Number(rec.allowance) || 0;
-                const bonus = Number(rec.bonus) || 0, deduct = Number(rec.deductions) || 0;
+                const rec = payrollRecords[key] || { baseSalary: Number(emp.monthlySalary) || 0, allowance: Number(emp.monthlyAllowance) || 0, bonus: 0, deductions: autoShortage, status: 'Pending', note: '' };
+                const base = Number(rec.baseSalary) || 0, allow = Number(rec.allowance) || 0, bonus = Number(rec.bonus) || 0, deduct = Number(rec.deductions) || 0;
                 const netPay = Math.max(0, base + allow + bonus - deduct);
-
                 totalGross += (base + allow); totalBonus += bonus; totalDeduct += deduct; totalNet += netPay;
                 const isPaid = rec.status === 'Paid';
                 const safeEmpId = escapeHtml(emp.id), safeMonth = escapeHtml(monthStr);
-
-                container.innerHTML += `
+                return `
                     <div class="bg-navy-900 p-4 rounded-xl border ${isPaid ? 'border-emerald-500/40' : 'border-navy-700'} space-y-3 text-xs">
                         <div class="flex flex-wrap justify-between items-center gap-2">
-                            <div>
-                                <span class="font-bold text-white text-sm">${escapeHtml(emp.name)}</span>
-                                <span class="text-[10px] bg-navy-800 text-teal-400 px-2 py-0.5 rounded ml-1.5 border border-navy-700">${escapeHtml(emp.role)}</span>
-                            </div>
-                            <button onclick="sendWhatsAppPayslip('${safeEmpId}', '${safeMonth}')" class="bg-navy-800 hover:bg-navy-700 text-teal-400 border border-teal-500/30 px-2.5 py-1 rounded text-[10px] font-bold">📲 WhatsApp Payslip</button>
+                            <span class="font-bold text-white text-sm">${escapeHtml(emp.name)}</span>
+                            <button onclick="sendWhatsAppPayslip('${safeEmpId}', '${safeMonth}')" class="bg-navy-800 text-teal-400 border border-teal-500/30 px-2.5 py-1 rounded text-[10px] font-bold">📲 WhatsApp Payslip</button>
                         </div>
                         <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
-                            <div><label class="text-[9px] text-gray-400 uppercase block">Base Salary</label><input type="number" step="0.01" id="pay-base-${safeEmpId}" value="${base}" class="w-full bg-navy-800 border border-navy-600 rounded p-1.5 text-white font-bold"></div>
-                            <div><label class="text-[9px] text-gray-400 uppercase block">Allowance</label><input type="number" step="0.01" id="pay-allow-${safeEmpId}" value="${allow}" class="w-full bg-navy-800 border border-navy-600 rounded p-1.5 text-teal-400 font-bold"></div>
-                            <div><label class="text-[9px] text-gray-400 uppercase block">Bonus</label><input type="number" step="0.01" id="pay-bonus-${safeEmpId}" value="${bonus}" class="w-full bg-navy-800 border border-navy-600 rounded p-1.5 text-amber-400 font-bold"></div>
-                            <div><label class="text-[9px] text-gray-400 uppercase block">Deductions</label><input type="number" step="0.01" id="pay-deduct-${safeEmpId}" value="${deduct}" class="w-full bg-navy-800 border border-navy-600 rounded p-1.5 text-rose-400 font-bold"></div>
-                            <div><label class="text-[9px] text-gray-400 uppercase block">Status</label><select id="pay-status-${safeEmpId}" class="w-full bg-navy-800 border border-navy-600 rounded p-1.5 text-white font-bold"><option value="Pending" ${!isPaid ? 'selected' : ''}>Pending</option><option value="Paid" ${isPaid ? 'selected' : ''}>Paid</option></select></div>
+                            <input type="number" step="0.01" id="pay-base-${safeEmpId}" value="${base}" class="bg-navy-800 border border-navy-600 rounded p-1.5 text-white font-bold">
+                            <input type="number" step="0.01" id="pay-allow-${safeEmpId}" value="${allow}" class="bg-navy-800 border border-navy-600 rounded p-1.5 text-teal-400 font-bold">
+                            <input type="number" step="0.01" id="pay-bonus-${safeEmpId}" value="${bonus}" class="bg-navy-800 border border-navy-600 rounded p-1.5 text-amber-400 font-bold">
+                            <input type="number" step="0.01" id="pay-deduct-${safeEmpId}" value="${deduct}" class="bg-navy-800 border border-navy-600 rounded p-1.5 text-rose-400 font-bold">
+                            <select id="pay-status-${safeEmpId}" class="bg-navy-800 border border-navy-600 rounded p-1.5 text-white font-bold"><option value="Pending" ${!isPaid ? 'selected' : ''}>Pending</option><option value="Paid" ${isPaid ? 'selected' : ''}>Paid</option></select>
                         </div>
                         <div class="flex flex-wrap justify-between items-center gap-2 pt-2 border-t border-navy-800">
                             <input type="text" id="pay-note-${safeEmpId}" value="${escapeHtml(rec.note || '')}" placeholder="Note..." class="flex-grow bg-navy-800 border border-navy-700 rounded px-2.5 py-1.5 text-[11px] text-gray-200">
                             <div class="flex items-center gap-3">
                                 <span class="text-xs text-gray-400">Net Pay: <strong class="text-emerald-400 text-sm font-extrabold">GH₵ ${netPay.toFixed(2)}</strong></span>
-                                <button onclick="savePayrollEntry('${safeEmpId}', '${safeMonth}')" class="bg-teal-600 hover:bg-teal-500 text-white font-bold px-3.5 py-1.5 rounded-lg transition">Save</button>
+                                <button onclick="savePayrollEntry('${safeEmpId}', '${safeMonth}')" class="bg-teal-600 hover:bg-teal-500 text-white font-bold px-3.5 py-1.5 rounded-lg">Save</button>
                             </div>
                         </div>
                     </div>
                 `;
-            });
-
+            }).join('');
             document.getElementById('pay-kpi-gross').innerText = `GH₵ ${totalGross.toFixed(2)}`;
             document.getElementById('pay-kpi-bonus').innerText = `GH₵ ${totalBonus.toFixed(2)}`;
             document.getElementById('pay-kpi-deduct').innerText = `GH₵ ${totalDeduct.toFixed(2)}`;
@@ -2655,24 +2533,16 @@
             };
             await syncProductsToCloud();
             renderPayrollSheet();
+            if (currentRole === 'admin') renderExecScreen();
         }
 
         function sendWhatsAppPayslip(empId, monthStr) {
             const emp = employees.find(e => e.id === empId);
             if (!emp) return;
-            const base = parseFloat(document.getElementById(`pay-base-${empId}`)?.value) || Number(emp.monthlySalary) || 0;
-            const allow = parseFloat(document.getElementById(`pay-allow-${empId}`)?.value) || Number(emp.monthlyAllowance) || 0;
-            const bonus = parseFloat(document.getElementById(`pay-bonus-${empId}`)?.value) || 0;
-            const deduct = parseFloat(document.getElementById(`pay-deduct-${empId}`)?.value) || 0;
-            const status = document.getElementById(`pay-status-${empId}`)?.value || 'Pending';
-            const note = document.getElementById(`pay-note-${empId}`)?.value.trim() || '';
-            const netPay = Math.max(0, base + allow + bonus - deduct);
-
+            const netPay = Math.max(0, (parseFloat(document.getElementById(`pay-base-${empId}`)?.value) || 0) + (parseFloat(document.getElementById(`pay-allow-${empId}`)?.value) || 0) + (parseFloat(document.getElementById(`pay-bonus-${empId}`)?.value) || 0) - (parseFloat(document.getElementById(`pay-deduct-${empId}`)?.value) || 0));
             let cleanPhone = emp.phone.replace(/\D/g, '');
             if (cleanPhone.startsWith('0')) cleanPhone = '233' + cleanPhone.slice(1);
-
-            let slip = `*FOCUSED WISE VENTURES - PAYSLIP (${monthStr})*\n👤 *Employee:* ${emp.name}\n💼 *Role:* ${emp.role}\n\n➕ *Base Salary:* GH₵ ${base.toFixed(2)}\n➕ *Allowance:* GH₵ ${allow.toFixed(2)}\n🏆 *Bonus:* GH₵ ${bonus.toFixed(2)}\n➖ *Deductions:* GH₵ ${deduct.toFixed(2)}\n\n💰 *NET PAYABLE:* GH₵ ${netPay.toFixed(2)}\n📌 *Status:* ${status}` + (note ? `\n📝 *Note:* ${note}` : '');
-            window.open(`https://wa.me/${cleanPhone}?text=${encodeURIComponent(slip)}`, '_blank', 'noopener,noreferrer');
+            window.open(`https://wa.me/${cleanPhone}?text=${encodeURIComponent(`*FOCUSED WISE VENTURES - PAYSLIP (${monthStr})*\n👤 ${emp.name}\n💰 Net Pay: GH₵ ${netPay.toFixed(2)}`)}`, '_blank', 'noopener,noreferrer');
         }
 
         // ================= SALES ANALYTICS & CHARTS =================
@@ -2680,10 +2550,7 @@
 
         function getOrderTimestamp(o) {
             if (typeof o.createdAt === 'number' && o.createdAt > 0) return new Date(o.createdAt);
-            if (o.date) {
-                const parsed = new Date(`${o.date}T12:00:00`);
-                if (!isNaN(parsed)) return parsed;
-            }
+            if (o.date) { const parsed = new Date(`${o.date}T12:00:00`); if (!isNaN(parsed)) return parsed; }
             return new Date();
         }
 
@@ -2699,15 +2566,11 @@
             if (!sel) return;
             const currentYear = new Date().getFullYear();
             const years = new Set([currentYear]);
-            orders.forEach(o => {
-                const d = getOrderTimestamp(o);
-                if (!isNaN(d)) years.add(d.getFullYear());
-            });
+            orders.forEach(o => { const d = getOrderTimestamp(o); if (!isNaN(d)) years.add(d.getFullYear()); });
             const prev = sel.value;
             const sorted = Array.from(years).sort((a, b) => b - a);
             sel.innerHTML = `<option value="all">All Years</option>` + sorted.map(y => `<option value="${y}">${y}</option>`).join('');
-            if (prev && (prev === 'all' || years.has(Number(prev)))) sel.value = prev;
-            else sel.value = String(currentYear);
+            sel.value = (prev && (prev === 'all' || years.has(Number(prev)))) ? prev : String(currentYear);
         }
 
         function buildAnalyticsDataset() {
@@ -2716,7 +2579,6 @@
             const yearVal = document.getElementById('analytics-year')?.value || 'all';
             const includeRiders = Boolean(document.getElementById('analytics-include-riders')?.checked);
             const metric = document.getElementById('ana-product-metric')?.value || 'revenue';
-
             const productMap = {};
             const dowTotals = [0, 0, 0, 0, 0, 0, 0];
             const monthTotals = Array(12).fill(0);
@@ -2729,48 +2591,36 @@
                 if (channel !== 'all' && ch !== channel) return;
                 const dt = getOrderTimestamp(o);
                 if (yearVal !== 'all' && dt.getFullYear() !== Number(yearVal)) return;
-
                 const total = Number(o.total) || 0;
                 dowTotals[dt.getDay()] += total;
                 monthTotals[dt.getMonth()] += total;
-                const period = getTimePeriodLabel(dt.getHours());
-                periodTotals[period] += total;
-
+                periodTotals[getTimePeriodLabel(dt.getHours())] += total;
                 (o.items || []).forEach(it => {
                     const name = it.name || 'Item';
                     if (!productMap[name]) productMap[name] = { revenue: 0, qty: 0 };
                     const qty = Number(it.qty) || 0;
-                    const rev = qty * (Number(it.price) || 0);
                     productMap[name].qty += qty;
-                    productMap[name].revenue += rev;
+                    productMap[name].revenue += qty * (Number(it.price) || 0);
                 });
             });
 
             if (includeRiders && channel !== 'Online') {
                 riderLogs.filter(l => l.status === 'reconciled').forEach(l => {
-                    const dt = l.reconciledAt ? new Date(l.reconciledAt) : (l.date ? new Date(`${l.date}T14:00:00`) : new Date());
+                    const dt = l.reconciledAt ? new Date(l.reconciledAt) : new Date(`${l.date}T14:00:00`);
                     if (yearVal !== 'all' && dt.getFullYear() !== Number(yearVal)) return;
                     const cash = Number(l.cashSubmitted) || 0;
-                    const soldQty = Math.max(0, (Number(l.qtyDispatched) || 0) - (Number(l.qtyReturned) || 0));
                     dowTotals[dt.getDay()] += cash;
                     monthTotals[dt.getMonth()] += cash;
                     periodTotals[getTimePeriodLabel(dt.getHours())] += cash;
                     const name = `${l.productName || 'Rider Goods'} (Rider)`;
                     if (!productMap[name]) productMap[name] = { revenue: 0, qty: 0 };
                     productMap[name].revenue += cash;
-                    productMap[name].qty += soldQty;
+                    productMap[name].qty += Math.max(0, (Number(l.qtyDispatched) || 0) - (Number(l.qtyReturned) || 0));
                 });
             }
 
-            const topProducts = Object.entries(productMap)
-                .map(([name, v]) => ({ name, revenue: v.revenue, qty: v.qty }))
-                .sort((a, b) => b[metric] - a[metric])
-                .slice(0, 7);
-
-            const dowLabels = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-            const monthLabels = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-
-            return { topProducts, metric, dowLabels, dowTotals, monthLabels, monthTotals, periodOrder, periodTotals };
+            const topProducts = Object.entries(productMap).map(([name, v]) => ({ name, revenue: v.revenue, qty: v.qty })).sort((a, b) => b[metric] - a[metric]).slice(0, 7);
+            return { topProducts, metric, dowLabels: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], dowTotals, monthLabels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], monthTotals, periodOrder, periodTotals };
         }
 
         function upsertChart(key, canvasId, config) {
@@ -2781,112 +2631,201 @@
         }
 
         function renderSalesAnalytics() {
-            const canvasCheck = document.getElementById('adm-view-analytics');
-            if (!canvasCheck) return;
-
+            if (!document.getElementById('adm-view-analytics')) return;
             const data = buildAnalyticsDataset();
-
-            // Summary KPIs
             const bestProd = data.topProducts[0];
             document.getElementById('ana-best-product').innerText = bestProd ? bestProd.name : 'No sales yet';
-            document.getElementById('ana-best-product-sub').innerText = bestProd
-                ? (data.metric === 'qty' ? `${bestProd.qty} units (GH₵ ${bestProd.revenue.toFixed(2)})` : `GH₵ ${bestProd.revenue.toFixed(2)} (${bestProd.qty} units)`)
-                : 'GH₵ 0.00';
+            document.getElementById('ana-best-product-sub').innerText = bestProd ? `GH₵ ${bestProd.revenue.toFixed(2)} (${bestProd.qty} units)` : 'GH₵ 0.00';
 
-            let bestDowIdx = 0;
-            data.dowTotals.forEach((v, i) => { if (v > data.dowTotals[bestDowIdx]) bestDowIdx = i; });
+            let bestDowIdx = 0; data.dowTotals.forEach((v, i) => { if (v > data.dowTotals[bestDowIdx]) bestDowIdx = i; });
             document.getElementById('ana-best-day').innerText = data.dowTotals[bestDowIdx] > 0 ? data.dowLabels[bestDowIdx] : 'No sales yet';
             document.getElementById('ana-best-day-sub').innerText = `GH₵ ${data.dowTotals[bestDowIdx].toFixed(2)}`;
 
-            let bestMonthIdx = 0;
-            data.monthTotals.forEach((v, i) => { if (v > data.monthTotals[bestMonthIdx]) bestMonthIdx = i; });
+            let bestMonthIdx = 0; data.monthTotals.forEach((v, i) => { if (v > data.monthTotals[bestMonthIdx]) bestMonthIdx = i; });
             document.getElementById('ana-best-month').innerText = data.monthTotals[bestMonthIdx] > 0 ? data.monthLabels[bestMonthIdx] : 'No sales yet';
             document.getElementById('ana-best-month-sub').innerText = `GH₵ ${data.monthTotals[bestMonthIdx].toFixed(2)}`;
 
-            let bestPeriod = data.periodOrder[0];
-            data.periodOrder.forEach(p => { if (data.periodTotals[p] > data.periodTotals[bestPeriod]) bestPeriod = p; });
+            let bestPeriod = data.periodOrder[0]; data.periodOrder.forEach(p => { if (data.periodTotals[p] > data.periodTotals[bestPeriod]) bestPeriod = p; });
             document.getElementById('ana-best-period').innerText = data.periodTotals[bestPeriod] > 0 ? bestPeriod : 'No sales yet';
             document.getElementById('ana-best-period-sub').innerText = `GH₵ ${data.periodTotals[bestPeriod].toFixed(2)}`;
 
-            const commonOpts = {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: { legend: { display: false } },
-                scales: {
-                    x: { ticks: { color: '#cbd5e1', font: { size: 10 } }, grid: { color: 'rgba(148,163,184,0.12)' } },
-                    y: { ticks: { color: '#cbd5e1', font: { size: 10 } }, grid: { color: 'rgba(148,163,184,0.12)' } }
-                }
-            };
+            const commonOpts = { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { ticks: { color: '#cbd5e1', font: { size: 10 } }, grid: { color: 'rgba(148,163,184,0.12)' } }, y: { ticks: { color: '#cbd5e1', font: { size: 10 } }, grid: { color: 'rgba(148,163,184,0.12)' } } } };
+            upsertChart('topProducts', 'chart-top-products', { type: 'bar', data: { labels: data.topProducts.map(p => p.name), datasets: [{ data: data.topProducts.map(p => p[data.metric]), backgroundColor: '#2DD4BF', borderRadius: 6 }] }, options: { ...commonOpts, indexAxis: 'y' } });
+            upsertChart('period', 'chart-period-sales', { type: 'doughnut', data: { labels: data.periodOrder, datasets: [{ data: data.periodOrder.map(p => data.periodTotals[p]), backgroundColor: ['#2DD4BF', '#10B981', '#F59E0B', '#6366F1'], borderWidth: 0 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { color: '#e2e8f0', font: { size: 10 } } } } } });
+            upsertChart('dow', 'chart-dow-sales', { type: 'bar', data: { labels: data.dowLabels, datasets: [{ data: data.dowTotals, backgroundColor: '#10B981', borderRadius: 6 }] }, options: commonOpts });
+            upsertChart('month', 'chart-month-sales', { type: 'line', data: { labels: data.monthLabels, datasets: [{ data: data.monthTotals, borderColor: '#F59E0B', backgroundColor: 'rgba(245,158,11,0.18)', fill: true, tension: 0.35, pointRadius: 3 }] }, options: commonOpts });
+        }
 
-            upsertChart('topProducts', 'chart-top-products', {
-                type: 'bar',
-                data: {
-                    labels: data.topProducts.map(p => p.name),
-                    datasets: [{ data: data.topProducts.map(p => p[data.metric]), backgroundColor: '#2DD4BF', borderRadius: 6 }]
-                },
-                options: { ...commonOpts, indexAxis: 'y' }
+        function exportAnalyticsCSV() {
+            const data = buildAnalyticsDataset();
+            const rows = [['Section', 'Label', 'Units Sold', 'Revenue (GHS)'], ...data.topProducts.map(p => ['Top Product', p.name, p.qty, p.revenue.toFixed(2)]), ...data.dowLabels.map((d, i) => ['Day of Week', d, '', data.dowTotals[i].toFixed(2)]), ...data.monthLabels.map((m, i) => ['Month', m, '', data.monthTotals[i].toFixed(2)])];
+            const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a'); a.href = url; a.download = `fwv-sales-analytics-${new Date().toISOString().slice(0, 10)}.csv`; a.click(); URL.revokeObjectURL(url);
+        }
+
+        // ================= DEDICATED ADMIN-ONLY OFFICE SCREEN =================
+        function setExecPeriod(period) {
+            execPeriod = period;
+            ['daily', 'weekly', 'monthly', 'yearly'].forEach(p => {
+                const btn = document.getElementById(`exec-btn-${p}`);
+                if (!btn) return;
+                btn.className = p === period
+                    ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-400 text-navy-950'
+                    : 'px-3 py-1.5 rounded-lg text-xs font-bold text-gray-300 hover:bg-navy-800';
+            });
+            renderExecScreen();
+        }
+
+        function toggleExecFullscreen() {
+            const target = document.getElementById('adm-view-execscreen');
+            if (!target) return;
+            if (!document.fullscreenElement) {
+                target.requestFullscreen?.().catch(() => {});
+            } else {
+                document.exitFullscreen?.().catch(() => {});
+            }
+        }
+
+        function isWithinExecPeriod(dateObj, period) {
+            const now = new Date();
+            if (period === 'daily') {
+                return dateObj.toDateString() === now.toDateString();
+            }
+            if (period === 'weekly') {
+                const diffDays = (now - dateObj) / (1000 * 60 * 60 * 24);
+                return diffDays >= 0 && diffDays <= 7;
+            }
+            if (period === 'monthly') {
+                return dateObj.getFullYear() === now.getFullYear() && dateObj.getMonth() === now.getMonth();
+            }
+            return dateObj.getFullYear() === now.getFullYear();
+        }
+
+        function renderExecScreen() {
+            if (currentRole !== 'admin') return;
+            const view = document.getElementById('adm-view-execscreen');
+            if (!view || view.classList.contains('hidden')) return;
+
+            const now = new Date();
+            const activeOrders = orders.filter(o => o.status !== 'Cancelled' && isWithinExecPeriod(getOrderTimestamp(o), execPeriod));
+            const riderReconciled = riderLogs.filter(l => l.status === 'reconciled' && isWithinExecPeriod(l.reconciledAt ? new Date(l.reconciledAt) : new Date(`${l.date}T14:00:00`), execPeriod));
+            const shiftsInPeriod = shiftReconciliations.filter(r => isWithinExecPeriod(new Date(`${r.date}T18:00:00`), execPeriod));
+
+            const grossSales = activeOrders.reduce((s, o) => s + (Number(o.total) || 0), 0);
+            const riderRemitted = riderReconciled.reduce((s, l) => s + (Number(l.cashSubmitted) || 0), 0);
+            const pendingOrders = activeOrders.filter(o => String(o.status || '').toLowerCase().includes('pending'));
+            const pendingTotal = pendingOrders.reduce((s, o) => s + (Number(o.total) || 0), 0);
+
+            const discrepancies = [];
+            shiftsInPeriod.forEach(r => {
+                if (Math.abs(Number(r.cashVariance || 0)) > 0.01) {
+                    discrepancies.push({ amount: Math.abs(Number(r.cashVariance)), label: `Shift Cash Variance (${r.date})`, detail: `${r.actor}: ${Number(r.cashVariance) >= 0 ? '+' : ''}GH₵${Number(r.cashVariance).toFixed(2)}` });
+                }
+                if (Math.abs(Number(r.momoVariance || 0)) > 0.01) {
+                    discrepancies.push({ amount: Math.abs(Number(r.momoVariance)), label: `Shift MoMo Variance (${r.date})`, detail: `${r.actor}: ${Number(r.momoVariance) >= 0 ? '+' : ''}GH₵${Number(r.momoVariance).toFixed(2)}` });
+                }
+            });
+            riderReconciled.forEach(l => {
+                const expected = (Number(l.qtyDispatched) - Number(l.qtyReturned || 0)) * Number(l.unitPrice || 0);
+                const shortAmt = expected - Number(l.cashSubmitted || 0);
+                if (shortAmt > 0.01) {
+                    discrepancies.push({ amount: shortAmt, label: `Rider Shortage (${l.date})`, detail: `${l.riderName} • ${l.productName}: -GH₵${shortAmt.toFixed(2)}` });
+                }
+            });
+            const monthKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+            Object.entries(payrollRecords).forEach(([k, rec]) => {
+                if (k.startsWith(monthKey) && Number(rec.deductions || 0) > 0) {
+                    discrepancies.push({ amount: Number(rec.deductions), label: `Payroll Deduction (${monthKey})`, detail: rec.note || 'Advance/shortage deduction' });
+                }
             });
 
-            upsertChart('period', 'chart-period-sales', {
-                type: 'doughnut',
+            const lowStockItems = products.filter(p => Number(p.stockQty) <= 5);
+            const totalDiscrepancy = discrepancies.reduce((s, d) => s + d.amount, 0);
+
+            document.getElementById('exec-period-subtitle').innerText = `Viewing ${execPeriod.toUpperCase()} progress • Updated ${now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
+            document.getElementById('exec-kpi-revenue').innerText = `GH₵ ${grossSales.toFixed(2)}`;
+            document.getElementById('exec-kpi-orders').innerText = `${activeOrders.length} transaction${activeOrders.length === 1 ? '' : 's'}`;
+            document.getElementById('exec-kpi-rider').innerText = `GH₵ ${riderRemitted.toFixed(2)}`;
+            document.getElementById('exec-kpi-runs').innerText = `${riderReconciled.length} reconciled run${riderReconciled.length === 1 ? '' : 's'}`;
+            document.getElementById('exec-kpi-discrepancy').innerText = `GH₵ ${totalDiscrepancy.toFixed(2)}`;
+            document.getElementById('exec-kpi-flags').innerText = `${discrepancies.length} exception${discrepancies.length === 1 ? '' : 's'}`;
+            document.getElementById('exec-kpi-pending').innerText = `GH₵ ${pendingTotal.toFixed(2)}`;
+            document.getElementById('exec-kpi-stock-alerts').innerText = `${lowStockItems.length} low/out stock item${lowStockItems.length === 1 ? '' : 's'}`;
+
+            // Discrepancies list
+            const discList = document.getElementById('exec-discrepancies-list');
+            document.getElementById('exec-disc-count').innerText = String(discrepancies.length);
+            discList.innerHTML = discrepancies.length === 0
+                ? `<div class="bg-navy-900/70 border border-emerald-500/20 rounded-xl p-4 text-emerald-300">✓ No cash, MoMo, rider, or payroll discrepancies detected for this ${execPeriod} window.</div>`
+                : discrepancies.map(d => `
+                    <div class="bg-navy-900 border border-rose-500/30 rounded-xl p-3 flex justify-between items-center gap-3">
+                        <div><strong class="text-white block">${escapeHtml(d.label)}</strong><span class="text-gray-400">${escapeHtml(d.detail)}</span></div>
+                        <span class="font-mono font-extrabold text-rose-400">GH₵ ${d.amount.toFixed(2)}</span>
+                    </div>
+                `).join('');
+
+            // Activities list
+            const activities = [
+                ...activeOrders.map(o => ({ ts: getOrderTimestamp(o).getTime(), badge: o.channel === 'POS' ? '🧾 POS' : '🌐 Online', title: `${o.id} — GH₵${Number(o.total || 0).toFixed(2)}`, sub: `${o.customerName || 'Customer'} • ${o.status || 'Recorded'}` })),
+                ...riderLogs.filter(l => isWithinExecPeriod(new Date(l.createdAt || Date.now()), execPeriod)).map(l => ({ ts: l.createdAt || Date.now(), badge: '🏍️ Rider', title: `${l.riderName} (${l.qtyDispatched} ${l.unit})`, sub: `${l.productName} • ${l.status}` })),
+                ...shiftsInPeriod.map(r => ({ ts: r.timestamp || Date.now(), badge: '🧮 Shift', title: `Shift Close ${r.date}`, sub: `${r.actor} • Cash GH₵${Number(r.cashCounted || 0).toFixed(2)}` }))
+            ].sort((a, b) => b.ts - a.ts).slice(0, 20);
+
+            const actList = document.getElementById('exec-activities-list');
+            document.getElementById('exec-act-count').innerText = String(activities.length);
+            actList.innerHTML = activities.length === 0
+                ? `<div class="bg-navy-900/70 border border-navy-800 rounded-xl p-4 text-gray-400">No activities recorded in this ${execPeriod} window.</div>`
+                : activities.map(a => `
+                    <div class="bg-navy-900 border border-navy-800 rounded-xl p-3 flex justify-between items-center gap-3">
+                        <div><span class="text-[10px] font-bold bg-teal-500/20 text-teal-300 px-2 py-0.5 rounded mr-1.5">${escapeHtml(a.badge)}</span><strong class="text-white">${escapeHtml(a.title)}</strong><div class="text-gray-400 text-[11px] mt-0.5">${escapeHtml(a.sub)}</div></div>
+                    </div>
+                `).join('');
+
+            // Chart by period
+            let labels = [], values = [];
+            if (execPeriod === 'daily') {
+                labels = Array.from({ length: 24 }, (_, h) => `${String(h).padStart(2, '0')}:00`);
+                values = Array(24).fill(0);
+                activeOrders.forEach(o => { values[getOrderTimestamp(o).getHours()] += Number(o.total || 0); });
+            } else if (execPeriod === 'weekly') {
+                labels = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+                values = Array(7).fill(0);
+                activeOrders.forEach(o => { values[getOrderTimestamp(o).getDay()] += Number(o.total || 0); });
+            } else if (execPeriod === 'monthly') {
+                const daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+                labels = Array.from({ length: daysInMonth }, (_, i) => `D${i + 1}`);
+                values = Array(daysInMonth).fill(0);
+                activeOrders.forEach(o => { const d = getOrderTimestamp(o).getDate() - 1; if (values[d] !== undefined) values[d] += Number(o.total || 0); });
+            } else {
+                labels = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+                values = Array(12).fill(0);
+                activeOrders.forEach(o => { values[getOrderTimestamp(o).getMonth()] += Number(o.total || 0); });
+            }
+
+            document.getElementById('exec-chart-title').innerText = `${execPeriod.charAt(0).toUpperCase() + execPeriod.slice(1)} Revenue Progress (GH₵)`;
+            upsertChart('execProgress', 'chart-exec-progress', {
+                type: 'bar',
                 data: {
-                    labels: data.periodOrder,
+                    labels,
                     datasets: [{
-                        data: data.periodOrder.map(p => data.periodTotals[p]),
-                        backgroundColor: ['#2DD4BF', '#10B981', '#F59E0B', '#6366F1'],
-                        borderWidth: 0
+                        label: 'Revenue (GH₵)',
+                        data: values,
+                        backgroundColor: '#F59E0B',
+                        borderRadius: 6
                     }]
                 },
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,
-                    plugins: { legend: { position: 'bottom', labels: { color: '#e2e8f0', font: { size: 10 } } } }
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        x: { ticks: { color: '#e2e8f0', font: { size: 11 } }, grid: { color: 'rgba(148,163,184,0.12)' } },
+                        y: { ticks: { color: '#e2e8f0', font: { size: 11 } }, grid: { color: 'rgba(148,163,184,0.12)' } }
+                    }
                 }
             });
-
-            upsertChart('dow', 'chart-dow-sales', {
-                type: 'bar',
-                data: {
-                    labels: data.dowLabels,
-                    datasets: [{ data: data.dowTotals, backgroundColor: '#10B981', borderRadius: 6 }]
-                },
-                options: commonOpts
-            });
-
-            upsertChart('month', 'chart-month-sales', {
-                type: 'line',
-                data: {
-                    labels: data.monthLabels,
-                    datasets: [{
-                        data: data.monthTotals,
-                        borderColor: '#F59E0B',
-                        backgroundColor: 'rgba(245,158,11,0.18)',
-                        fill: true,
-                        tension: 0.35,
-                        pointRadius: 3
-                    }]
-                },
-                options: commonOpts
-            });
-        }
-
-        function exportAnalyticsCSV() {
-            const data = buildAnalyticsDataset();
-            const rows = [
-                ['Section', 'Label', 'Units Sold', 'Revenue (GHS)'],
-                ...data.topProducts.map(p => ['Top Product', p.name, p.qty, p.revenue.toFixed(2)]),
-                ...data.dowLabels.map((d, i) => ['Day of Week', d, '', data.dowTotals[i].toFixed(2)]),
-                ...data.monthLabels.map((m, i) => ['Month', m, '', data.monthTotals[i].toFixed(2)]),
-                ...data.periodOrder.map(p => ['Time Period', p, '', data.periodTotals[p].toFixed(2)])
-            ];
-            const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
-            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `fwv-sales-analytics-${new Date().toISOString().slice(0, 10)}.csv`;
-            a.click();
-            URL.revokeObjectURL(url);
         }
     </script>
 </body>
