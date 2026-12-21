@@ -575,73 +575,184 @@
                     </div>
 
                     <!-- TAB 0C: DEDICATED ADMIN-ONLY OFFICE / MEETING SCREEN -->
-                    <div id="adm-view-execscreen" class="hidden space-y-6">
-                        <div class="bg-navy-950 border border-amber-500/40 rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4">
-                            <div>
-                                <span class="text-[10px] uppercase tracking-widest text-amber-400 font-extrabold bg-amber-500/15 px-2.5 py-1 rounded-full border border-amber-500/30">Admin Exclusive • Big Screen &amp; Briefing Mode</span>
-                                <h4 class="text-xl sm:text-2xl font-extrabold text-white mt-2">Focused Wise Ventures — Executive Operations Board</h4>
-                                <p id="exec-period-subtitle" class="text-xs text-gray-400 mt-0.5">Live progress, activities &amp; discrepancies</p>
-                            </div>
-                            <div class="flex flex-wrap items-center gap-2">
-                                <div class="flex bg-navy-900 border border-navy-700 rounded-xl p-1 gap-1">
-                                    <button type="button" id="exec-btn-daily" onclick="setExecPeriod('daily')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-400 text-navy-950">Daily</button>
-                                    <button type="button" id="exec-btn-weekly" onclick="setExecPeriod('weekly')" class="px-3 py-1.5 rounded-lg text-xs font-bold text-gray-300 hover:bg-navy-800">Weekly</button>
-                                    <button type="button" id="exec-btn-monthly" onclick="setExecPeriod('monthly')" class="px-3 py-1.5 rounded-lg text-xs font-bold text-gray-300 hover:bg-navy-800">Monthly</button>
-                                    <button type="button" id="exec-btn-yearly" onclick="setExecPeriod('yearly')" class="px-3 py-1.5 rounded-lg text-xs font-bold text-gray-300 hover:bg-navy-800">Yearly</button>
-                                </div>
-                                <button type="button" onclick="toggleExecFullscreen()" class="bg-teal-500 hover:bg-teal-400 text-navy-950 font-extrabold px-4 py-2 rounded-xl text-xs shadow">⛶ Fullscreen TV</button>
-                            </div>
-                        </div>
+                    <!-- TAB 0C: DEDICATED ADMIN-ONLY OFFICE / MEETING SCREEN -->
+<div id="adm-view-execscreen" class="hidden space-y-6">
+    <div class="bg-navy-950 border border-amber-500/40 rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4">
+        <div>
+            <div class="flex flex-wrap items-center gap-2">
+                <span class="text-[10px] uppercase tracking-widest text-amber-400 font-extrabold bg-amber-500/15 px-2.5 py-1 rounded-full border border-amber-500/30">Admin Exclusive • Big Screen &amp; Briefing Mode</span>
+                <span class="inline-flex items-center gap-1.5 text-[10px] font-bold text-emerald-400 bg-emerald-500/10 border border-emerald-500/30 px-2.5 py-1 rounded-full">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                    Live • Syncs every 60s
+                </span>
+            </div>
+            <h4 class="text-xl sm:text-2xl font-extrabold text-white mt-2">Focused Wise Ventures — Executive Operations Board</h4>
+            <p id="exec-period-subtitle" class="text-xs text-gray-400 mt-0.5">Live progress, activities &amp; discrepancies</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+            <div class="flex bg-navy-900 border border-navy-700 rounded-xl p-1 gap-1">
+                <button type="button" id="exec-btn-daily" onclick="setExecPeriod('daily')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-400 text-navy-950">Daily</button>
+                <button type="button" id="exec-btn-weekly" onclick="setExecPeriod('weekly')" class="px-3 py-1.5 rounded-lg text-xs font-bold text-gray-300 hover:bg-navy-800">Weekly</button>
+                <button type="button" id="exec-btn-monthly" onclick="setExecPeriod('monthly')" class="px-3 py-1.5 rounded-lg text-xs font-bold text-gray-300 hover:bg-navy-800">Monthly</button>
+                <button type="button" id="exec-btn-yearly" onclick="setExecPeriod('yearly')" class="px-3 py-1.5 rounded-lg text-xs font-bold text-gray-300 hover:bg-navy-800">Yearly</button>
+            </div>
+            <label class="inline-flex items-center gap-1.5 bg-navy-900 border border-navy-700 rounded-xl px-3 py-2 text-xs text-gray-200 cursor-pointer">
+                <input type="checkbox" id="exec-auto-cycle" onchange="toggleExecAutoCycle(this.checked)" class="accent-amber-400">
+                <span>Auto-Rotate (30s)</span>
+            </label>
+            <button type="button" onclick="toggleExecFullscreen()" class="bg-teal-500 hover:bg-teal-400 text-navy-950 font-extrabold px-4 py-2 rounded-xl text-xs shadow">⛶ Fullscreen TV</button>
+        </div>
+    </div>
 
-                        <!-- Progress KPI Strip -->
-                        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-                            <div class="bg-navy-950 border border-emerald-500/30 rounded-2xl p-4">
-                                <span class="text-[11px] uppercase text-gray-400 font-semibold block">Gross Progress (Sales)</span>
-                                <strong id="exec-kpi-revenue" class="text-2xl sm:text-3xl font-extrabold text-emerald-400 font-mono block mt-1">GH₵ 0.00</strong>
-                                <span id="exec-kpi-orders" class="text-xs text-gray-400">0 transactions</span>
-                            </div>
-                            <div class="bg-navy-950 border border-teal-500/30 rounded-2xl p-4">
-                                <span class="text-[11px] uppercase text-gray-400 font-semibold block">Rider Remitted</span>
-                                <strong id="exec-kpi-rider" class="text-2xl sm:text-3xl font-extrabold text-teal-400 font-mono block mt-1">GH₵ 0.00</strong>
-                                <span id="exec-kpi-runs" class="text-xs text-gray-400">0 reconciled runs</span>
-                            </div>
-                            <div class="bg-navy-950 border border-rose-500/40 rounded-2xl p-4">
-                                <span class="text-[11px] uppercase text-rose-300 font-semibold block">Total Discrepancies</span>
-                                <strong id="exec-kpi-discrepancy" class="text-2xl sm:text-3xl font-extrabold text-rose-400 font-mono block mt-1">GH₵ 0.00</strong>
-                                <span id="exec-kpi-flags" class="text-xs text-rose-300/80">0 alerts</span>
-                            </div>
-                            <div class="bg-navy-950 border border-amber-500/30 rounded-2xl p-4">
-                                <span class="text-[11px] uppercase text-amber-300 font-semibold block">Pending / Unpaid</span>
-                                <strong id="exec-kpi-pending" class="text-2xl sm:text-3xl font-extrabold text-amber-400 font-mono block mt-1">GH₵ 0.00</strong>
-                                <span id="exec-kpi-stock-alerts" class="text-xs text-gray-400">0 low/out items</span>
-                            </div>
-                        </div>
+    <!-- Progress KPI Strip with Period Comparison Deltas -->
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-navy-950 border border-emerald-500/30 rounded-2xl p-4">
+            <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] uppercase text-gray-400 font-semibold">Gross Progress (Sales)</span>
+                <span id="exec-delta-revenue" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-navy-900 text-gray-400">—</span>
+            </div>
+            <strong id="exec-kpi-revenue" class="text-2xl sm:text-3xl font-extrabold text-emerald-400 font-mono block mt-1">GH₵ 0.00</strong>
+            <span id="exec-kpi-orders" class="text-xs text-gray-400">0 transactions</span>
+        </div>
+        <div class="bg-navy-950 border border-teal-500/30 rounded-2xl p-4">
+            <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] uppercase text-gray-400 font-semibold">Rider Remitted</span>
+                <span id="exec-delta-rider" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-navy-900 text-gray-400">—</span>
+            </div>
+            <strong id="exec-kpi-rider" class="text-2xl sm:text-3xl font-extrabold text-teal-400 font-mono block mt-1">GH₵ 0.00</strong>
+            <span id="exec-kpi-runs" class="text-xs text-gray-400">0 reconciled runs</span>
+        </div>
+        <div class="bg-navy-950 border border-rose-500/40 rounded-2xl p-4">
+            <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] uppercase text-rose-300 font-semibold">Total Discrepancies</span>
+                <span id="exec-delta-disc" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-navy-900 text-gray-400">—</span>
+            </div>
+            <strong id="exec-kpi-discrepancy" class="text-2xl sm:text-3xl font-extrabold text-rose-400 font-mono block mt-1">GH₵ 0.00</strong>
+            <span id="exec-kpi-flags" class="text-xs text-rose-300/80">0 alerts</span>
+        </div>
+        <div class="bg-navy-950 border border-amber-500/30 rounded-2xl p-4">
+            <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] uppercase text-amber-300 font-semibold">Pending / Unpaid</span>
+                <span id="exec-delta-pending" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-navy-900 text-gray-400">—</span>
+            </div>
+            <strong id="exec-kpi-pending" class="text-2xl sm:text-3xl font-extrabold text-amber-400 font-mono block mt-1">GH₵ 0.00</strong>
+            <span id="exec-kpi-stock-alerts" class="text-xs text-gray-400">0 low/out items</span>
+        </div>
+    </div>
 
-                        <!-- Progress Chart -->
-                        <div class="bg-navy-950 border border-navy-700 rounded-2xl p-5">
-                            <h5 id="exec-chart-title" class="text-sm font-bold text-white uppercase mb-3">Progress Trend</h5>
-                            <div class="h-72"><canvas id="chart-exec-progress"></canvas></div>
-                        </div>
+    <!-- Daily / Monthly Target Progress Bar -->
+    <div class="bg-navy-950 border border-navy-700 rounded-2xl p-4 space-y-2">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div class="flex items-center gap-2">
+                <span class="font-bold text-white uppercase tracking-wide" id="exec-target-title">Daily Revenue Target</span>
+                <button type="button" onclick="editExecTarget()" class="text-[10px] text-teal-400 hover:underline font-semibold">Edit Target</button>
+            </div>
+            <span id="exec-target-text" class="font-mono font-bold text-teal-300">GH₵ 0.00 / GH₵ 2,500.00 — 0%</span>
+        </div>
+        <div class="w-full h-3 bg-navy-900 rounded-full overflow-hidden border border-navy-800">
+            <div id="exec-target-bar" class="h-full bg-gradient-to-r from-teal-500 to-emerald-400 rounded-full transition-all duration-500" style="width: 0%"></div>
+        </div>
+    </div>
 
-                        <!-- Discrepancies & Activities Split -->
-                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-                            <div class="bg-navy-950 border border-rose-500/30 rounded-2xl p-5 space-y-3">
-                                <div class="flex items-center justify-between">
-                                    <h5 class="text-sm font-extrabold text-rose-400 uppercase">⚠️ Discrepancies &amp; Exceptions</h5>
-                                    <span id="exec-disc-count" class="text-xs font-bold text-rose-300 bg-rose-500/15 px-2.5 py-0.5 rounded-full">0</span>
-                                </div>
-                                <div id="exec-discrepancies-list" class="space-y-2.5 max-h-80 overflow-y-auto pr-1 text-xs"></div>
-                            </div>
+    <!-- Progress Chart -->
+    <div class="bg-navy-950 border border-navy-700 rounded-2xl p-5">
+        <h5 id="exec-chart-title" class="text-sm font-bold text-white uppercase mb-3">Progress Trend</h5>
+        <div class="h-72"><canvas id="chart-exec-progress"></canvas></div>
+    </div>
 
-                            <div class="bg-navy-950 border border-teal-500/30 rounded-2xl p-5 space-y-3">
-                                <div class="flex items-center justify-between">
-                                    <h5 class="text-sm font-extrabold text-teal-400 uppercase">🕒 Recent Activities</h5>
-                                    <span id="exec-act-count" class="text-xs font-bold text-teal-300 bg-teal-500/15 px-2.5 py-0.5 rounded-full">0</span>
-                                </div>
-                                <div id="exec-activities-list" class="space-y-2.5 max-h-80 overflow-y-auto pr-1 text-xs"></div>
-                            </div>
-                        </div>
-                    </div>
+    <!-- 1. BEST-SELLING PRODUCTS (TOP 5 LEADERBOARD) -->
+    <div class="bg-navy-950 border border-navy-700 rounded-2xl p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+                <h5 class="text-sm font-extrabold text-white uppercase">🏆 Best-Selling Products (Top 5 Leaderboard)</h5>
+                <p class="text-[11px] text-gray-400">Ranked breakdown with % share of total sales for the selected period.</p>
+            </div>
+            <div class="flex bg-navy-900 border border-navy-700 rounded-xl p-1 gap-1 text-xs">
+                <button type="button" id="exec-top5-btn-rev" onclick="setExecTop5Mode('revenue')" class="px-3 py-1 rounded-lg font-bold bg-teal-500 text-navy-950">By Revenue</button>
+                <button type="button" id="exec-top5-btn-qty" onclick="setExecTop5Mode('qty')" class="px-3 py-1 rounded-lg font-bold text-gray-300 hover:bg-navy-800">By Quantity</button>
+            </div>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="w-full text-xs text-left">
+                <thead class="text-[10px] uppercase text-gray-400 border-b border-navy-800">
+                    <tr>
+                        <th class="py-2 pr-3 w-12">Rank</th>
+                        <th class="py-2 pr-3">Product Name</th>
+                        <th class="py-2 pr-3 text-right">Units Sold</th>
+                        <th class="py-2 pr-3 text-right">Revenue (GH₵)</th>
+                        <th class="py-2 w-44">% of Total Sales</th>
+                    </tr>
+                </thead>
+                <tbody id="exec-top5-tbody" class="divide-y divide-navy-800/70"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- 2. PAYMENT & CHANNEL SPLIT -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <div class="bg-navy-950 border border-navy-700 rounded-2xl p-5">
+            <h5 class="text-sm font-extrabold text-white uppercase mb-3">💳 Payment Method Split</h5>
+            <div class="h-56"><canvas id="chart-exec-payment"></canvas></div>
+            <div id="exec-payment-legend" class="grid grid-cols-3 gap-2 mt-3 text-[11px] text-center"></div>
+        </div>
+        <div class="bg-navy-950 border border-navy-700 rounded-2xl p-5">
+            <h5 class="text-sm font-extrabold text-white uppercase mb-3">🛍️ Sales Channel Split</h5>
+            <div class="h-56"><canvas id="chart-exec-channel"></canvas></div>
+            <div id="exec-channel-legend" class="grid grid-cols-3 gap-2 mt-3 text-[11px] text-center"></div>
+        </div>
+    </div>
+
+    <!-- 3. TOP RIDER / SALESPERSON STRIP -->
+    <div id="exec-top-performer-strip" class="bg-navy-950 border border-emerald-500/30 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-xl bg-amber-500/15 border border-amber-500/40 flex items-center justify-center text-xl">🥇</div>
+            <div>
+                <span class="text-[10px] uppercase tracking-wider text-amber-400 font-bold">Top Rider / Salesperson</span>
+                <h5 id="exec-top-perf-name" class="text-base font-extrabold text-white">No data yet</h5>
+                <p id="exec-top-perf-sub" class="text-[11px] text-gray-400">Select a period with completed runs or sales</p>
+            </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-4 text-xs">
+            <div class="text-right">
+                <span class="text-gray-400 block text-[10px] uppercase">Total Remitted</span>
+                <strong id="exec-top-perf-remitted" class="text-emerald-400 font-mono text-base font-extrabold">GH₵ 0.00</strong>
+            </div>
+            <div class="text-right">
+                <span class="text-gray-400 block text-[10px] uppercase">Runs / Sales</span>
+                <strong id="exec-top-perf-runs" class="text-white font-mono text-base font-extrabold">0</strong>
+            </div>
+            <span id="exec-top-perf-badge" class="hidden text-[11px] font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 px-3 py-1.5 rounded-full">✓ Zero Discrepancy</span>
+        </div>
+    </div>
+
+    <!-- 4. LOW / OUT-OF-STOCK ALERT PANEL -->
+    <div class="bg-navy-950 border border-amber-500/30 rounded-2xl p-5 space-y-3">
+        <div class="flex items-center justify-between">
+            <h5 class="text-sm font-extrabold text-amber-400 uppercase">📦 Low / Out-of-Stock Alert Panel</h5>
+            <span id="exec-stock-alert-badge" class="text-xs font-bold text-amber-300 bg-amber-500/15 px-2.5 py-0.5 rounded-full">0 items</span>
+        </div>
+        <div id="exec-stock-alerts-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs"></div>
+    </div>
+
+    <!-- Discrepancies & Activities Split -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <div class="bg-navy-950 border border-rose-500/30 rounded-2xl p-5 space-y-3">
+            <div class="flex items-center justify-between">
+                <h5 class="text-sm font-extrabold text-rose-400 uppercase">⚠️ Discrepancies &amp; Exceptions</h5>
+                <span id="exec-disc-count" class="text-xs font-bold text-rose-300 bg-rose-500/15 px-2.5 py-0.5 rounded-full">0</span>
+            </div>
+            <div id="exec-discrepancies-list" class="space-y-2.5 max-h-80 overflow-y-auto pr-1 text-xs"></div>
+        </div>
+
+        <div class="bg-navy-950 border border-teal-500/30 rounded-2xl p-5 space-y-3">
+            <div class="flex items-center justify-between">
+                <h5 class="text-sm font-extrabold text-teal-400 uppercase">🕒 Recent Activities</h5>
+                <span id="exec-act-count" class="text-xs font-bold text-teal-300 bg-teal-500/15 px-2.5 py-0.5 rounded-full">0</span>
+            </div>
+            <div id="exec-activities-list" class="space-y-2.5 max-h-80 overflow-y-auto pr-1 text-xs"></div>
+        </div>
+    </div>
+</div>
 
                     <!-- TAB 1: STORE INVENTORY -->
                     <div id="adm-view-inventory" class="hidden space-y-6">
